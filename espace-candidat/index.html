@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Magic Talents · Espace candidat (projet pédagogique)</title>
+<meta name="description" content="Magic Talents, portail de recrutement fictif – cas pédagogique The Bridge inspiré de Disneyland Paris, sans lien avec The Walt Disney Company.">
+<meta name="robots" content="noindex">
+<!-- Polices de la charte, gratuites (Google Fonts) : Lilita One, Nunito 800, Montserrat.
+     Si elles ne se chargent pas, le navigateur utilise Arial (prévu dans les variables CSS). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Montserrat:wght@400;600;700&family=Nunito:wght@800&display=swap">
+<style>
+/* =====================================================================
+   CHARTE GRAPHIQUE « MAGIC TALENTS »
+   Toutes les couleurs et les polices sont réunies ici, dans des variables.
+   Pour changer une couleur sur tout le site, on la modifie une seule fois ici.
+   Palette inspirée de la page carrières Disneyland Paris (relevé du 30/11),
+   sans logo ni image Disney.
+   Les contrastes indiqués sont ceux du texte sur son fond (WCAG AA = 4,5:1 minimum).
+   ===================================================================== */
+:root{
+  /* --- Couleurs de la charte --- */
+  --violet:#634198;      /* boutons, liens, étape en cours (blanc sur violet = 7,7:1) */
+  --prune:#842869;       /* bandeau « projet fictif », survol des boutons (blanc sur prune = 8,4:1) */
+  --lavande:#B89CDC;     /* étapes passées de la frise, décorations */
+  --menthe:#E6F9F7;      /* fond de la section d'accueil */
+  --brun:#312523;        /* texte foncé posé sur la lavande ou la menthe */
+  --texte:#333333;       /* texte courant ; fond de l'en-tête et du pied de page */
+  --titre:#555555;       /* titres et textes secondaires (7,5:1 sur blanc) */
+  --gris-clair:#D3D3D3;  /* étapes à venir, bordures légères */
+  --blanc:#FFFFFF;
+
+  /* --- Teintes très claires dérivées de la charte (fonds d'étiquettes) --- */
+  --lavande-claire:#F1EBF9;
+  --prune-claire:#F7E9F2;
+
+  /* --- Couleurs « de message » (erreur, succès, attention) ---
+     Gardées en dehors de la charte : le rouge et le vert aident à comprendre. */
+  --rouge:#B3261E;       /* rouge assombri : 6,5:1 sur blanc (l'ancien #d9534f n'avait que 3,9:1) */
+  --rouge-fonce:#8A1F1C;
+  --rouge-clair:#FDECEC;
+  --vert:#1D5C3A;
+  --vert-clair:#E3F3EA;
+  --ambre:#6B4A00;
+  --ambre-clair:#FBF0D6;
+
+  /* Contour des champs de saisie : #767676 (4,5:1 sur blanc).
+     Le gris clair #D3D3D3 serait trop pâle pour voir où taper. */
+  --bordure-champ:#767676;
+
+  /* --- Polices (Google Fonts), avec Arial puis sans-serif en secours --- */
+  --police-grand-titre:"Lilita One",Arial,sans-serif;  /* grand titre, chiffres-clés */
+  --police-section:"Nunito",Arial,sans-serif;          /* titres de section (graisse 800) */
+  --police-texte:"Montserrat",Arial,sans-serif;        /* texte, menus, boutons */
+
+  --ombre:0 4px 16px rgba(51,51,51,.08);
+}
+
+/* Règle de forme de la charte : tout est rectangulaire (aucun arrondi),
+   SAUF les cercles : pastilles de la frise, numéros d'étapes, icône, logo. */
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--police-texte);color:var(--texte);background:var(--blanc);line-height:1.55;font-size:16px}
+a{color:var(--violet)}
+a:hover{color:var(--prune)}
+img{max-width:100%}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* Contour visible quand on navigue au clavier : violet sur fond clair,
+   lavande sur l'en-tête et le pied de page foncés (sinon on ne le verrait pas). */
+:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+header.site :focus-visible,footer.site :focus-visible{outline-color:var(--lavande)}
+main:focus,main:focus-visible{outline:none}
+
+/* Bandeau « projet fictif » : il est DANS l'en-tête collant, donc toujours visible.
+   Texte blanc sur prune = 8,4:1 */
+.bandeau{background:var(--prune);color:var(--blanc);font-size:.82rem;text-align:center;padding:.4rem 1rem;font-weight:700}
+.bandeau span{font-weight:400}
+
+/* En-tête : fond #333333, texte blanc (12,6:1) */
+header.site{background:var(--texte);color:var(--blanc);position:sticky;top:0;z-index:20}
+.barre{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.8rem 1.2rem}
+.logo{display:flex;align-items:center;gap:.6rem;color:var(--blanc);text-decoration:none}
+.logo:hover{color:var(--blanc)}
+/* Initiale « M » dans un cercle : simple icône, pas un logo Disney */
+.logo-mark{width:38px;height:38px;border-radius:50%;background:var(--violet);border:2px solid var(--lavande);display:grid;place-items:center;color:var(--blanc);font-family:var(--police-grand-titre);font-size:1.3rem}
+.logo b{font-family:var(--police-grand-titre);font-weight:400;font-size:1.35rem;letter-spacing:.5px}
+.logo small{display:block;font-size:.72rem;font-weight:400;text-transform:uppercase;letter-spacing:.5px}
+nav.menu{display:flex;gap:.3rem}
+nav.menu a{color:var(--blanc);text-decoration:none;padding:.5rem .9rem;font-size:.85rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+nav.menu a:hover{background:var(--titre);color:var(--blanc)}
+nav.menu a[aria-current="page"]{background:var(--blanc);color:var(--texte)}
+
+main{max-width:1100px;margin:0 auto;padding:1.5rem 1.2rem 3rem;min-height:60vh}
+
+/* Section d'accueil sur fond menthe : grand titre Lilita One en violet (7:1), texte #333 (11,6:1) */
+.hero{background:var(--menthe);color:var(--texte);padding:2.4rem 2rem;margin-bottom:2rem;border-left:8px solid var(--lavande)}
+.hero h1{font-family:var(--police-grand-titre);font-weight:400;color:var(--violet);font-size:clamp(1.8rem,4vw,2.7rem);margin:0 0 .6rem;line-height:1.15;max-width:22ch}
+.hero p{max-width:60ch;margin:0 0 1.2rem}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem}
+.chip{background:var(--blanc);border:1px solid var(--lavande);padding:.35rem .75rem;font-size:.85rem;font-weight:600}
+
+/* Titres de section : Nunito 800, en MAJUSCULES, gris #555555 (7,5:1 sur blanc) */
+h2.section,.bloc h2{font-family:var(--police-section);font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--titre)}
+h2.section{font-size:1.5rem;margin:0 0 .3rem}
+.sous{color:var(--titre);margin:0 0 1.2rem}
+
+/* Filtres par famille de métiers */
+.filtres{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.2rem}
+.filtre{border:1.5px solid var(--gris-clair);background:var(--blanc);padding:.45rem .9rem;cursor:pointer;font:inherit;font-size:.85rem;font-weight:600;color:var(--texte)}
+.filtre:hover{border-color:var(--violet)}
+.filtre[aria-pressed="true"]{background:var(--violet);color:var(--blanc);border-color:var(--violet)}
+
+/* Cartes des offres */
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:1.1rem}
+.carte{background:var(--blanc);box-shadow:var(--ombre);padding:1.3rem;display:flex;flex-direction:column;gap:.7rem;border:1px solid var(--gris-clair);border-top:4px solid var(--violet)}
+.carte h3{margin:0;font-family:var(--police-section);font-weight:800;color:var(--titre);font-size:1.1rem;line-height:1.35}
+.carte p{margin:0;font-size:.95rem}
+.meta{display:flex;flex-wrap:wrap;gap:.4rem;font-size:.82rem}
+.meta span{background:var(--menthe);padding:.2rem .55rem;color:var(--brun)}
+/* Étiquettes de famille : couleurs de la charte, contraste de 6,5:1 à 13:1 */
+.tag{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.5px;text-transform:uppercase;padding:.25rem .6rem;align-self:flex-start}
+.tag.accueil{background:var(--lavande-claire);color:var(--violet)}
+.tag.restauration{background:var(--prune-claire);color:var(--prune)}
+.tag.hotellerie{background:var(--menthe);color:var(--brun)}
+.carte .actions{margin-top:auto;display:flex;gap:.5rem;flex-wrap:wrap}
+
+/* Boutons de la charte : rectangulaires (sans arrondi), fond violet,
+   texte blanc gras en MAJUSCULES. Au survol : fond prune. */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;border:2px solid transparent;border-radius:0;padding:.7rem 1.2rem;font:inherit;font-size:.9rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;cursor:pointer;text-decoration:none;transition:transform .05s,background .15s}
+.btn:active{transform:translateY(1px)}
+.btn-primaire{background:var(--violet);color:var(--blanc)}
+.btn-primaire:hover{background:var(--prune);color:var(--blanc)}
+/* Bouton secondaire : contour violet sur fond blanc */
+.btn-ligne{background:var(--blanc);color:var(--violet);border-color:var(--violet)}
+.btn-ligne:hover{background:var(--lavande-claire);color:var(--violet)}
+/* « Bouton-lien » (copier, retour…) : reste un lien souligné, sans majuscules */
+.btn-lien{background:none;color:var(--violet);padding:.3rem 0;text-decoration:underline;text-transform:none;letter-spacing:0;font-weight:600;border:0}
+.btn[disabled]{opacity:.6;cursor:wait}
+.spinner{width:16px;height:16px;border:2.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:tourne .7s linear infinite;display:inline-block}
+@keyframes tourne{to{transform:rotate(360deg)}}
+
+/* Détail d'une offre */
+.fil{font-size:.9rem;margin-bottom:1rem}
+.fil a{text-decoration:none;font-weight:600}
+.detail{display:grid;grid-template-columns:1fr 320px;gap:1.5rem;align-items:start}
+.bloc{background:var(--blanc);box-shadow:var(--ombre);padding:1.5rem;border:1px solid var(--gris-clair)}
+.bloc h1{font-family:var(--police-section);font-weight:800;color:var(--titre);font-size:1.8rem;margin:.4rem 0 .6rem;line-height:1.25}
+.bloc h2{font-size:1.05rem;margin:1.4rem 0 .5rem}
+.bloc ul{padding-left:1.2rem;margin:.3rem 0}
+.bloc li{margin:.25rem 0}
+/* Numéros des étapes du recrutement : cercles lavande, chiffre brun (6,2:1) */
+.etapes{list-style:none;padding:0;margin:0;counter-reset:e}
+.etapes li{counter-increment:e;display:flex;gap:.7rem;align-items:flex-start;margin:.55rem 0}
+.etapes li::before{content:counter(e);flex:0 0 28px;height:28px;border-radius:50%;background:var(--lavande);color:var(--brun);font-weight:700;display:grid;place-items:center;font-size:.9rem}
+.recap dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:.45rem .8rem;font-size:.95rem}
+.recap dt{color:var(--titre)}
+.recap dd{margin:0;font-weight:600}
+.recap .btn{width:100%;margin-top:1.1rem}
+.note{font-size:.82rem;color:var(--titre);margin-top:.8rem}
+/* Encadré qui reste visible au défilement, sous l'en-tête (bandeau compris) */
+.sticky{position:sticky;top:130px}
+
+/* Formulaire */
+form .rangee{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.champ{display:flex;flex-direction:column;gap:.3rem;margin-bottom:1rem}
+.champ label,.champ legend{font-weight:600;font-size:.93rem}
+.champ .aide{font-size:.82rem;color:var(--titre)}
+.champ input,.champ select,.champ textarea{font:inherit;padding:.65rem .75rem;border:1.5px solid var(--bordure-champ);border-radius:0;background:var(--blanc);color:var(--texte);width:100%}
+.champ textarea{min-height:130px;resize:vertical}
+.champ input:focus,.champ select:focus,.champ textarea:focus{border-color:var(--violet);outline:none;box-shadow:0 0 0 3px rgba(99,65,152,.3)}
+.champ.invalide input,.champ.invalide select,.champ.invalide textarea{border-color:var(--rouge);background:#fff7f7}
+.erreur-champ{color:var(--rouge);font-size:.84rem;min-height:0}
+.erreur-champ:empty{display:none}
+.case{display:flex;gap:.6rem;align-items:flex-start;font-size:.92rem}
+.case input{margin-top:.25rem;width:18px;height:18px;flex:0 0 18px;accent-color:var(--violet)}
+.compteur{font-size:.8rem;color:var(--titre);text-align:right}
+.obligatoire{color:var(--rouge)}
+.pot{position:absolute;left:-9999px}
+fieldset{border:0;padding:0;margin:0}
+
+/* Messages (erreur, information, succès, attention) */
+.alerte{padding:1rem 1.1rem;margin:1rem 0;display:flex;gap:.7rem;align-items:flex-start}
+.alerte.erreur{background:var(--rouge-clair);color:var(--rouge-fonce);border:1px solid #f3c2c0;border-left:5px solid var(--rouge)}
+.alerte.info{background:var(--menthe);color:var(--brun);border:1px solid #bfe7e2;border-left:5px solid var(--violet)}
+.alerte.succes{background:var(--vert-clair);color:var(--vert);border:1px solid #bfe3cd;border-left:5px solid var(--vert)}
+.alerte.attention{background:var(--ambre-clair);color:var(--ambre);border:1px solid #f0d99a;border-left:5px solid var(--ambre)}
+.alerte strong{display:block;margin-bottom:.15rem}
+.alerte p{margin:0}
+
+/* Confirmation de candidature */
+.confirm{text-align:center;max-width:620px;margin:1rem auto}
+.confirm .icone{width:72px;height:72px;border-radius:50%;background:var(--violet);color:var(--blanc);display:grid;place-items:center;margin:0 auto 1rem;font-size:2.2rem}
+/* Numéro de dossier = « chiffre-clé » : police Lilita One, violet sur menthe (7:1) */
+.dossier{font-family:var(--police-grand-titre);font-size:2rem;letter-spacing:3px;background:var(--menthe);color:var(--violet);border:2px dashed var(--lavande);padding:.5rem 1.4rem;display:inline-block;margin:.4rem 0}
+.confirm ol{text-align:left;max-width:460px;margin:1rem auto}
+
+/* Suivi du dossier */
+.suivi{display:grid;grid-template-columns:360px 1fr;gap:1.5rem;align-items:start}
+/* Frise de suivi :
+   - étapes passées : pastille lavande + coche brune (6,2:1)
+   - étape en cours : pastille violette + chiffre blanc (7,7:1)
+   - étapes à venir : pastille gris clair + chiffre #333 (8,4:1)
+   La couleur n'est pas le seul repère : coche ✓, numéro, et « étape actuelle » lu par les lecteurs d'écran. */
+.timeline{list-style:none;padding:0;margin:1rem 0 0}
+.timeline li{display:flex;gap:.8rem;position:relative;padding-bottom:1.1rem}
+.timeline li:not(:last-child)::after{content:"";position:absolute;left:13px;top:28px;bottom:0;width:2px;background:var(--gris-clair)}
+.timeline li.fait:not(:last-child)::after{background:var(--lavande)}
+.pastille{flex:0 0 28px;height:28px;border-radius:50%;border:2px solid var(--gris-clair);background:var(--gris-clair);display:grid;place-items:center;font-size:.8rem;font-weight:700;color:var(--texte);z-index:1}
+.timeline li.fait .pastille{background:var(--lavande);border-color:var(--lavande);color:var(--brun)}
+.timeline li.actuel .pastille{background:var(--violet);border-color:var(--violet);color:var(--blanc);box-shadow:0 0 0 4px var(--lavande)}
+.timeline .t-titre{font-weight:700}
+.timeline li.actuel .t-titre{color:var(--violet)}
+.timeline li:not(.fait):not(.actuel) .t-titre{color:var(--titre)}
+.timeline .t-desc{font-size:.87rem;color:var(--titre)}
+.badge-statut{display:inline-block;padding:.3rem .7rem;font-weight:700;font-size:.78rem;text-transform:uppercase;letter-spacing:.5px}
+.creneaux{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:.6rem;margin:.8rem 0}
+.creneau{position:relative}
+.creneau input{position:absolute;opacity:0}
+.creneau label{display:block;border:1.5px solid var(--bordure-champ);padding:.7rem .8rem;cursor:pointer;background:var(--blanc);font-size:.93rem}
+.creneau label:hover{border-color:var(--violet)}
+.creneau label small{display:block;color:var(--titre);font-size:.8rem}
+.creneau input:checked + label{border-color:var(--violet);background:var(--lavande-claire);box-shadow:0 0 0 2px var(--violet) inset}
+.creneau input:focus-visible + label{outline:3px solid var(--violet);outline-offset:2px}
+
+/* Chargement */
+.squelette{background:linear-gradient(90deg,#eceef3 25%,#f6f7fa 50%,#eceef3 75%);background-size:200% 100%;animation:brille 1.2s infinite;height:210px}
+@keyframes brille{to{background-position:-200% 0}}
+.chargement{display:flex;align-items:center;gap:.7rem;color:var(--titre);padding:1rem 0}
+
+/* Pied de page : fond #333333, texte blanc (12,6:1) */
+footer.site{background:var(--texte);color:var(--blanc);font-size:.85rem}
+footer.site .btn-lien{color:var(--blanc)}
+footer .int{max-width:1100px;margin:0 auto;padding:1.4rem 1.2rem;display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;align-items:center}
+/* Badge du mode (démo / Make / panne) : chaque badge a son propre fond clair */
+.mode{display:inline-flex;align-items:center;gap:.4rem;padding:.25rem .65rem;font-weight:700;font-size:.8rem}
+.mode.demo{background:var(--ambre-clair);color:var(--ambre)}
+.mode.live{background:var(--vert-clair);color:var(--vert)}
+.mode.panne{background:var(--rouge-clair);color:var(--rouge-fonce)}
+.mode::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+
+/* Responsive */
+@media (max-width:860px){
+  .detail,.suivi{grid-template-columns:1fr}
+  .sticky{position:static}
+}
+@media (max-width:600px){
+  .barre{flex-wrap:wrap;padding:.6rem 1rem}
+  nav.menu{width:100%;justify-content:space-between}
+  nav.menu a{flex:1;text-align:center;font-size:.8rem;padding:.45rem .4rem}
+  form .rangee{grid-template-columns:1fr}
+  .hero{padding:1.7rem 1.3rem}
+  .bloc{padding:1.15rem}
+  .dossier{font-size:1.6rem}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <!-- Bandeau obligatoire : placé DANS l'en-tête collant (position sticky),
+       il reste visible en haut de l'écran même quand on fait défiler la page. -->
+  <div class="bandeau" role="note">Projet pédagogique fictif – The Bridge, sans lien avec The Walt Disney Company <span>· Offres, données et réponses fictives.</span></div>
+  <div class="barre">
+    <!-- Pas de logo Disney : une simple initiale « M » dans un cercle -->
+    <a class="logo" href="#/" aria-label="Magic Talents, accueil">
+      <span class="logo-mark" aria-hidden="true">M</span>
+      <span><b>Magic Talents</b><small>Espace candidat</small></span>
+    </a>
+    <nav class="menu" aria-label="Navigation principale">
+      <a href="#/" data-nav="offres">Offres</a>
+      <a href="#/suivi" data-nav="suivi">Mon suivi</a>
+    </nav>
+  </div>
+</header>
+
+<main id="app" tabindex="-1" aria-live="polite"></main>
+
+<footer class="site">
+  <div class="int">
+    <div>Magic Talents · portail fictif réalisé dans le cadre du Projet 5 (The Bridge), sans lien avec The Walt Disney Company. Aucune offre réelle, aucun engagement de recrutement.</div>
+    <div style="display:flex;gap:.8rem;align-items:center;flex-wrap:wrap">
+      <span id="mode" class="mode demo">Mode démo</span>
+      <button type="button" class="btn-lien btn" id="reset-demo" hidden>Réinitialiser la démo</button>
+    </div>
+  </div>
+</footer>
+
+<!-- Emplacement réservé au chatbot (étape 5) -->
+<div id="chatbot-root"></div>
+
+<script>
+/* =====================================================================
+   CONFIGURATION — à compléter à l'étape 4 (Make)
+   Laisser une URL vide = ce service fonctionne en mode démo (données locales).
+   Aucune clé API ici : le site ne parle qu'aux webhooks Make.
+   ===================================================================== */
+const CONFIG = {
+  WEBHOOKS: {
+    offres:      "",  // W1 – lire les offres ouvertes
+    candidature: "",  // W2 – nouvelle candidature
+    suivi:       "",  // W3 – suivi (n° dossier + e-mail)
+    reservation: ""   // W4 – réservation d'un créneau
+  },
+  DELAI_MAX_MS: 12000,   // au-delà : message d'erreur « service indisponible »
+  LATENCE_DEMO_MS: 700   // simule le temps de réponse en mode démo
+};
+
+/* Paramètres d'URL utiles en soutenance :
+   ?demo=1  → force le mode démo même si les webhooks sont renseignés
+   ?panne=1 → simule une panne de Make (pour montrer les messages d'erreur) */
+const PARAMS = new URLSearchParams(location.search);
+const FORCER_DEMO = PARAMS.get("demo") === "1";
+const SIMULER_PANNE = PARAMS.get("panne") === "1";
+const estLive = (service) => !FORCER_DEMO && !!CONFIG.WEBHOOKS[service];
+
+/* =====================================================================
+   DONNÉES DE DÉMO — copie de la base Airtable du 30/11
+   ===================================================================== */
+const ETAPES_STANDARD = [
+  "Candidature en ligne sur le portail",
+  "Étude du dossier par l'équipe recrutement (accusé de réception par e-mail)",
+  "Invitation à un entretien, à réserver dans « Mon suivi » (visio ou sur site)",
+  "Réponse par e-mail"
+];
+const DEMO_OFFRES = [
+  {
+    id: "recdLjpUrH8POEafQ", ref: "OFF-ACC-01",
+    intitule: "Opérateur animateur attractions (F/H/NB)",
+    famille: "Accueil & exploitation", contrat: "CDD saisonnier", lieu: "Chessy", heures: 35,
+    datePublication: "2026-11-23",
+    resume: "Dans les parcs, vous faites fonctionner une attraction de l'ouverture à la fermeture et vous faites de chaque passage un moment sûr et mémorable. CDD saisonnier, 35 h par semaine.",
+    missions: [
+      "Accueillir les visiteurs et gérer la file d'attente de l'attraction",
+      "Embarquer et débarquer les visiteurs, faire appliquer les consignes (taille, sécurité)",
+      "Faire fonctionner l'attraction selon les procédures, de l'ouverture à la fermeture",
+      "Créer des échanges personnalisés avec les visiteurs, dans l'univers de l'attraction",
+      "Signaler toute situation particulière à votre responsable"
+    ],
+    profil: [
+      "Français courant (B2) et anglais intermédiaire (B1)",
+      "Sens de l'accueil et respect strict des règles de sécurité",
+      "Capable de rester debout 2 à 3 heures d'affilée, en intérieur comme en extérieur",
+      "Disponible sur une amplitude de 6 h à 2 h, y compris week-ends, vacances et jours fériés"
+    ],
+    etapes: ETAPES_STANDARD
+  },
+  {
+    id: "recr1HgP3m29VuHol", ref: "OFF-RES-01",
+    intitule: "Serveur / Serveuse (F/H/NB)",
+    famille: "Restauration", contrat: "CDD", lieu: "Marne-la-Vallée", heures: 35,
+    datePublication: "2026-11-25",
+    resume: "Dans un restaurant des parcs, des hôtels ou du village, vous faites de chaque repas un moment agréable pour les visiteurs. CDD, 35 h par semaine.",
+    missions: [
+      "Accueillir et installer les visiteurs, avec ou sans réservation",
+      "Présenter la carte et prendre les commandes",
+      "Gérer les tables de votre rang, du service à l'encaissement",
+      "Assurer la mise en place et la propreté de votre zone",
+      "Appliquer les règles d'hygiène alimentaire (HACCP)"
+    ],
+    profil: [
+      "CAP restauration ou équivalent, et/ou une première expérience de 3 mois en restauration",
+      "Français B1 et anglais A2 minimum pour échanger avec une clientèle internationale",
+      "Énergie et sourire en période d'affluence, esprit d'équipe",
+      "Disponible en horaires variables (matin et soir), week-ends et jours fériés"
+    ],
+    etapes: [ETAPES_STANDARD[0], ETAPES_STANDARD[1], "Invitation à un entretien, à réserver dans « Mon suivi » (entretien à distance)", ETAPES_STANDARD[3]]
+  },
+  {
+    id: "reclntEwK6XNaTRYZ", ref: "OFF-HOT-01",
+    intitule: "Employé(e) de service – Hôtellerie (F/H/NB)",
+    famille: "Hôtellerie", contrat: "CDI", lieu: "Chessy", heures: 35,
+    datePublication: "2026-11-27",
+    resume: "Dans l'un des hôtels du site, vous contribuez à un séjour agréable en gardant les espaces communs impeccables et en échangeant avec les visiteurs. CDI, 35 h par semaine.",
+    missions: [
+      "Entretenir et mettre en valeur les espaces communs de l'hôtel (couloirs, halls, zones de passage)",
+      "Entretenir les sanitaires et les espaces extérieurs",
+      "Participer au rangement des livraisons",
+      "Échanger avec les visiteurs, petits et grands, et les renseigner",
+      "Appliquer les procédures d'hygiène et de sécurité"
+    ],
+    profil: [
+      "Expérience en hôtellerie, propreté ou relation client appréciée mais pas indispensable : la motivation et le sens du service comptent",
+      "Rigueur, réactivité, goût du travail en équipe",
+      "À l'aise avec un poste physique : marche, station debout, escaliers, port de charges",
+      "Disponible en horaires variables, week-ends et jours fériés"
+    ],
+    etapes: ETAPES_STANDARD
+  }
+];
+const DEMO_CRENEAUX = [
+  { id:"recJ6FSZ9hgFrtemh", offre:"recdLjpUrH8POEafQ", libelle:"09/12/2026 à 10:00 – Visio", duree:30, libre:true },
+  { id:"recJPQuEJqT1mJLhb", offre:"recdLjpUrH8POEafQ", libelle:"09/12/2026 à 14:00 – Sur site – Chessy", duree:45, libre:true },
+  { id:"recB7NUqrQRVzorRx", offre:"recdLjpUrH8POEafQ", libelle:"09/12/2026 à 16:00 – Visio", duree:30, libre:false },
+  { id:"rec41WdEvHrCFl1bs", offre:"recdLjpUrH8POEafQ", libelle:"10/12/2026 à 11:00 – Visio", duree:30, libre:true },
+  { id:"recLO3q2mIGyO8X9S", offre:"recr1HgP3m29VuHol", libelle:"09/12/2026 à 09:30 – Visio", duree:30, libre:true },
+  { id:"recj803No3LQC3NLm", offre:"recr1HgP3m29VuHol", libelle:"09/12/2026 à 15:00 – Téléphone", duree:20, libre:true },
+  { id:"rect8WeLidknoxQXP", offre:"recr1HgP3m29VuHol", libelle:"10/12/2026 à 14:00 – Sur site – Chessy", duree:45, libre:true },
+  { id:"recCyOAwsxMLZa3BN", offre:"reclntEwK6XNaTRYZ", libelle:"09/12/2026 à 11:00 – Visio", duree:30, libre:true },
+  { id:"recojjTOrBIFum9ah", offre:"reclntEwK6XNaTRYZ", libelle:"10/12/2026 à 09:30 – Sur site – Chessy", duree:45, libre:false },
+  { id:"recnIK4NyXaP3JnXo", offre:"reclntEwK6XNaTRYZ", libelle:"11/12/2026 à 10:00 – Visio", duree:30, libre:true }
+];
+const DEMO_DOSSIERS = [
+  { numero:"DLP-0001", email:"lea.moreau@example.com",     prenom:"Léa",    offre:"recdLjpUrH8POEafQ", statut:"Dossier reçu" },
+  { numero:"DLP-0002", email:"karim.haddad@example.com",   prenom:"Karim",  offre:"recdLjpUrH8POEafQ", statut:"Entretien proposé" },
+  { numero:"DLP-0003", email:"emma.rousseau@example.com",  prenom:"Emma",   offre:"recdLjpUrH8POEafQ", statut:"Rendez-vous confirmé", rendezVous:"09/12/2026 à 16:00 – Visio" },
+  { numero:"DLP-0004", email:"thomas.nguyen@example.com",  prenom:"Thomas", offre:"recr1HgP3m29VuHol", statut:"Dossier reçu" },
+  { numero:"DLP-0005", email:"ines.diallo@example.com",    prenom:"Inès",   offre:"recr1HgP3m29VuHol", statut:"Entretien proposé" },
+  { numero:"DLP-0006", email:"lucas.petit@example.com",    prenom:"Lucas",  offre:"recr1HgP3m29VuHol", statut:"Dossier clôturé" },
+  { numero:"DLP-0007", email:"chloe.garcia@example.com",   prenom:"Chloé",  offre:"reclntEwK6XNaTRYZ", statut:"Dossier reçu" },
+  { numero:"DLP-0008", email:"mehdi.benson@example.com",   prenom:"Mehdi",  offre:"reclntEwK6XNaTRYZ", statut:"Rendez-vous confirmé", rendezVous:"10/12/2026 à 09:30 – Sur site – Chessy" },
+  { numero:"DLP-0009", email:"sarah.lambert@example.com",  prenom:"Sarah",  offre:"reclntEwK6XNaTRYZ", statut:"Candidature envoyée" },
+  { numero:"DLP-0010", email:"hugo.fontaine@example.com",  prenom:"Hugo",   offre:"recdLjpUrH8POEafQ", statut:"Dossier clôturé" }
+];
+
+/* État de démo conservé dans le navigateur (nouvelles candidatures, réservations) */
+const CLE_DEMO = "magicTalents.demo.v1"; // nom de la « boîte » de stockage du navigateur (renommée avec le portail)
+function chargerEtatDemo(){
+  try { const s = JSON.parse(localStorage.getItem(CLE_DEMO)); if (s && s.dossiers) return s; } catch(e){}
+  return { dossiers: structuredClone(DEMO_DOSSIERS), creneaux: structuredClone(DEMO_CRENEAUX) };
+}
+let etatDemo = chargerEtatDemo();
+function sauverEtatDemo(){ try { localStorage.setItem(CLE_DEMO, JSON.stringify(etatDemo)); } catch(e){} }
+function reinitialiserDemo(){ try { localStorage.removeItem(CLE_DEMO); } catch(e){} etatDemo = chargerEtatDemo(); }
+
+/* =====================================================================
+   COUCHE API — un seul point de passage vers Make
+   Réponse attendue de chaque webhook : JSON { ok: true, ... } ou { ok: false, code, message }
+   ===================================================================== */
+class ErreurService extends Error {
+  constructor(code, message){ super(message); this.code = code; }
+}
+const attendre = (ms) => new Promise(r => setTimeout(r, ms));
+
+async function appelerMake(service, donnees){
+  if (SIMULER_PANNE) { await attendre(CONFIG.LATENCE_DEMO_MS); throw new ErreurService("INDISPONIBLE", "Panne simulée"); }
+  const ctrl = new AbortController();
+  const minuteur = setTimeout(() => ctrl.abort(), CONFIG.DELAI_MAX_MS);
+  let rep;
+  try {
+    rep = await fetch(CONFIG.WEBHOOKS[service], {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: service, ...donnees }),
+      signal: ctrl.signal
+    });
+  } catch (e) {
+    throw new ErreurService(e.name === "AbortError" ? "DELAI" : "RESEAU", "Service injoignable");
+  } finally { clearTimeout(minuteur); }
+  if (!rep.ok) throw new ErreurService("INDISPONIBLE", "HTTP " + rep.status);
+  let json;
+  try { json = await rep.json(); } catch(e) { throw new ErreurService("REPONSE", "Réponse illisible"); }
+  if (!json || json.ok !== true) throw new ErreurService(json && json.code || "REFUS", json && json.message || "Demande refusée");
+  return json;
+}
+
+async function simulerDemo(fn){
+  await attendre(CONFIG.LATENCE_DEMO_MS);
+  if (SIMULER_PANNE) throw new ErreurService("INDISPONIBLE", "Panne simulée");
+  return fn();
+}
+
+const normaliserEmail = (e) => String(e || "").trim().toLowerCase();
+const normaliserNumero = (n) => {
+  const s = String(n || "").trim().toUpperCase().replace(/\s+/g, "");
+  const m = s.match(/^(?:DLP-?)?(\d{1,4})$/);
+  return m ? "DLP-" + m[1].padStart(4, "0") : s;
+};
+
+const API = {
+  /* W1 */
+  async offres(){
+    if (estLive("offres")) return (await appelerMake("offres", {})).offres;
+    return simulerDemo(() => DEMO_OFFRES);
+  },
+  /* W2 */
+  async candidature(c){
+    if (estLive("candidature")) return (await appelerMake("candidature", c)).numeroDossier;
+    return simulerDemo(() => {
+      const email = normaliserEmail(c.email);
+      if (etatDemo.dossiers.some(d => d.email === email && d.offre === c.offreId && d.statut !== "Dossier clôturé"))
+        throw new ErreurService("DOUBLON", "Candidature déjà en cours");
+      const max = Math.max(...etatDemo.dossiers.map(d => parseInt(d.numero.slice(4), 10)));
+      const numero = "DLP-" + String(max + 1).padStart(4, "0");
+      etatDemo.dossiers.push({ numero, email, prenom: c.prenom, offre: c.offreId, statut: "Dossier reçu" });
+      sauverEtatDemo();
+      return numero;
+    });
+  },
+  /* W3 */
+  async suivi(numero, email){
+    const req = { numeroDossier: normaliserNumero(numero), email: normaliserEmail(email) };
+    if (estLive("suivi")) return (await appelerMake("suivi", req)).dossier;
+    return simulerDemo(() => {
+      const d = etatDemo.dossiers.find(x => x.numero === req.numeroDossier && x.email === req.email);
+      if (!d) throw new ErreurService("INTROUVABLE", "Dossier introuvable");
+      const offre = DEMO_OFFRES.find(o => o.id === d.offre);
+      return {
+        numero: d.numero, prenom: d.prenom, intitule: offre ? offre.intitule : "", statut: d.statut,
+        rendezVous: d.rendezVous || null,
+        creneaux: d.statut === "Entretien proposé"
+          ? etatDemo.creneaux.filter(c => c.offre === d.offre && c.libre).map(c => ({ id: c.id, libelle: c.libelle, duree: c.duree }))
+          : []
+      };
+    });
+  },
+  /* W4 */
+  async reservation(numero, email, creneauId){
+    const req = { numeroDossier: normaliserNumero(numero), email: normaliserEmail(email), creneauId };
+    if (estLive("reservation")) return (await appelerMake("reservation", req)).rendezVous;
+    return simulerDemo(() => {
+      const d = etatDemo.dossiers.find(x => x.numero === req.numeroDossier && x.email === req.email);
+      if (!d) throw new ErreurService("INTROUVABLE", "Dossier introuvable");
+      if (d.statut !== "Entretien proposé") throw new ErreurService("NON_INVITE", "Pas d'invitation en cours");
+      const c = etatDemo.creneaux.find(x => x.id === creneauId && x.offre === d.offre);
+      if (!c || !c.libre) throw new ErreurService("CRENEAU_PRIS", "Créneau indisponible");
+      c.libre = false; d.statut = "Rendez-vous confirmé"; d.rendezVous = c.libelle;
+      sauverEtatDemo();
+      return c.libelle;
+    });
+  }
+};
+
+/* Messages d'erreur compréhensibles par un candidat */
+function messageErreur(err, contexte){
+  const c = err && err.code;
+  if (c === "INTROUVABLE") return { titre: "Dossier introuvable", texte: "Ce numéro de dossier et cette adresse e-mail ne correspondent à aucune candidature. Vérifiez les deux informations (elles figurent dans l'e-mail d'accusé de réception)." };
+  if (c === "DOUBLON") return { titre: "Candidature déjà en cours", texte: "Une candidature à cette offre existe déjà avec cette adresse e-mail. Retrouvez-la dans « Mon suivi »." };
+  if (c === "NON_INVITE") return { titre: "Réservation impossible", texte: "La réservation d'un créneau n'est ouverte qu'après une invitation de l'équipe recrutement." };
+  if (c === "CRENEAU_PRIS") return { titre: "Ce créneau vient d'être réservé", texte: "Un autre candidat l'a choisi juste avant vous. La liste a été mise à jour : choisissez un autre créneau." };
+  if (c === "DELAI") return { titre: "Le service met trop de temps à répondre", texte: "Rien n'a été perdu" + (contexte === "form" ? " : vos réponses sont conservées sur cette page" : "") + ". Réessayez dans un instant." };
+  return { titre: "Service momentanément indisponible", texte: "Nous n'arrivons pas à joindre le service de recrutement" + (contexte === "form" ? ". Vos réponses sont conservées sur cette page" : "") + ". Réessayez dans quelques minutes." };
+}
+
+/* =====================================================================
+   OUTILS D'AFFICHAGE
+   ===================================================================== */
+const app = document.getElementById("app");
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch]));
+const classeFamille = (f) => f.startsWith("Accueil") ? "accueil" : f.startsWith("Restau") ? "restauration" : "hotellerie";
+const dateFr = (iso) => { try { return new Date(iso + "T12:00:00").toLocaleDateString("fr-FR", { day:"numeric", month:"long", year:"numeric" }); } catch(e){ return iso; } };
+const versListe = (v) => Array.isArray(v) ? v : String(v || "").split("\n").map(l => l.replace(/^\s*(?:-|\d+\.)\s*/, "").trim()).filter(Boolean);
+
+function alerteHtml(type, titre, texte, bouton){
+  return `<div class="alerte ${type}" role="${type === "erreur" ? "alert" : "status"}"><div><strong>${esc(titre)}</strong><p>${esc(texte)}</p>${bouton || ""}</div></div>`;
+}
+function majMenu(nom){
+  document.querySelectorAll("nav.menu a").forEach(a => {
+    if (a.dataset.nav === nom) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  });
+}
+function afficher(html, titre){
+  app.innerHTML = html;
+  document.title = (titre ? titre + " · " : "") + "Magic Talents · Espace candidat";
+  window.scrollTo(0, 0);
+  app.focus({ preventScroll: true });
+}
+function majBadgeMode(){
+  const el = document.getElementById("mode");
+  const services = Object.keys(CONFIG.WEBHOOKS);
+  const nbLive = services.filter(estLive).length;
+  document.getElementById("reset-demo").hidden = nbLive === services.length;
+  if (SIMULER_PANNE) { el.className = "mode panne"; el.textContent = "Panne simulée"; return; }
+  if (nbLive === 0) { el.className = "mode demo"; el.textContent = "Mode démo · données locales"; }
+  else if (nbLive < services.length) { el.className = "mode demo"; el.textContent = `Make : ${nbLive}/${services.length} services connectés`; }
+  else { el.className = "mode live"; el.textContent = "Connecté à Make"; }
+}
+
+/* Cache des offres pour la session */
+let cacheOffres = null;
+async function obtenirOffres(){
+  if (cacheOffres) return cacheOffres;
+  const brutes = await API.offres();
+  cacheOffres = brutes.map(o => ({ ...o, missions: versListe(o.missions), profil: versListe(o.profil), etapes: versListe(o.etapes) }));
+  return cacheOffres;
+}
+
+/* =====================================================================
+   VUE 1 — Liste des offres
+   ===================================================================== */
+let filtreFamille = "Toutes";
+async function vueOffres(){
+  majMenu("offres");
+  afficher(`
+    <section class="hero">
+      <h1>Accueillir, servir, faire fonctionner : rejoignez les équipes du parc</h1>
+      <p>Consultez les offres ouvertes, postulez en quelques minutes et suivez votre dossier jusqu'à l'entretien. Toutes les décisions sont prises par l'équipe recrutement.</p>
+      <div class="chips"><span class="chip">3 familles de métiers</span><span class="chip">Entretiens en visio possibles</span><span class="chip">Suivi en ligne de votre dossier</span></div>
+    </section>
+    <h2 class="section">Offres ouvertes</h2>
+    <p class="sous" id="nb-offres">Chargement des offres…</p>
+    <div id="zone-offres"><div class="grille" aria-hidden="true"><div class="squelette"></div><div class="squelette"></div><div class="squelette"></div></div></div>
+  `, "Offres");
+
+  const zone = document.getElementById("zone-offres");
+  try {
+    const offres = await obtenirOffres();
+    const familles = ["Toutes", ...new Set(offres.map(o => o.famille))];
+    const dessiner = () => {
+      const liste = offres.filter(o => filtreFamille === "Toutes" || o.famille === filtreFamille);
+      document.getElementById("nb-offres").textContent = `${offres.length} offre${offres.length > 1 ? "s" : ""} ouverte${offres.length > 1 ? "s" : ""} · CDD et CDI à Chessy et Marne-la-Vallée`;
+      zone.innerHTML = `
+        <div class="filtres" role="group" aria-label="Filtrer par famille de métiers">
+          ${familles.map(f => `<button type="button" class="filtre" aria-pressed="${f === filtreFamille}" data-f="${esc(f)}">${esc(f)}</button>`).join("")}
+        </div>
+        ${liste.length ? `<div class="grille">${liste.map(o => `
+          <article class="carte">
+            <span class="tag ${classeFamille(o.famille)}">${esc(o.famille)}</span>
+            <h3>${esc(o.intitule)}</h3>
+            <div class="meta"><span>${esc(o.contrat)}</span><span>${esc(o.lieu)}</span><span>${esc(o.heures || 35)} h / semaine</span></div>
+            <p>${esc(o.resume)}</p>
+            <p style="font-size:.8rem">Publiée le ${esc(dateFr(o.datePublication))} · Réf. ${esc(o.ref)}</p>
+            <div class="actions">
+              <a class="btn btn-primaire" href="#/offre/${encodeURIComponent(o.ref)}">Voir l'offre</a>
+              <a class="btn btn-ligne" href="#/postuler/${encodeURIComponent(o.ref)}">Postuler</a>
+            </div>
+          </article>`).join("")}</div>`
+        : alerteHtml("info", "Aucune offre dans cette famille", "Essayez une autre famille de métiers.")}
+      `;
+      zone.querySelectorAll(".filtre").forEach(b => b.addEventListener("click", () => { filtreFamille = b.dataset.f; dessiner(); }));
+    };
+    if (!offres.length) {
+      document.getElementById("nb-offres").textContent = "";
+      zone.innerHTML = alerteHtml("info", "Aucune offre ouverte pour le moment", "Revenez bientôt : de nouvelles offres sont publiées régulièrement.");
+      return;
+    }
+    dessiner();
+  } catch (err) {
+    const m = messageErreur(err);
+    document.getElementById("nb-offres").textContent = "";
+    zone.innerHTML = alerteHtml("erreur", "Impossible d'afficher les offres", m.texte, `<p style="margin-top:.6rem"><button class="btn btn-primaire" id="reessayer">Réessayer</button></p>`);
+    document.getElementById("reessayer").addEventListener("click", vueOffres);
+  }
+}
+
+/* =====================================================================
+   VUE 2 — Détail d'une offre
+   ===================================================================== */
+async function trouverOffre(ref){
+  const offres = await obtenirOffres();
+  return offres.find(o => o.ref === ref || o.id === ref);
+}
+function vueChargement(texte){
+  afficher(`<div class="chargement"><span class="spinner" aria-hidden="true"></span>${esc(texte)}</div>`);
+}
+function vueErreurChargement(err, relancer){
+  const m = messageErreur(err);
+  afficher(alerteHtml("erreur", m.titre, m.texte, `<p style="margin-top:.6rem"><button class="btn btn-primaire" id="reessayer">Réessayer</button> <a class="btn btn-lien" href="#/">Retour aux offres</a></p>`));
+  document.getElementById("reessayer").addEventListener("click", relancer);
+}
+function vueOffreAbsente(){
+  afficher(alerteHtml("attention", "Cette offre n'est plus disponible", "Elle a peut-être été pourvue ou retirée.", `<p style="margin-top:.6rem"><a class="btn btn-primaire" href="#/">Voir les offres ouvertes</a></p>`), "Offre indisponible");
+}
+
+async function vueDetail(ref){
+  majMenu("offres");
+  vueChargement("Chargement de l'offre…");
+  let o;
+  try { o = await trouverOffre(ref); } catch (err) { return vueErreurChargement(err, () => vueDetail(ref)); }
+  if (!o) return vueOffreAbsente();
+  afficher(`
+    <nav class="fil" aria-label="Fil d'Ariane"><a href="#/">← Toutes les offres</a></nav>
+    <div class="detail">
+      <article class="bloc">
+        <span class="tag ${classeFamille(o.famille)}">${esc(o.famille)}</span>
+        <h1>${esc(o.intitule)}</h1>
+        <p>${esc(o.resume)}</p>
+        <h2>Vos missions</h2>
+        <ul>${o.missions.map(m => `<li>${esc(m)}</li>`).join("")}</ul>
+        <h2>Le profil recherché</h2>
+        <ul>${o.profil.map(m => `<li>${esc(m)}</li>`).join("")}</ul>
+        <h2>Les étapes du recrutement</h2>
+        <ol class="etapes">${o.etapes.map(e => `<li>${esc(e)}</li>`).join("")}</ol>
+        <p class="note">Offre fictive rédigée à partir d'annonces publiques, pour un projet pédagogique. Les informations sur la rémunération, le logement et les avantages sont communiquées par l'équipe recrutement lors de l'entretien.</p>
+      </article>
+      <aside class="bloc recap sticky" aria-label="En bref">
+        <dl>
+          <dt>Contrat</dt><dd>${esc(o.contrat)}</dd>
+          <dt>Lieu</dt><dd>${esc(o.lieu)}</dd>
+          <dt>Durée</dt><dd>${esc(o.heures || 35)} h / semaine</dd>
+          <dt>Horaires</dt><dd>Variables, week-ends et fériés</dd>
+          <dt>Publiée le</dt><dd>${esc(dateFr(o.datePublication))}</dd>
+          <dt>Référence</dt><dd>${esc(o.ref)}</dd>
+        </dl>
+        <a class="btn btn-primaire" href="#/postuler/${encodeURIComponent(o.ref)}">Postuler à cette offre</a>
+        <p class="note">Environ 5 minutes. Pas de CV à joindre : quelques informations et un mot de motivation suffisent.</p>
+      </aside>
+    </div>
+  `, o.intitule);
+}
+
+/* =====================================================================
+   VUE 3 — Formulaire de candidature
+   ===================================================================== */
+const brouillons = {}; // conserve la saisie si on quitte puis revient sur la page
+
+async function vuePostuler(ref){
+  majMenu("offres");
+  vueChargement("Préparation du formulaire…");
+  let o;
+  try { o = await trouverOffre(ref); } catch (err) { return vueErreurChargement(err, () => vuePostuler(ref)); }
+  if (!o) return vueOffreAbsente();
+  const b = brouillons[o.ref] || {};
+  const val = (k) => esc(b[k] || "");
+  const sel = (k, v) => b[k] === v ? "selected" : "";
+  afficher(`
+    <nav class="fil" aria-label="Fil d'Ariane"><a href="#/offre/${encodeURIComponent(o.ref)}">← Revenir à l'offre</a></nav>
+    <div class="detail">
+      <section class="bloc">
+        <span class="tag ${classeFamille(o.famille)}">${esc(o.famille)}</span>
+        <h1>Postuler : ${esc(o.intitule)}</h1>
+        <p class="note" style="margin-top:0">Les champs marqués <span class="obligatoire">*</span> sont obligatoires.</p>
+        <div id="msg-form"></div>
+        <form id="form-candidature" novalidate>
+          <input type="text" name="site_web" class="pot" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <div class="rangee">
+            <div class="champ"><label for="prenom">Prénom <span class="obligatoire">*</span></label>
+              <input id="prenom" name="prenom" autocomplete="given-name" maxlength="60" required value="${val("prenom")}"><span class="erreur-champ" id="err-prenom"></span></div>
+            <div class="champ"><label for="nom">Nom <span class="obligatoire">*</span></label>
+              <input id="nom" name="nom" autocomplete="family-name" maxlength="60" required value="${val("nom")}"><span class="erreur-champ" id="err-nom"></span></div>
+          </div>
+          <div class="rangee">
+            <div class="champ"><label for="email">E-mail <span class="obligatoire">*</span></label>
+              <input id="email" name="email" type="email" autocomplete="email" maxlength="120" required value="${val("email")}" aria-describedby="aide-email">
+              <span class="aide" id="aide-email">Il vous servira, avec votre numéro de dossier, à suivre votre candidature.</span><span class="erreur-champ" id="err-email"></span></div>
+            <div class="champ"><label for="telephone">Téléphone <span class="obligatoire">*</span></label>
+              <input id="telephone" name="telephone" type="tel" autocomplete="tel" maxlength="20" required placeholder="06 12 34 56 78" value="${val("telephone")}"><span class="erreur-champ" id="err-telephone"></span></div>
+          </div>
+          <div class="rangee">
+            <div class="champ"><label for="ville">Ville de résidence <span class="obligatoire">*</span></label>
+              <input id="ville" name="ville" autocomplete="address-level2" maxlength="80" required value="${val("ville")}"><span class="erreur-champ" id="err-ville"></span></div>
+            <div class="champ"><label for="disponibilite">Disponible à partir du <span class="obligatoire">*</span></label>
+              <input id="disponibilite" name="disponibilite" type="date" required value="${val("disponibilite")}"><span class="erreur-champ" id="err-disponibilite"></span></div>
+          </div>
+          <div class="rangee">
+            <div class="champ"><label for="experience">Expérience dans ce type de poste <span class="obligatoire">*</span></label>
+              <select id="experience" name="experience" required>
+                <option value="">Choisir…</option>
+                <option ${sel("experience","Aucune, je débute")}>Aucune, je débute</option>
+                <option ${sel("experience","Moins de 6 mois")}>Moins de 6 mois</option>
+                <option ${sel("experience","6 mois à 2 ans")}>6 mois à 2 ans</option>
+                <option ${sel("experience","Plus de 2 ans")}>Plus de 2 ans</option>
+              </select><span class="erreur-champ" id="err-experience"></span></div>
+            <div class="champ"><label for="anglais">Niveau d'anglais <span class="obligatoire">*</span></label>
+              <select id="anglais" name="anglais" required>
+                <option value="">Choisir…</option>
+                <option ${sel("anglais","Débutant (A1-A2)")}>Débutant (A1-A2)</option>
+                <option ${sel("anglais","Intermédiaire (B1)")}>Intermédiaire (B1)</option>
+                <option ${sel("anglais","Avancé (B2 et plus)")}>Avancé (B2 et plus)</option>
+              </select><span class="erreur-champ" id="err-anglais"></span></div>
+          </div>
+          <div class="champ"><label for="motivation">Votre motivation pour ce poste <span class="obligatoire">*</span></label>
+            <span class="aide">Quelques lignes suffisent : pourquoi ce poste, ce que vous aimez dans le contact avec le public.</span>
+            <textarea id="motivation" name="motivation" maxlength="1500" required>${val("motivation")}</textarea>
+            <div class="compteur" id="compteur" aria-live="polite"></div><span class="erreur-champ" id="err-motivation"></span></div>
+          <div class="champ">
+            <label class="case"><input type="checkbox" id="consentement" name="consentement" required ${b.consentement ? "checked" : ""}>
+              <span>J'accepte que mes données soient utilisées uniquement pour traiter cette candidature, puis supprimées à la fin du processus. <span class="obligatoire">*</span></span></label>
+            <span class="erreur-champ" id="err-consentement"></span>
+          </div>
+          <p class="note" style="margin:0 0 1rem">Nous ne demandons ni photo, ni date de naissance, ni situation familiale : seules les informations utiles au recrutement sont collectées. Votre dossier est étudié par une personne de l'équipe recrutement, jamais trié par une IA.</p>
+          <button type="submit" class="btn btn-primaire" id="btn-envoyer">Envoyer ma candidature</button>
+        </form>
+      </section>
+      <aside class="bloc recap sticky" aria-label="Rappel de l'offre">
+        <dl>
+          <dt>Poste</dt><dd>${esc(o.intitule)}</dd>
+          <dt>Contrat</dt><dd>${esc(o.contrat)}</dd>
+          <dt>Lieu</dt><dd>${esc(o.lieu)}</dd>
+          <dt>Référence</dt><dd>${esc(o.ref)}</dd>
+        </dl>
+        <h2 style="font-size:1rem;margin:1.2rem 0 .4rem">Et après ?</h2>
+        <ol class="etapes">${o.etapes.slice(1).map(e => `<li>${esc(e)}</li>`).join("")}</ol>
+      </aside>
+    </div>
+  `, "Postuler – " + o.intitule);
+
+  const form = document.getElementById("form-candidature");
+  const motivation = document.getElementById("motivation");
+  const compteur = document.getElementById("compteur");
+  const majCompteur = () => { compteur.textContent = `${motivation.value.length} / 1500 caractères (30 minimum)`; };
+  majCompteur();
+  motivation.addEventListener("input", majCompteur);
+
+  const sauverBrouillon = () => {
+    const fd = new FormData(form);
+    brouillons[o.ref] = Object.fromEntries(fd.entries());
+    brouillons[o.ref].consentement = form.consentement.checked;
+  };
+  form.addEventListener("input", sauverBrouillon);
+  form.addEventListener("change", sauverBrouillon);
+
+  // Validation au fil de l'eau : l'erreur disparaît dès que la saisie est corrigée,
+  // et un champ rempli est vérifié quand on le quitte (pas de message sur un champ vide non touché).
+  form.querySelectorAll("input,select,textarea").forEach(el => {
+    if (!el.name || el.name === "site_web") return;
+    const revalider = () => { if (el.closest(".champ").classList.contains("invalide")) validerChamp(form, el.name); };
+    el.addEventListener("input", revalider);
+    el.addEventListener("change", revalider);
+    el.addEventListener("blur", () => { if (el.type !== "checkbox" && String(el.value).trim()) validerChamp(form, el.name); });
+  });
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const zoneMsg = document.getElementById("msg-form");
+    zoneMsg.innerHTML = "";
+    const champs = ["prenom","nom","email","telephone","ville","disponibilite","experience","anglais","motivation","consentement"];
+    const erreurs = champs.filter(c => !validerChamp(form, c));
+    if (erreurs.length) {
+      zoneMsg.innerHTML = alerteHtml("erreur", "Le formulaire n'est pas complet", `${erreurs.length} champ${erreurs.length > 1 ? "s sont" : " est"} à corriger. Les messages en rouge vous indiquent quoi faire.`);
+      const premier = form.querySelector(`[name="${erreurs[0]}"]`);
+      premier && premier.focus();
+      return;
+    }
+    if (form.site_web.value) return; // robot détecté : on ignore silencieusement
+
+    const fd = new FormData(form);
+    const candidature = {
+      offreId: o.id, offreRef: o.ref, offreIntitule: o.intitule,
+      prenom: fd.get("prenom").trim(), nom: fd.get("nom").trim(),
+      email: normaliserEmail(fd.get("email")), telephone: fd.get("telephone").trim(),
+      ville: fd.get("ville").trim(), disponibilite: fd.get("disponibilite"),
+      experience: fd.get("experience"), anglais: fd.get("anglais"),
+      motivation: fd.get("motivation").trim(), consentement: true,
+      source: "Portail candidat"
+    };
+    const btn = document.getElementById("btn-envoyer");
+    btn.disabled = true;
+    btn.innerHTML = `<span class="spinner" aria-hidden="true"></span> Envoi en cours…`;
+    form.setAttribute("aria-busy", "true");
+    try {
+      const numero = await API.candidature(candidature);
+      delete brouillons[o.ref];
+      vueConfirmation(numero, candidature, o);
+    } catch (err) {
+      const m = messageErreur(err, "form");
+      const bouton = err.code === "DOUBLON" ? `<p style="margin-top:.6rem"><a class="btn btn-primaire" href="#/suivi">Aller à « Mon suivi »</a></p>` : "";
+      zoneMsg.innerHTML = alerteHtml("erreur", m.titre, m.texte, bouton);
+      zoneMsg.scrollIntoView({ behavior: "smooth", block: "center" });
+      btn.disabled = false;
+      btn.textContent = "Réessayer l'envoi";
+      form.removeAttribute("aria-busy");
+    }
+  });
+}
+
+function validerChamp(form, nom){
+  const el = form.querySelector(`[name="${nom}"]`);
+  if (!el) return true;
+  const v = el.type === "checkbox" ? el.checked : String(el.value || "").trim();
+  let msg = "";
+  switch (nom) {
+    case "prenom": case "nom":
+      if (!v) msg = "Ce champ est obligatoire.";
+      else if (v.length < 2) msg = "2 caractères minimum.";
+      else if (!/^[\p{L}\s'’-]+$/u.test(v)) msg = "Lettres, espaces, apostrophes et tirets uniquement.";
+      break;
+    case "email":
+      if (!v) msg = "Indiquez votre adresse e-mail.";
+      else if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v)) msg = "Cette adresse e-mail ne semble pas valide (exemple : prenom.nom@mail.fr).";
+      break;
+    case "telephone": {
+      const chiffres = v.replace(/[\s.\-()]/g, "");
+      if (!v) msg = "Indiquez un numéro de téléphone.";
+      else if (!/^(?:\+33|0033|0)[1-9]\d{8}$/.test(chiffres) && !/^\+\d{8,15}$/.test(chiffres)) msg = "Numéro invalide (exemple : 06 12 34 56 78 ou +33 6 12 34 56 78).";
+      break;
+    }
+    case "ville": if (!v) msg = "Indiquez votre ville."; break;
+    case "disponibilite": {
+      if (!v) { msg = "Indiquez une date."; break; }
+      const aujourdHui = new Date(); aujourdHui.setHours(0,0,0,0);
+      if (new Date(v + "T00:00:00") < aujourdHui) msg = "La date ne peut pas être passée.";
+      break;
+    }
+    case "experience": case "anglais": if (!v) msg = "Choisissez une réponse."; break;
+    case "motivation":
+      if (!v) msg = "Ajoutez quelques lignes de motivation.";
+      else if (v.length < 30) msg = `Encore ${30 - v.length} caractère${30 - v.length > 1 ? "s" : ""} au minimum.`;
+      break;
+    case "consentement": if (!v) msg = "Votre accord est nécessaire pour traiter la candidature."; break;
+  }
+  const zone = document.getElementById("err-" + nom);
+  const champ = el.closest(".champ");
+  if (zone) zone.textContent = msg;
+  champ && champ.classList.toggle("invalide", !!msg);
+  el.setAttribute("aria-invalid", msg ? "true" : "false");
+  if (zone) el.setAttribute("aria-errormessage", "err-" + nom);
+  return !msg;
+}
+
+/* =====================================================================
+   VUE 4 — Confirmation
+   ===================================================================== */
+function vueConfirmation(numero, c, o){
+  sessionSuivi = { numero, email: c.email }; // pré-remplit « Mon suivi » pendant cette visite
+  afficher(`
+    <section class="bloc confirm">
+      <div class="icone" aria-hidden="true">✓</div>
+      <h1 style="font-family:var(--police-grand-titre);font-weight:400;color:var(--violet);margin:.2rem 0">Merci ${esc(c.prenom)}, votre candidature est envoyée</h1>
+      <p>Poste : <strong>${esc(o.intitule)}</strong></p>
+      <p style="margin-bottom:.2rem">Votre numéro de dossier</p>
+      <div class="dossier" id="num-dossier">${esc(numero)}</div>
+      <p><button type="button" class="btn btn-lien" id="copier">Copier le numéro</button></p>
+      ${alerteHtml("info", "Notez-le précieusement", `Avec ce numéro et votre e-mail (${c.email}), vous suivez votre dossier dans « Mon suivi ». Un e-mail d'accusé de réception vous est aussi envoyé.`)}
+      <h2 style="font-size:1.1rem">La suite</h2>
+      <ol>
+        <li>L'équipe recrutement étudie votre dossier.</li>
+        <li>Si votre profil correspond, vous recevez une invitation à un entretien.</li>
+        <li>Vous choisissez alors votre créneau dans « Mon suivi ».</li>
+      </ol>
+      <p style="display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-top:1.2rem">
+        <a class="btn btn-primaire" href="#/suivi?n=${encodeURIComponent(numero)}">Suivre mon dossier</a>
+        <a class="btn btn-ligne" href="#/">Voir les autres offres</a>
+      </p>
+    </section>
+  `, "Candidature envoyée");
+  document.getElementById("copier").addEventListener("click", async (e) => {
+    try { await navigator.clipboard.writeText(numero); e.target.textContent = "Numéro copié ✓"; }
+    catch(_) { e.target.textContent = "Sélectionnez le numéro pour le copier"; }
+  });
+}
+
+/* =====================================================================
+   VUE 5 — Mon suivi + réservation
+   ===================================================================== */
+const STATUTS = [
+  { nom: "Candidature envoyée",  desc: "Votre candidature a été transmise." },
+  { nom: "Dossier reçu",         desc: "Votre dossier est enregistré et en cours d'étude par l'équipe recrutement." },
+  { nom: "Entretien proposé",    desc: "Vous êtes invité(e) à un entretien : choisissez un créneau." },
+  { nom: "Rendez-vous confirmé", desc: "Votre entretien est réservé." },
+  { nom: "Dossier clôturé",      desc: "Le processus est terminé pour ce dossier." }
+];
+/* Couleurs du badge de statut [fond, texte], prises dans la charte.
+   Contrastes : 12:1, 13,6:1, 7,7:1, 6,2:1 et 8,4:1 (tous au-dessus de 4,5:1).
+   Les mêmes couleurs pourront servir pour les statuts dans l'Interface Airtable. */
+const COULEURS_STATUT = {
+  "Candidature envoyée":  ["#F2F2F2","#333333"],  // gris très clair / texte
+  "Dossier reçu":         ["#E6F9F7","#312523"],  // menthe / brun
+  "Entretien proposé":    ["#634198","#FFFFFF"],  // violet / blanc : c'est au candidat d'agir
+  "Rendez-vous confirmé": ["#B89CDC","#312523"],  // lavande / brun
+  "Dossier clôturé":      ["#D3D3D3","#333333"]   // gris clair / texte
+};
+let sessionSuivi = null; // { numero, email } gardé en mémoire uniquement (pas de stockage)
+
+function vueSuivi(numeroPrerempli){
+  majMenu("suivi");
+  const n = numeroPrerempli || (sessionSuivi && sessionSuivi.numero) || "";
+  const e = (sessionSuivi && sessionSuivi.email) || "";
+  afficher(`
+    <h2 class="section">Mon suivi</h2>
+    <p class="sous">Consultez l'avancement de votre candidature et réservez votre entretien si vous y êtes invité(e).</p>
+    <div class="suivi">
+      <section class="bloc">
+        <form id="form-suivi" novalidate>
+          <div class="champ"><label for="s-numero">Numéro de dossier</label>
+            <input id="s-numero" name="numero" placeholder="DLP-0012" autocomplete="off" required value="${esc(n)}" style="text-transform:uppercase">
+            <span class="erreur-champ" id="err-s-numero"></span></div>
+          <div class="champ"><label for="s-email">E-mail utilisé pour postuler</label>
+            <input id="s-email" name="email" type="email" autocomplete="email" required value="${esc(e)}">
+            <span class="erreur-champ" id="err-s-email"></span></div>
+          <button class="btn btn-primaire" type="submit" id="btn-suivi" style="width:100%">Voir mon dossier</button>
+          <p class="note">Les deux informations sont demandées pour protéger votre dossier : personne d'autre ne peut le consulter.</p>
+        </form>
+      </section>
+      <section id="resultat-suivi" aria-live="polite">
+        <div class="bloc" style="color:var(--titre)">
+          <p style="margin:0">Votre numéro de dossier (format <strong>DLP-0000</strong>) figure dans le message de confirmation et dans l'e-mail d'accusé de réception.</p>
+        </div>
+      </section>
+    </div>
+  `, "Mon suivi");
+
+  const form = document.getElementById("form-suivi");
+  form.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const numero = form.numero.value, email = form.email.value;
+    let ok = true;
+    const errN = document.getElementById("err-s-numero"), errE = document.getElementById("err-s-email");
+    errN.textContent = ""; errE.textContent = "";
+    form.numero.closest(".champ").classList.remove("invalide"); form.email.closest(".champ").classList.remove("invalide");
+    if (!/^DLP-\d{4}$/.test(normaliserNumero(numero))) { errN.textContent = "Format attendu : DLP- suivi de 4 chiffres (ex. DLP-0012)."; form.numero.closest(".champ").classList.add("invalide"); ok = false; }
+    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email.trim())) { errE.textContent = "Adresse e-mail invalide."; form.email.closest(".champ").classList.add("invalide"); ok = false; }
+    if (!ok) return;
+    form.numero.value = normaliserNumero(numero);
+    await chargerDossier(form.numero.value, email);
+  });
+  if (n && e) chargerDossier(n, e);
+}
+
+async function chargerDossier(numero, email, messageEnTete){
+  const zone = document.getElementById("resultat-suivi");
+  const btn = document.getElementById("btn-suivi");
+  btn.disabled = true; btn.innerHTML = `<span class="spinner" aria-hidden="true"></span> Recherche…`;
+  zone.innerHTML = `<div class="bloc"><div class="chargement"><span class="spinner" aria-hidden="true"></span>Recherche de votre dossier…</div></div>`;
+  try {
+    const d = await API.suivi(numero, email);
+    sessionSuivi = { numero: d.numero, email: normaliserEmail(email) };
+    afficherDossier(d, messageEnTete);
+  } catch (err) {
+    const m = messageErreur(err);
+    zone.innerHTML = alerteHtml("erreur", m.titre, m.texte);
+  } finally {
+    btn.disabled = false; btn.textContent = "Voir mon dossier";
+  }
+}
+
+function afficherDossier(d, messageEnTete){
+  const zone = document.getElementById("resultat-suivi");
+  const idx = STATUTS.findIndex(s => s.nom === d.statut);
+  const [fond, texte] = COULEURS_STATUT[d.statut] || ["#F2F2F2","#333333"];
+  const etapes = STATUTS.map((s, i) => {
+    const cls = i < idx ? "fait" : i === idx ? (d.statut === "Dossier clôturé" ? "fait" : "actuel") : "";
+    return `<li class="${cls}"><span class="pastille" aria-hidden="true">${i < idx || (i === idx && d.statut === "Dossier clôturé") ? "✓" : i + 1}</span>
+      <div><div class="t-titre">${esc(s.nom)}${i === idx ? ' <span class="sr-only">(étape actuelle)</span>' : ""}</div>${i === idx ? `<div class="t-desc">${esc(s.desc)}</div>` : ""}</div></li>`;
+  }).join("");
+
+  let action = "";
+  if (d.statut === "Entretien proposé") {
+    action = d.creneaux && d.creneaux.length ? `
+      <h2>Choisissez votre créneau d'entretien</h2>
+      <form id="form-resa">
+        <fieldset><legend class="sr-only">Créneaux disponibles</legend>
+        <div class="creneaux">${d.creneaux.map((c, i) => `
+          <div class="creneau"><input type="radio" name="creneau" id="cr-${i}" value="${esc(c.id)}">
+          <label for="cr-${i}">${esc(c.libelle)}${c.duree ? `<small>Durée : ${esc(c.duree)} min</small>` : ""}</label></div>`).join("")}
+        </div></fieldset>
+        <span class="erreur-champ" id="err-creneau"></span>
+        <div id="msg-resa"></div>
+        <button class="btn btn-primaire" type="submit" id="btn-resa">Réserver ce créneau</button>
+      </form>`
+      : alerteHtml("attention", "Aucun créneau disponible pour le moment", "Tous les créneaux proposés sont pris. L'équipe recrutement va en ajouter : revenez bientôt ou attendez son e-mail.");
+  } else if (d.statut === "Rendez-vous confirmé") {
+    action = alerteHtml("succes", "Votre entretien est confirmé", (d.rendezVous ? d.rendezVous + ". " : "") + "Un e-mail de confirmation vous a été envoyé. En cas d'empêchement, répondez à cet e-mail.");
+  } else if (d.statut === "Dossier clôturé") {
+    action = alerteHtml("info", "Processus terminé", "Une réponse vous a été adressée par e-mail. Merci pour l'intérêt porté à nos métiers : vous pouvez postuler à d'autres offres à tout moment.");
+  } else {
+    action = alerteHtml("info", "Pas d'action de votre part pour l'instant", "Dès qu'un entretien vous est proposé, vous pourrez choisir votre créneau ici. Vous serez aussi prévenu(e) par e-mail.");
+  }
+
+  zone.innerHTML = `
+    <article class="bloc">
+      ${messageEnTete || ""}
+      <p style="margin:0;color:var(--titre);font-size:.9rem">Dossier <strong style="color:var(--texte)">${esc(d.numero)}</strong></p>
+      <h1 style="font-size:1.35rem;margin:.2rem 0 .5rem">Bonjour ${esc(d.prenom || "")}</h1>
+      <p style="margin:0 0 .6rem">Candidature : <strong>${esc(d.intitule)}</strong></p>
+      <span class="badge-statut" style="background:${fond};color:${texte}">${esc(d.statut)}</span>
+      <ol class="timeline" aria-label="Avancement du dossier">${etapes}</ol>
+      ${action}
+    </article>`;
+
+  const formResa = document.getElementById("form-resa");
+  if (formResa) formResa.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const choix = formResa.querySelector("input[name=creneau]:checked");
+    const err = document.getElementById("err-creneau"), msg = document.getElementById("msg-resa");
+    err.textContent = ""; msg.innerHTML = "";
+    if (!choix) { err.textContent = "Sélectionnez un créneau."; return; }
+    const btn = document.getElementById("btn-resa");
+    btn.disabled = true; btn.innerHTML = `<span class="spinner" aria-hidden="true"></span> Réservation…`;
+    try {
+      await API.reservation(sessionSuivi.numero, sessionSuivi.email, choix.value);
+      await chargerDossier(sessionSuivi.numero, sessionSuivi.email,
+        alerteHtml("succes", "C'est réservé !", "Votre entretien est confirmé. Un e-mail récapitulatif vous a été envoyé."));
+    } catch (e2) {
+      const m = messageErreur(e2);
+      if (e2.code === "CRENEAU_PRIS" || e2.code === "NON_INVITE") {
+        await chargerDossier(sessionSuivi.numero, sessionSuivi.email, alerteHtml("erreur", m.titre, m.texte));
+      } else {
+        msg.innerHTML = alerteHtml("erreur", m.titre, m.texte);
+        btn.disabled = false; btn.textContent = "Réessayer la réservation";
+      }
+    }
+  });
+}
+
+/* =====================================================================
+   ROUTEUR (#/, #/offre/REF, #/postuler/REF, #/suivi)
+   ===================================================================== */
+function router(){
+  const h = location.hash.replace(/^#/, "") || "/";
+  const [chemin, requete] = h.split("?");
+  const p = chemin.split("/").filter(Boolean).map(decodeURIComponent);
+  const q = new URLSearchParams(requete || "");
+  if (p[0] === "offre" && p[1]) return vueDetail(p[1]);
+  if (p[0] === "postuler" && p[1]) return vuePostuler(p[1]);
+  if (p[0] === "suivi") return vueSuivi(q.get("n") || "");
+  return vueOffres();
+}
+window.addEventListener("hashchange", router);
+document.getElementById("reset-demo").addEventListener("click", () => {
+  reinitialiserDemo(); sessionSuivi = null; cacheOffres = null;
+  location.hash = "#/"; router();
+});
+majBadgeMode();
+router();
+</script>
+</body>
+</html>
