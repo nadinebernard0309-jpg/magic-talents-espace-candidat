@@ -4,3 +4,9 @@
 # Fichiers système Windows
 Thumbs.db
 desktop.ini
+
+# Fichiers système macOS
+.DS_Store
+
+# Réglages locaux de Vercel (créés par la CLI)
+.vercel
