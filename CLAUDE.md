@@ -1,0 +1,60 @@
+# Projet 5 — Portail de recrutement « Magic Talents » (cas Disneyland Paris)
+
+Projet individuel de Nadine Bernard, formation The Bridge. **Soutenance : mardi 8 décembre 2026, l'après-midi** (20 min de présentation et démo, puis questions).
+Cas pédagogique **fictif et sans affiliation** : nom du portail « Magic Talents », bandeau « Projet pédagogique fictif – The Bridge, sans lien avec The Walt Disney Company » toujours visible, **aucun logo Disney** (ni image officielle).
+
+## Charte graphique (espace candidat ET espace recruteur)
+Inspirée de la page emplois.disneycareers.com (Disneyland Paris), relevée le 30/11. Détail et CSS complet : `claude/charte-graphique-disneyland-careers.md` dans le Projet claude.ai.
+- Couleurs : violet boutons `#634198`, prune `#842869`, lavande `#B89CDC`, menthe `#E6F9F7`, brun `#312523`, texte `#333333`, titres `#555555`, gris clair `#D3D3D3`, blanc `#FFFFFF`.
+- Polices gratuites (Google Fonts) à la place des polices Disney payantes : **Lilita One** (grand titre, chiffres-clés), **Nunito 800** (titres de section), **Montserrat** (texte, menus, boutons).
+- Titres et boutons en MAJUSCULES ; boutons rectangulaires (sans arrondi), fond violet, texte blanc gras ; les formes rondes sont réservées aux cercles (photos, chiffres-clés, icônes).
+- Dans l'Interface Airtable (recruteur), reprendre au moins la palette (couleurs des statuts, en-têtes).
+
+## Ce que le jury doit constater
+- Nadine comprend l'architecture de son outil.
+- Elle sait exécuter les 2 scénarios en direct.
+- Elle sait corriger ou expliquer une panne.
+→ Garder le code **simple, lisible et commenté en français** : Nadine doit pouvoir expliquer chaque partie. Éviter les frameworks et les dépendances.
+
+## Architecture
+Portail web (espace candidat) → **Make** (webhooks + scénarios planifiés) → **Airtable** → notifications par e-mail.
+- Espace candidat : `espace-candidat/index.html`, un seul fichier HTML + CSS + JS sans dépendance → GitHub puis Vercel.
+- Espace recruteur : Interface Airtable (pas de code ici).
+- Base : Airtable `appCTd4S5kavBeZUu` (« Projet 5 – Portail recrutement (fictif) »).
+- Le site ne parle **qu'à Make**. **Jamais de clé API dans le code du site.**
+- Chatbot candidat : site → webhook Make → IA + FAQ sourcée, avec un « mode simplifié » par mots-clés si l'IA est en panne. Emplacement réservé : `#chatbot-root`.
+
+## Contrat des webhooks (détail dans `docs/etape2-espace-candidat.md`)
+POST JSON `{ "action": "<service>", ... }` → réponse `{ "ok": true, ... }` ou `{ "ok": false, "code": "...", "message": "..." }`.
+Services : `offres` (W1), `candidature` (W2), `suivi` (W3), `reservation` (W4). Les URLs se collent dans `CONFIG.WEBHOOKS` en haut du script.
+Sans URL, le site tourne en **mode démo** (données locales recopiées d'Airtable). `?demo=1` force la démo ; `?panne=1` simule une panne de Make.
+
+## Règles à ne jamais casser
+- Le filtre automatique **trie et signale, il ne refuse jamais**. Sélection, invitation et refus sont décidés par un humain.
+- Aucun critère sensible : photo, âge, sexe, nationalité, origine, adresse précise, situation familiale, santé, religion.
+- Le chatbot refuse poliment les demandes discriminatoires et renvoie vers l'humain. Il n'invente ni salaire, ni contrat, ni avantage absent de la fiche, et chaque réponse cite sa source.
+- Suivi et réservation : dossier retrouvé avec le **N° de dossier ET l'e-mail** (même message d'erreur si l'un des deux est faux).
+- RGPD : minimisation, consentement, page « Vos données », conservation 12 mois sans nouvelle candidature puis purge automatique.
+- Statuts : Candidature envoyée → Dossier reçu → CV en cours d'étude → Entretien proposé → Rendez-vous confirmé → Dossier clôturé (Retenu / Non retenu).
+
+## Démo (fil rouge)
+- **Scénario A, le candidat** : consulte une offre, pose une question au chatbot, postule (formulaire + CV), reçoit son numéro de dossier et voit sa frise « Dossier reçu ».
+- **Scénario B, le recruteur** : file « À traiter », clic « CV lu » (la frise du candidat bouge), invitation en un clic, le candidat réserve un créneau, e-mails des deux côtés.
+- Dossiers de démo : DLP-0002 (karim.haddad@example.com) et DLP-0005 peuvent réserver ; DLP-0009 = cas de panne.
+
+## Où en est le projet (30/11)
+- ✅ Étape 0 cadrage, ✅ étape 1 base Airtable, étape 2 espace candidat livrée en première version.
+- À faire dans l'espace candidat : **dépôt du CV + lettre**, champs déclaratifs (langues, prérequis), statut « CV en cours d'étude » dans la frise, **page « Vos données »**, chatbot, mise en ligne GitHub + Vercel.
+- Ensuite : interface recruteur (Airtable), scénarios Make W1–W4, S5, S6 purge RGPD, tests utilisateurs, cahier de recette, support de soutenance.
+
+## Documents de référence (dans `docs/`)
+- `feuille-de-route-projet5.md` : attentes du formateur, choix techniques, étapes, planning, barème.
+- `etape1-base-airtable.md` : tables, champs, vues (avec leurs ID), données de démo.
+- `etape2-espace-candidat.md` : écrans, états, modes, contrat des webhooks.
+Ces docs sont des copies du Projet claude.ai « DisneyLand _ Recrutement » au 30/11. Les tenir à jour ici quand une décision change.
+
+## Façon de travailler
+- Répondre en français, simplement, en expliquant ce qui change et pourquoi.
+- Avant de modifier `index.html`, vérifier que le mode démo et le scénario de démo marchent toujours.
+- Faire des commits Git petits et fréquents, avec un message en français, pour pouvoir revenir à une version stable avant la soutenance.
+- Noter chaque panne rencontrée (symptôme → diagnostic → correction) dans `docs/pannes.md` : elles serviront à la soutenance.

@@ -1,0 +1,6 @@
+# Documents de cours : on ne les publie pas sur GitHub
+*.pdf
+
+# Fichiers système Windows
+Thumbs.db
+desktop.ini
