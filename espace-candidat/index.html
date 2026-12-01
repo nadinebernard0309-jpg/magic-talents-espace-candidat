@@ -187,6 +187,12 @@ fieldset{border:0;padding:0;margin:0 0 1rem;min-width:0}
 /* Sous-titres du formulaire (Vous, Disponibilités, Langues, Documents) */
 form h2{font-size:1rem;margin:1.4rem 0 .7rem;padding-bottom:.3rem;border-bottom:2px solid var(--lavande-claire)}
 .champ input[type=file]{padding:.5rem;cursor:pointer}
+/* Choix de la mobilité : une réponse par ligne, plus lisible sur mobile */
+.choix-colonne{display:flex;flex-direction:column;gap:.45rem;margin-top:.3rem}
+/* Encadré « À savoir avant de postuler » (horaires, logement) : fond menthe de la charte */
+.a-savoir{background:var(--menthe);border-left:5px solid var(--violet);padding:.8rem 1rem;margin:1rem 0}
+.a-savoir h2{margin:0 0 .4rem!important;font-size:1rem;text-transform:uppercase}
+.a-savoir p{margin:.2rem 0;font-size:.95rem}
 
 /* Messages (erreur, information, succès, attention) */
 .alerte{padding:1rem 1.1rem;margin:1rem 0;display:flex;gap:.7rem;align-items:flex-start}
@@ -321,6 +327,8 @@ const CONFIG = {
 /* Listes de valeurs EXACTES d'Airtable (dictionnaire §1, W2). Ne pas changer un mot :
    Make recopie ces valeurs telles quelles dans les champs à choix d'Airtable. */
 const DISPONIBILITES = ["Semaine", "Week-ends", "Soirées", "Vacances scolaires", "Juillet-août"];
+// Réponses à la question de mobilité : mots exacts du champ Airtable « Mobilité déclarée » (v1.3)
+const MOBILITES = ["Oui", "Oui, si je trouve un logement", "Je ne sais pas encore"];
 /* Niveaux de langue (cadre européen A1 → C2), avec une phrase simple pour se situer. */
 const NIVEAUX = [
   ["A1", "Je comprends et j'utilise quelques mots et phrases très simples."],
@@ -372,6 +380,8 @@ const DEMO_OFFRES = [
     ],
     etapes: ETAPES_STANDARD,
     salaire: null,
+    horaires: "Amplitude de 6 h à 2 h, y compris week-ends, vacances et jours fériés", // Airtable « Horaires affichés »
+    logement: "Non",                                                                    // Airtable « Logement proposé »
     exigences: { disponibilites: ["Week-ends", "Juillet-août"], francais: "B2", anglais: "B1",
                  prerequis: false, libellePrerequis: "", lettreObligatoire: false }
   },
@@ -396,6 +406,8 @@ const DEMO_OFFRES = [
     ],
     etapes: [ETAPES_STANDARD[0], ETAPES_STANDARD[1], "Invitation à un entretien, à réserver dans « Mon suivi » (entretien à distance)", ETAPES_STANDARD[3]],
     salaire: null,
+    horaires: "Horaires variables (matin et soir), y compris week-ends et jours fériés",
+    logement: "Non",
     exigences: { disponibilites: ["Week-ends", "Soirées"], francais: "B1", anglais: "A2",
                  prerequis: true, libellePrerequis: "CAP restauration (ou équivalent) ou au moins 3 mois d'expérience en restauration",
                  lettreObligatoire: false }
@@ -421,6 +433,8 @@ const DEMO_OFFRES = [
     ],
     etapes: ETAPES_STANDARD,
     salaire: null,
+    horaires: "Horaires variables, y compris week-ends et jours fériés",
+    logement: "Non",
     exigences: { disponibilites: ["Week-ends"], francais: "", anglais: "",
                  prerequis: false, libellePrerequis: "", lettreObligatoire: false }
   }
@@ -722,20 +736,20 @@ async function vueDetail(ref){
         <span class="tag ${classeFamille(o.famille)}">${esc(o.famille)}</span>
         <h1>${esc(o.intitule)}</h1>
         <p>${esc(o.resume)}</p>
+        ${blocASavoir(o)}
         <h2>Vos missions</h2>
         <ul>${o.missions.map(m => `<li>${esc(m)}</li>`).join("")}</ul>
         <h2>Le profil recherché</h2>
         <ul>${o.profil.map(m => `<li>${esc(m)}</li>`).join("")}</ul>
         <h2>Les étapes du recrutement</h2>
         <ol class="etapes">${o.etapes.map(e => `<li>${esc(e)}</li>`).join("")}</ol>
-        <p class="note">Offre fictive rédigée à partir d'annonces publiques, pour un projet pédagogique. Les informations sur la rémunération, le logement et les avantages sont communiquées par l'équipe recrutement lors de l'entretien.</p>
+        <p class="note">Offre fictive rédigée à partir d'annonces publiques, pour un projet pédagogique. Les informations sur la rémunération et les avantages sont communiquées par l'équipe recrutement lors de l'entretien.</p>
       </article>
       <aside class="bloc recap sticky" aria-label="En bref">
         <dl>
           <dt>Contrat</dt><dd>${esc(o.contrat)}</dd>
           <dt>Lieu</dt><dd>${esc(o.lieu)}</dd>
           <dt>Durée</dt><dd>${esc(o.heures || 35)} h / semaine</dd>
-          <dt>Horaires</dt><dd>Variables, week-ends et fériés</dd>
           <dt>Publiée le</dt><dd>${esc(dateFr(o.datePublication))}</dd>
           <dt>Référence</dt><dd>${esc(o.ref)}</dd>
         </dl>
@@ -807,8 +821,19 @@ async function vuePostuler(ref){
             </div>
             <span class="erreur-champ" id="err-disponibilites"></span>
           </fieldset>
+          <!-- Mobilité (E03b, dictionnaire §8.2) : information pour préparer l'entretien,
+               jamais utilisée par le filtre ni par le score. -->
+          <fieldset class="champ" id="champ-mobilite" aria-describedby="rappel-horaires aide-mobilite">
+            <legend>Pouvez-vous vous rendre sur le site aux horaires indiqués ? <span class="obligatoire">*</span></legend>
+            ${o.horaires ? `<span class="aide" id="rappel-horaires">Horaires de ce poste : ${esc(o.horaires)}.${o.logement === "Non" ? " Pas de solution de logement proposée pour ce poste." : ""}</span>` : ""}
+            <div class="choix-colonne">
+              ${MOBILITES.map((m, i) => `<label class="case" for="mobilite-${i}"><input type="radio" id="mobilite-${i}" name="mobilite" value="${esc(m)}" required ${b.valeurs.mobilite === m ? "checked" : ""}><span>${esc(m)}</span></label>`).join("")}
+            </div>
+            <span class="aide" id="aide-mobilite">Cette réponse aide l'équipe à préparer l'entretien ; elle ne change pas l'ordre de lecture de votre dossier.</span>
+            <span class="erreur-champ" id="err-mobilite"></span>
+          </fieldset>
           <div class="champ"><label for="dateDebut">Date de début possible <span class="obligatoire">*</span></label>
-            <span class="aide" id="aide-dateDebut">Format jour/mois/année, par exemple 15/12/2026.</span>
+            <span class="aide" id="aide-dateDebut">Format jour/mois/année, par exemple 15/12/2026. Tapez seulement les chiffres : les « / » s'ajoutent tout seuls.</span>
             <!-- Champ texte et non type="date" : le calendrier du navigateur suit la langue de l'ordinateur
                  (mois/jour/année sur un Chrome en anglais). Ici, le format français est garanti. -->
             <input id="dateDebut" name="dateDebut" type="text" inputmode="numeric" maxlength="10" placeholder="JJ/MM/AAAA" autocomplete="off" required value="${val("dateDebut")}" aria-describedby="aide-dateDebut"><span class="erreur-champ" id="err-dateDebut"></span></div>
@@ -877,6 +902,18 @@ async function vuePostuler(ref){
   majCompteur();
   motivation.addEventListener("input", majCompteur);
 
+  /* Date de début : le clavier chiffres des téléphones Android n'a pas de touche « / »
+     (panne du 01/12, voir pannes.md). On ajoute donc la barre tout seul après le jour
+     (2 chiffres) et après le mois. Effacer reste possible : on n'ajoute rien quand on efface. */
+  const dateDebut = document.getElementById("dateDebut");
+  dateDebut.addEventListener("input", (e) => {
+    if (e.inputType && e.inputType.startsWith("delete")) return;  // le candidat efface : on ne touche à rien
+    let v = dateDebut.value.replace(/\/{2,}/g, "/");               // « 03// » (barre tapée en plus) → « 03/ »
+    if (/^\d{2}$/.test(v) || /^\d{1,2}\/\d{2}$/.test(v)) v += "/";   // « 03 » → « 03/ » ; « 03/12 » → « 03/12/ »
+    if (/^\d{8}$/.test(v)) v = v.slice(0, 2) + "/" + v.slice(2, 4) + "/" + v.slice(4); // collé « 03122026 » → « 03/12/2026 »
+    if (v !== dateDebut.value) dateDebut.value = v;
+  });
+
   /* Fichiers déjà choisis avant de quitter la page : on les remet dans les champs
      (DataTransfer). Si le navigateur ne le permet pas, le candidat les choisit de nouveau. */
   ["cv", "lettre"].forEach(k => {
@@ -890,6 +927,8 @@ async function vuePostuler(ref){
     ["prenom","nom","email","telephone","ville","dateDebut","francais","anglais","autresLangues","motivation"]
       .forEach(k => { valeurs[k] = form[k].value; });
     valeurs.disponibilites = [...form.querySelectorAll('[name="disponibilites"]:checked')].map(c => c.value);
+    const mob = form.querySelector('[name="mobilite"]:checked');
+    valeurs.mobilite = mob ? mob.value : "";
     valeurs.consentement = form.consentement.checked;
     if (form.prerequis) valeurs.prerequis = form.prerequis.checked;
     brouillons[o.ref] = { valeurs, fichiers: { cv: form.cv.files[0], lettre: form.lettre.files[0] } };
@@ -909,14 +948,14 @@ async function vuePostuler(ref){
       validerChamp(form, el.name, lettreObligatoire);
       if (form.cv.files[0]) validerChamp(form, "cv", lettreObligatoire); // la taille totale dépend des deux fichiers
     });
-    else el.addEventListener("blur", () => { if (el.type !== "checkbox" && String(el.value).trim()) validerChamp(form, el.name, lettreObligatoire); });
+    else el.addEventListener("blur", () => { if (el.type !== "checkbox" && el.type !== "radio" && String(el.value).trim()) validerChamp(form, el.name, lettreObligatoire); });
   });
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const zoneMsg = document.getElementById("msg-form");
     zoneMsg.innerHTML = "";
-    const champs = ["prenom","nom","email","telephone","ville","disponibilites","dateDebut","francais","anglais","autresLangues","cv","lettre","motivation","consentement"];
+    const champs = ["prenom","nom","email","telephone","ville","disponibilites","mobilite","dateDebut","francais","anglais","autresLangues","cv","lettre","motivation","consentement"];
     const erreurs = champs.filter(c => !validerChamp(form, c, lettreObligatoire));
     if (erreurs.length) return signalerErreurs(form, zoneMsg, erreurs);
     if (form.site_web.value) return; // robot détecté : on ignore silencieusement
@@ -952,6 +991,7 @@ async function vuePostuler(ref){
       email: normaliserEmail(fd.get("email")), telephone: fd.get("telephone").trim(),
       ville: fd.get("ville").trim(),
       disponibilites: fd.getAll("disponibilites"),
+      mobilite: fd.get("mobilite"),                      // « Oui » · « Oui, si je trouve un logement » · « Je ne sais pas encore »
       dateDebut: dateFrVersIso(fd.get("dateDebut")),   // « 15/12/2026 » → « 2026-12-15 » (format attendu par Make)
       francais: fd.get("francais"), anglais: fd.get("anglais"),
       autresLangues: fd.get("autresLangues").trim(),
@@ -990,6 +1030,23 @@ function blocExigences(o){
     <p class="note" style="margin-top:.3rem">Il vous manque un point ? Postulez quand même : une personne lit chaque dossier.</p>`;
 }
 
+/* Encadré « À savoir avant de postuler » sur la fiche offre (E03b, dictionnaire §8.2).
+   Horaires et logement viennent d'Airtable (champs `horaires` et `logement` de W1) : rien n'est inventé.
+   Si Make ne les envoie pas encore, la ligne correspondante n'est simplement pas affichée. */
+function texteLogement(logement){
+  if (logement === "Oui") return "Une solution de logement est proposée pour ce poste.";
+  if (logement === "Non") return "Pas de solution de logement proposée pour ce poste";
+  return "";
+}
+function blocASavoir(o){
+  const lignes = [];
+  if (o.horaires) lignes.push(`<p><strong>Horaires :</strong> ${esc(o.horaires)}</p>`);
+  if (texteLogement(o.logement)) lignes.push(`<p><strong>Logement :</strong> ${esc(texteLogement(o.logement))}</p>`);
+  if (!lignes.length) return "";
+  return `<div class="a-savoir" role="note" aria-labelledby="titre-a-savoir">
+      <h2 id="titre-a-savoir">À savoir avant de postuler</h2>${lignes.join("")}</div>`;
+}
+
 /* Lit un fichier choisi et le transforme en objet { nom, type, taille, contenu (base64) }. */
 function lireFichier(fichier){
   return new Promise((ok, ko) => {
@@ -1020,7 +1077,8 @@ function marquerErreur(form, nom, msg){
   const champ = el.closest(".champ");
   if (zone) zone.textContent = msg;
   champ && champ.classList.toggle("invalide", !!msg);
-  const cibles = nom === "disponibilites" ? form.querySelectorAll('[name="disponibilites"]') : [el];
+  // Groupes de cases (disponibilités) ou de boutons radio (mobilité) : on marque chaque choix.
+  const cibles = (nom === "disponibilites" || nom === "mobilite") ? form.querySelectorAll(`[name="${nom}"]`) : [el];
   cibles.forEach(c => { c.setAttribute("aria-invalid", msg ? "true" : "false"); if (zone) c.setAttribute("aria-errormessage", "err-" + nom); });
 }
 
@@ -1062,6 +1120,9 @@ function validerChamp(form, nom, lettreObligatoire){
     case "ville": if (!v) msg = "Indiquez votre ville."; break;
     case "disponibilites":
       if (!form.querySelector('[name="disponibilites"]:checked')) msg = "Cochez au moins une disponibilité.";
+      break;
+    case "mobilite":
+      if (!form.querySelector('[name="mobilite"]:checked')) msg = "Choisissez une réponse.";
       break;
     case "dateDebut": {
       if (!v) { msg = "Indiquez une date."; break; }

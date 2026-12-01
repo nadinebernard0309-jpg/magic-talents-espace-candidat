@@ -1,4 +1,4 @@
-# Étape 2 — Espace candidat (30/11, v2 le 01/12 en E03)
+# Étape 2 — Espace candidat (30/11, v2 le 01/12 en E03, mobilité en E03b)
 
 Fichier unique : `espace-candidat/index.html`. HTML + CSS + JS, sans dépendance → GitHub puis Vercel (https://magic-talents.vercel.app/).
 Portail **Magic Talents**, bandeau « Projet pédagogique fictif – The Bridge, sans lien avec The Walt Disney Company » permanent (dans l'en-tête collant), aucun logo ni image Disney. Charte graphique : voir CLAUDE.md (variables CSS en haut du `<style>` de `index.html`).
@@ -8,7 +8,7 @@ Référence des noms et des valeurs : `docs/dictionnaire-donnees.md`. **Airtable
 | Adresse | Écran | Contenu |
 |---|---|---|
 | `#/` | Offres | Accroche, 3 offres ouvertes, filtre par famille, squelettes de chargement |
-| `#/offre/OFF-ACC-01` | Détail | Missions, profil, étapes du recrutement, encadré (contrat, lieu, heures, réf.) + **« Ce que demande l'offre »** (exigences) |
+| `#/offre/OFF-ACC-01` | Détail | Missions, profil, étapes du recrutement, encadré **« À savoir avant de postuler »** (horaires et logement, E03b), récapitulatif (contrat, lieu, heures, réf.) + **« Ce que demande l'offre »** (exigences) |
 | `#/postuler/OFF-ACC-01` | Candidature | Voir « Formulaire » ci-dessous |
 | (après envoi) | Confirmation | N° de dossier en grand + bouton copier, prochaines étapes, lien « Suivre mon dossier » |
 | `#/suivi` | Mon suivi | N° de dossier + e-mail → frise à 5 étapes → choix de créneau **seulement si « Entretien proposé »** |
@@ -17,13 +17,15 @@ Référence des noms et des valeurs : `docs/dictionnaire-donnees.md`. **Airtable
 | Bloc | Champs | Règle |
 |---|---|---|
 | Vous | Prénom, nom, e-mail, téléphone, ville | Tous obligatoires ; ville seulement, jamais l'adresse |
-| Disponibilités | 5 cases : Semaine · Week-ends · Soirées · Vacances scolaires · Juillet-août ; date de début possible (champ texte **JJ/MM/AAAA**, converti en AAAA-MM-JJ pour Make) | Au moins 1 case ; date réelle et ≥ aujourd'hui. Pas de calendrier natif : il suivait la langue du navigateur (format américain sur un Chrome en anglais, voir `pannes.md`). L'aide rappelle ce que l'offre demande |
+| Disponibilités | 5 cases : Semaine · Week-ends · Soirées · Vacances scolaires · Juillet-août ; date de début possible (champ texte **JJ/MM/AAAA**, les « / » s'ajoutent tout seuls car le clavier chiffres d'Android n'en a pas ; converti en AAAA-MM-JJ pour Make) | Au moins 1 case ; date réelle et ≥ aujourd'hui. Pas de calendrier natif : il suivait la langue du navigateur (format américain sur un Chrome en anglais, voir `pannes.md`). L'aide rappelle ce que l'offre demande |
+| Mobilité (E03b) | « Pouvez-vous vous rendre sur le site aux horaires indiqués ? » : Oui · Oui, si je trouve un logement · Je ne sais pas encore (boutons radio, juste après les cases de disponibilité), avec le rappel des horaires et du logement de l'offre | Obligatoire. Aide neutre : « Cette réponse aide l'équipe à préparer l'entretien ; elle ne change pas l'ordre de lecture de votre dossier. » Envoyée dans `mobilite` ; **jamais le filtre ni le score** (dictionnaire §8.2) |
 | Langues | Français (A1→C2 + Langue maternelle), anglais (A1→C2), autres langues (facultatif, 120 car.) | Chaque niveau a une phrase simple pour se situer ; le niveau demandé par l'offre est rappelé |
 | Prérequis | Case « Je remplis ce prérequis : … » | **Affichée seulement si l'offre a un prérequis** (OFF-RES-01). Jamais bloquante : le filtre signale, il ne refuse pas |
 | Documents | CV en PDF (obligatoire), lettre en PDF (obligatoire seulement si l'offre l'exige), motivation 30–1 500 car. | **2 Mo au total** CV + lettre, contrôlé dès le choix du fichier ; un fichier renommé en .pdf est refusé (le contenu doit commencer par « %PDF ») |
 | RGPD | Consentement (conservation 12 mois après la dernière candidature) | Obligatoire |
 
 Retirés (dictionnaire §1) : « Expérience » (aucune colonne ne la recevait) et `offreIntitule` (Make relit l'intitulé dans Airtable). La source envoyée est `Portail web` (valeur exacte d'Airtable).
+**Le candidat ne voit jamais** ni score de priorité, ni présélection, ni repère « Mobilité à aborder » (ni sur la confirmation, ni dans « Mon suivi »).
 Phrase sous le formulaire : « Des règles visibles signalent ce qui manque ; une personne de l'équipe recrutement lit chaque dossier et décide. »
 
 **Transport du CV (option A, dictionnaire §5)** : le navigateur lit le PDF et l'envoie en base64 dans le JSON (`cv: { nom, type, taille, contenu }`). Make le dépose avec « Upload an attachment ». Le CV n'est jamais publié en ligne. Délai d'attente de W2 : 20 s (12 s pour les autres services).
@@ -52,7 +54,7 @@ Pour la montrer au jury : ouvrir la console sur « Mon suivi » et taper `affich
 - Dossier introuvable : même message si le numéro OU l'e-mail est faux, pour ne rien révéler.
 - Brouillon : si on quitte le formulaire puis qu'on revient, les réponses, les cases et les fichiers sont remis.
 - Anti-robot : champ piège invisible.
-- Testé le 01/12 : mode démo, `?panne=1`, mobile 375 et 390 px (pas de défilement horizontal), navigation au clavier seul (ordre logique, contour visible).
+- Testé le 01/12 (E03, puis à nouveau en E03b) : mode démo, `?panne=1`, mobile 375 et 390 px (pas de défilement horizontal), navigation au clavier seul (ordre logique, contour visible).
 
 ## Modes (badge en pied de page)
 - **Mode démo** : une URL de webhook vide → données locales recopiées d'Airtable (offres avec leurs exigences, 10 créneaux, DLP-0001 à DLP-0010 dans leur état de départ du 01/12). Les nouvelles candidatures (DLP-0011…) et les réservations sont gardées dans le navigateur (boîte `magicTalents.demo.v2` ; le contenu des PDF n'est pas gardé). Le bouton « Réinitialiser la démo » remet tout à zéro.
@@ -61,13 +63,13 @@ Pour la montrer au jury : ouvrir la console sur « Mon suivi » et taper `affich
 
 ## Contrat des webhooks
 Version complète et à jour : **`docs/dictionnaire-donnees.md` §4** (W1 à W6). Résumé de ce que le site envoie :
-- W1 `offres` : rien ; reçoit les offres avec `heures`, `salaire` et `exigences`.
-- W2 `candidature` : `offreId, offreRef, prenom, nom, email, telephone, ville, disponibilites[], dateDebut, francais, anglais, autresLangues, prerequis, motivation, consentement, source: "Portail web", cv: {nom, type, taille, contenu}, lettre: {…} ou null` → `numeroDossier`.
+- W1 `offres` : rien ; reçoit les offres avec `heures`, `salaire`, `horaires`, `logement` et `exigences`.
+- W2 `candidature` : `offreId, offreRef, prenom, nom, email, telephone, ville, disponibilites[], mobilite, dateDebut, francais, anglais, autresLangues, prerequis, motivation, consentement, source: "Portail web", cv: {nom, type, taille, contenu}, lettre: {…} ou null` → `numeroDossier`.
 - W3 `suivi` : `numeroDossier, email` → `dossier: { numero, prenom, intitule, statut, etape, rendezVous, creneaux, piecesManquantes }`.
 - W4 `reservation` : `numeroDossier, email, creneauId` → `rendezVous`.
 
 ## Scénario de démo prêt
-1. Offres → Serveur → Postuler (cases, niveaux, case prérequis, CV PDF) → DLP-0011 affiché.
+1. Offres → Serveur → Postuler (cases, question de mobilité, niveaux, case prérequis, CV PDF) → DLP-0011 affiché.
 2. Mon suivi DLP-0011 → « Dossier reçu ».
 3. Mon suivi DLP-0002 / karim.haddad@example.com → 3 créneaux → réserver → « Rendez-vous confirmé ».
 4. Autres frises : DLP-0005 (CV en cours d'étude), DLP-0001 (Il manque : CV), DLP-0009 (enregistrement en cours = panne W2), DLP-0006 / DLP-0010 (décision).

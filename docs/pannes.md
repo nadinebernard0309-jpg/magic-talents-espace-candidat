@@ -71,6 +71,12 @@ Chaque panne rencontrée : symptôme → diagnostic → correction. Sert pour la
 - **Correction** : le connecteur a réglé la liste des colonnes vue par vue : Score, Détail du score, Mobilité à aborder et Mobilité déclarée affichés en tête de « A traiter » ; colonnes techniques masquées dans « Relances » et « Complément expiré ».
 - **Leçon** : après chaque nouveau champ, relire toutes les vues de travail.
 
+## 01/12 (E03b) – Date de début impossible à saisir sur un téléphone Android
+- **Symptôme** : sur Android (clavier Samsung), dans « Date de début possible », on tape « 03 » puis on ne trouve pas la touche « / » : la date ne peut pas être écrite au format JJ/MM/AAAA.
+- **Diagnostic** : le champ demande le clavier chiffres (`inputmode="numeric"`, choisi pour aller vite). Ce clavier n'a que les chiffres, « .- » et « , », pas de « / ». Le site acceptait déjà 03.12.2026, mais rien ne le disait au candidat. Sur ordinateur, le problème ne se voit pas (clavier complet).
+- **Correction** : les « / » s'ajoutent tout seuls après le jour et le mois (« 03 » → « 03/ », « 03/12 » → « 03/12/ ») ; une date collée sans barres (« 03122026 ») est remise en forme ; effacer reste normal. Aide sous le champ : « Tapez seulement les chiffres : les « / » s'ajoutent tout seuls. »
+- **Leçon** : tester chaque champ du formulaire sur un vrai téléphone, pas seulement en taille téléphone sur l'ordinateur : le clavier affiché n'est pas le même.
+
 ## Panne A1 (préparée pour la soutenance) – Statut inconnu dans « Mon suivi »
 - **Symptôme** : le candidat voit « Nous n'arrivons pas à afficher l'avancement de votre dossier » au lieu de la frise.
 - **Diagnostic** : ouvrir la console (F12) : `[Panne A1] Statut inconnu reçu pour DLP-0006 : « Clôturé - Non retenu »`. Le statut reçu de Make n'est pas dans la liste `STATUTS` du site : ici un tiret court « - » au lieu du tiret long « – ». Autres causes possibles : statut renommé ou ajouté dans Airtable sans mettre le site à jour.
