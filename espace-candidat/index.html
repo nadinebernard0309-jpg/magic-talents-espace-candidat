@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Montserrat:wght@400;600;700&family=Nunito:wght@800&display=swap">
 <style>
 /* =====================================================================
-   CHARTE GRAPHIQUE « MAGIC TALENTS »
+   CHARTE GRAPHIQUE « MAGIC TALENTS »
    Toutes les couleurs et les polices sont réunies ici, dans des variables.
    Pour changer une couleur sur tout le site, on la modifie une seule fois ici.
    Palette inspirée de la page carrières Disneyland Paris (relevé du 30/11),
@@ -23,7 +23,7 @@
 :root{
   /* --- Couleurs de la charte --- */
   --violet:#634198;      /* boutons, liens, étape en cours (blanc sur violet = 7,7:1) */
-  --prune:#842869;       /* bandeau « projet fictif », survol des boutons (blanc sur prune = 8,4:1) */
+  --prune:#842869;       /* bandeau « projet fictif », survol des boutons (blanc sur prune = 8,4:1) */
   --lavande:#B89CDC;     /* étapes passées de la frise, décorations */
   --menthe:#E6F9F7;      /* fond de la section d'accueil */
   --brun:#312523;        /* texte foncé posé sur la lavande ou la menthe */
@@ -36,7 +36,7 @@
   --lavande-claire:#F1EBF9;
   --prune-claire:#F7E9F2;
 
-  /* --- Couleurs « de message » (erreur, succès, attention) ---
+  /* --- Couleurs « de message » (erreur, succès, attention) ---
      Gardées en dehors de la charte : le rouge et le vert aident à comprendre. */
   --rouge:#B3261E;       /* rouge assombri : 6,5:1 sur blanc (l'ancien #d9534f n'avait que 3,9:1) */
   --rouge-fonce:#8A1F1C;
@@ -63,7 +63,7 @@
 
 *{box-sizing:border-box}
 /* L'attribut hidden doit TOUJOURS cacher, même un bouton .btn (qui a display:inline-flex).
-   Sans cette ligne, le bouton « Retour » restait visible à l'étape 1 (panne du 01/12, voir pannes.md). */
+   Sans cette ligne, le bouton « Retour » restait visible à l'étape 1 (panne du 01/12, voir pannes.md). */
 [hidden]{display:none!important}
 html{scroll-behavior:smooth}
 body{margin:0;font-family:var(--police-texte);color:var(--texte);background:var(--blanc);line-height:1.55;font-size:16px}
@@ -77,7 +77,7 @@ img{max-width:100%}
 header.site :focus-visible,footer.site :focus-visible{outline-color:var(--lavande)}
 main:focus,main:focus-visible{outline:none}
 
-/* Bandeau « projet fictif » : il est DANS l'en-tête collant, donc toujours visible.
+/* Bandeau « projet fictif » : il est DANS l'en-tête collant, donc toujours visible.
    Texte blanc sur prune = 8,4:1 */
 .bandeau{background:var(--prune);color:var(--blanc);font-size:.82rem;text-align:center;padding:.4rem 1rem;font-weight:700}
 .bandeau span{font-weight:400}
@@ -87,7 +87,7 @@ header.site{background:var(--texte);color:var(--blanc);position:sticky;top:0;z-i
 .barre{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.8rem 1.2rem}
 .logo{display:flex;align-items:center;gap:.6rem;color:var(--blanc);text-decoration:none}
 .logo:hover{color:var(--blanc)}
-/* Initiale « M » dans un cercle : simple icône, pas un logo Disney */
+/* Initiale « M » dans un cercle : simple icône, pas un logo Disney */
 .logo-mark{width:38px;height:38px;border-radius:50%;background:var(--violet);border:2px solid var(--lavande);display:grid;place-items:center;color:var(--blanc);font-family:var(--police-grand-titre);font-size:1.3rem}
 .logo b{font-family:var(--police-grand-titre);font-weight:400;font-size:1.35rem;letter-spacing:.5px}
 .logo small{display:block;font-size:.72rem;font-weight:400;text-transform:uppercase;letter-spacing:.5px}
@@ -139,7 +139,7 @@ h2.section{font-size:1.5rem;margin:0 0 .3rem}
 /* Bouton secondaire : contour violet sur fond blanc */
 .btn-ligne{background:var(--blanc);color:var(--violet);border-color:var(--violet)}
 .btn-ligne:hover{background:var(--lavande-claire);color:var(--violet)}
-/* « Bouton-lien » (copier, retour…) : reste un lien souligné, sans majuscules */
+/* « Bouton-lien » (copier, retour…) : reste un lien souligné, sans majuscules */
 .btn-lien{background:none;color:var(--violet);padding:.3rem 0;text-decoration:underline;text-transform:none;letter-spacing:0;font-weight:600;border:0}
 .btn[disabled]{opacity:.6;cursor:wait}
 .spinner{width:16px;height:16px;border:2.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:tourne .7s linear infinite;display:inline-block}
@@ -207,7 +207,7 @@ form h2:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
 .champ input[type=file]{padding:.5rem;cursor:pointer}
 /* Choix de la mobilité : une réponse par ligne, plus lisible sur mobile */
 .choix-colonne{display:flex;flex-direction:column;gap:.45rem;margin-top:.3rem}
-/* Encadré « À savoir avant de postuler » (horaires, logement) : fond menthe de la charte */
+/* Encadré « À savoir avant de postuler » (horaires, logement) : fond menthe de la charte */
 .a-savoir{background:var(--menthe);border-left:5px solid var(--violet);padding:.8rem 1rem;margin:1rem 0}
 .a-savoir h2{margin:0 0 .4rem!important;font-size:1rem;text-transform:uppercase}
 .a-savoir p{margin:.2rem 0;font-size:.95rem}
@@ -224,7 +224,7 @@ form h2:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
 /* Confirmation de candidature */
 .confirm{text-align:center;max-width:620px;margin:1rem auto}
 .confirm .icone{width:72px;height:72px;border-radius:50%;background:var(--violet);color:var(--blanc);display:grid;place-items:center;margin:0 auto 1rem;font-size:2.2rem}
-/* Numéro de dossier = « chiffre-clé » : police Lilita One, violet sur menthe (7:1) */
+/* Numéro de dossier = « chiffre-clé » : police Lilita One, violet sur menthe (7:1) */
 .dossier{font-family:var(--police-grand-titre);font-size:2rem;letter-spacing:3px;background:var(--menthe);color:var(--violet);border:2px dashed var(--lavande);padding:.5rem 1.4rem;display:inline-block;margin:.4rem 0}
 .confirm ol{text-align:left;max-width:460px;margin:1rem auto}
 
@@ -234,7 +234,7 @@ form h2:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
    - étapes passées : pastille lavande + coche brune (6,2:1)
    - étape en cours : pastille violette + chiffre blanc (7,7:1)
    - étapes à venir : pastille gris clair + chiffre #333 (8,4:1)
-   La couleur n'est pas le seul repère : coche ✓, numéro, et « étape actuelle » lu par les lecteurs d'écran. */
+   La couleur n'est pas le seul repère : coche ✓, numéro, et « étape actuelle » lu par les lecteurs d'écran. */
 .timeline{list-style:none;padding:0;margin:1rem 0 0}
 .timeline li{display:flex;gap:.8rem;position:relative;padding-bottom:1.1rem}
 .timeline li:not(:last-child)::after{content:"";position:absolute;left:13px;top:28px;bottom:0;width:2px;background:var(--gris-clair)}
@@ -283,7 +283,7 @@ footer .int{max-width:1100px;margin:0 auto;padding:1.4rem 1.2rem;display:flex;fl
   nav.menu a{flex:1;text-align:center;font-size:.8rem;padding:.45rem .4rem}
   form .rangee{grid-template-columns:1fr}
   .progression{scroll-margin-top:200px}  /* en-tête plus haut sur téléphone (bandeau sur 3 lignes + menu) */
-  .progression .p-nom{display:none}  /* sur téléphone, « Étape 1 · 2 · 3 » suffit ; le titre de l'étape donne son nom */
+  .progression .p-nom{display:none}  /* sur téléphone, « Étape 1 · 2 · 3 » suffit ; le titre de l'étape donne son nom */
   .nav-etapes .btn{flex:1}
   .hero{padding:1.7rem 1.3rem}
   .bloc{padding:1.15rem}
@@ -299,7 +299,7 @@ footer .int{max-width:1100px;margin:0 auto;padding:1.4rem 1.2rem;display:flex;fl
        il reste visible en haut de l'écran même quand on fait défiler la page. -->
   <div class="bandeau" role="note">Projet pédagogique fictif – The Bridge, sans lien avec The Walt Disney Company <span>· Offres, données et réponses fictives.</span></div>
   <div class="barre">
-    <!-- Pas de logo Disney : une simple initiale « M » dans un cercle -->
+    <!-- Pas de logo Disney : une simple initiale « M » dans un cercle -->
     <a class="logo" href="#/" aria-label="Magic Talents, accueil">
       <span class="logo-mark" aria-hidden="true">M</span>
       <span><b>Magic Talents</b><small>Espace candidat</small></span>
@@ -332,6 +332,9 @@ footer .int{max-width:1100px;margin:0 auto;padding:1.4rem 1.2rem;display:flex;fl
    Laisser une URL vide = ce service fonctionne en mode démo (données locales).
    Aucune clé API ici : le site ne parle qu'aux webhooks Make.
    ===================================================================== */
+/* Typographie : dans tous les textes, l'espace après « et avant » est une ESPACE INSÉCABLE
+   (invisible dans le code). Elle empêche un guillemet de passer seul à la ligne suivante.
+   En ajoutant un texte entre guillemets, la taper avec Alt+0160 (Windows) ou copier un « » existant. */
 const CONFIG = {
   WEBHOOKS: {
     offres:      "",  // W1 – lire les offres ouvertes
@@ -339,7 +342,7 @@ const CONFIG = {
     suivi:       "",  // W3 – suivi (n° dossier + e-mail)
     reservation: ""   // W4 – réservation d'un créneau
   },
-  DELAI_MAX_MS: 12000,      // au-delà : message d'erreur « le service met trop de temps »
+  DELAI_MAX_MS: 12000,      // au-delà : message d'erreur « le service met trop de temps »
   DELAI_MAX_W2_MS: 20000,   // W2 a plus de temps : le CV (jusqu'à 2 Mo) doit être envoyé puis déposé dans Airtable
   LATENCE_DEMO_MS: 700,     // simule le temps de réponse en mode démo
   TAILLE_MAX_CV: 2 * 1024 * 1024  // 2 Mo pour le CV (décision du 01/12 ; plus de lettre depuis la v1.4)
@@ -348,7 +351,7 @@ const CONFIG = {
 /* Listes de valeurs EXACTES d'Airtable (dictionnaire §1, W2). Ne pas changer un mot :
    Make recopie ces valeurs telles quelles dans les champs à choix d'Airtable. */
 const DISPONIBILITES = ["Semaine", "Week-ends", "Soirées", "Vacances scolaires", "Juillet-août"];
-// Réponses à la question de mobilité : mots exacts du champ Airtable « Mobilité déclarée » (v1.3)
+// Réponses à la question de mobilité : mots exacts du champ Airtable « Mobilité déclarée » (v1.3)
 const MOBILITES = ["Oui", "Oui, si je trouve un logement", "Je ne sais pas encore"];
 /* Niveaux de langue (cadre européen A1 → C2), avec une phrase simple pour se situer. */
 const NIVEAUX = [
@@ -374,14 +377,14 @@ const estLive = (service) => !FORCER_DEMO && !!CONFIG.WEBHOOKS[service];
 
 /* =====================================================================
    DONNÉES DE DÉMO — copie de la base Airtable, état de départ vérifié le 01/12 (E02)
-   Chaque offre porte ses « exigences » (mêmes noms que la réponse de W1) :
+   Chaque offre porte ses « exigences » (mêmes noms que la réponse de W1) :
    elles décident quels champs le formulaire affiche (case prérequis).
    Lettre de motivation retirée le 01/12 (dictionnaire v1.4, §9) : seul le CV est demandé.
    ===================================================================== */
 const ETAPES_STANDARD = [
   "Candidature en ligne sur le portail",
   "Étude du dossier par l'équipe recrutement (accusé de réception par e-mail)",
-  "Invitation à un entretien, à réserver dans « Mon suivi » (visio ou sur site)",
+  "Invitation à un entretien, à réserver dans « Mon suivi » (visio ou sur site)",
   "Réponse par e-mail"
 ];
 const DEMO_OFFRES = [
@@ -406,8 +409,8 @@ const DEMO_OFFRES = [
     ],
     etapes: ETAPES_STANDARD,
     salaire: null,
-    horaires: "Amplitude de 6 h à 2 h, y compris week-ends, vacances et jours fériés", // Airtable « Horaires affichés »
-    logement: "Non",                                                                    // Airtable « Logement proposé »
+    horaires: "Amplitude de 6 h à 2 h, y compris week-ends, vacances et jours fériés", // Airtable « Horaires affichés »
+    logement: "Non",                                                                    // Airtable « Logement proposé »
     exigences: { disponibilites: ["Week-ends", "Juillet-août"], francais: "B2", anglais: "B1",
                  prerequis: false, libellePrerequis: "" }
   },
@@ -430,7 +433,7 @@ const DEMO_OFFRES = [
       "Énergie et sourire en période d'affluence, esprit d'équipe",
       "Disponible en horaires variables (matin et soir), week-ends et jours fériés"
     ],
-    etapes: [ETAPES_STANDARD[0], ETAPES_STANDARD[1], "Invitation à un entretien, à réserver dans « Mon suivi » (entretien à distance)", ETAPES_STANDARD[3]],
+    etapes: [ETAPES_STANDARD[0], ETAPES_STANDARD[1], "Invitation à un entretien, à réserver dans « Mon suivi » (entretien à distance)", ETAPES_STANDARD[3]],
     salaire: null,
     horaires: "Horaires variables (matin et soir), y compris week-ends et jours fériés",
     logement: "Non",
@@ -477,7 +480,7 @@ const DEMO_CRENEAUX = [
   { id:"recnIK4NyXaP3JnXo", offre:"reclntEwK6XNaTRYZ", libelle:"11/12/2026 à 10:00 – Visio", duree:30, libre:true }
 ];
 /* Statuts relus dans Airtable le 01/12. Seul DLP-0002 (Karim) peut réserver.
-   piecesManquantes = ce que W3 renverra pour un dossier « Incomplet » (DLP-0001, CV manquant). */
+   piecesManquantes = ce que W3 renverra pour un dossier « Incomplet » (DLP-0001, CV manquant). */
 const DEMO_DOSSIERS = [
   { numero:"DLP-0001", email:"lea.moreau@example.com",     prenom:"Léa",    offre:"recdLjpUrH8POEafQ", statut:"Dossier reçu", piecesManquantes:["CV"] },
   { numero:"DLP-0002", email:"karim.haddad@example.com",   prenom:"Karim",  offre:"recdLjpUrH8POEafQ", statut:"Entretien proposé" },
@@ -492,8 +495,8 @@ const DEMO_DOSSIERS = [
 ];
 
 /* État de démo conservé dans le navigateur (nouvelles candidatures, réservations).
-   v2 depuis E03 : la v1 gardait les anciens statuts (« Dossier clôturé »), qui déclencheraient
-   la panne A1 « statut inconnu ». Changer le nom de la boîte repart d'un état propre. */
+   v2 depuis E03 : la v1 gardait les anciens statuts (« Dossier clôturé »), qui déclencheraient
+   la panne A1 « statut inconnu ». Changer le nom de la boîte repart d'un état propre. */
 const CLE_DEMO = "magicTalents.demo.v2";
 function chargerEtatDemo(){
   try { const s = JSON.parse(localStorage.getItem(CLE_DEMO)); if (s && s.dossiers) return s; } catch(e){}
@@ -585,7 +588,7 @@ const API = {
       const offre = DEMO_OFFRES.find(o => o.id === d.offre);
       return {
         numero: d.numero, prenom: d.prenom, intitule: offre ? offre.intitule : "", statut: d.statut,
-        etape: STATUTS[d.statut] ? STATUTS[d.statut].etape : null, // comme le champ « Étape de suivi »
+        etape: STATUTS[d.statut] ? STATUTS[d.statut].etape : null, // comme le champ « Étape de suivi »
         rendezVous: d.rendezVous || null,
         piecesManquantes: d.piecesManquantes || [],
         creneaux: d.statut === "Entretien proposé"
@@ -615,11 +618,11 @@ const API = {
 function messageErreur(err, contexte){
   const c = err && err.code;
   if (c === "INTROUVABLE") return { titre: "Dossier introuvable", texte: "Ce numéro de dossier et cette adresse e-mail ne correspondent à aucune candidature. Vérifiez les deux informations (elles figurent dans l'e-mail d'accusé de réception)." };
-  if (c === "DOUBLON") return { titre: "Candidature déjà en cours", texte: "Une candidature à cette offre existe déjà avec cette adresse e-mail. Retrouvez-la dans « Mon suivi »." };
+  if (c === "DOUBLON") return { titre: "Candidature déjà en cours", texte: "Une candidature à cette offre existe déjà avec cette adresse e-mail. Retrouvez-la dans « Mon suivi »." };
   if (c === "NON_INVITE") return { titre: "Réservation impossible", texte: "La réservation d'un créneau n'est ouverte qu'après une invitation de l'équipe recrutement." };
   if (c === "INVALIDE" || c === "CONSENTEMENT") return { titre: "Une information est incomplète", texte: "Vérifiez le formulaire : un champ obligatoire manque ou n'a pas le bon format." };
   if (c === "FICHIER_TYPE") return { titre: "Fichier refusé", texte: "Le CV doit être un fichier PDF. Enregistrez votre document en PDF puis choisissez-le de nouveau." };
-  if (c === "FICHIER_TROP_LOURD") return { titre: "Fichier trop lourd", texte: "Le CV ne doit pas dépasser 2 Mo. Réduisez la taille du PDF (export « taille réduite ») puis réessayez." };
+  if (c === "FICHIER_TROP_LOURD") return { titre: "Fichier trop lourd", texte: "Le CV ne doit pas dépasser 2 Mo. Réduisez la taille du PDF (export « taille réduite ») puis réessayez." };
   if (c === "OFFRE_FERMEE") return { titre: "Cette offre vient d'être fermée", texte: "Elle n'accepte plus de candidatures. Vos réponses sont conservées sur cette page : consultez les autres offres ouvertes." };
   if (c === "TROP_ESSAIS") return { titre: "Trop d'essais", texte: "Pour protéger les dossiers, les recherches sont limitées. Réessayez dans une heure." };
   if (c === "CRENEAU_PRIS") return { titre: "Ce créneau vient d'être réservé", texte: "Un autre candidat l'a choisi juste avant vous. La liste a été mise à jour : choisissez un autre créneau." };
@@ -792,7 +795,7 @@ async function vueDetail(ref){
 const brouillons = {}; // conserve la saisie (et l'étape atteinte) si on quitte puis revient sur la page
 
 /* Formulaire en 3 étapes (E03c, dictionnaire §9) : un formulaire long sans progression
-   fait abandonner. Chaque étape a son titre et sa liste de champs, vérifiés avant « Continuer ».
+   fait abandonner. Chaque étape a son titre et sa liste de champs, vérifiés avant « Continuer ».
    L'envoi à Make (W2) reste UNIQUE, à la fin de l'étape 3. */
 const TITRES_ETAPES = ["Vous", "Disponibilités, mobilité et langues", "CV et message de motivation"];
 const CHAMPS_ETAPES = [
@@ -824,7 +827,7 @@ async function vuePostuler(ref){
         <h1>Postuler : ${esc(o.intitule)}</h1>
         <p class="note" style="margin-top:0"><strong>Environ 5 minutes</strong>, en 3 étapes. Les champs marqués <span class="obligatoire">*</span> sont obligatoires.</p>
         <!-- Barre de progression : 3 segments. aria-current="step" dit au lecteur d'écran
-             quelle étape est en cours ; le titre de chaque étape répète « Étape N sur 3 ». -->
+             quelle étape est en cours ; le titre de chaque étape répète « Étape N sur 3 ». -->
         <ol class="progression" id="progression" aria-label="Progression de la candidature">
           ${TITRES_ETAPES.map((t, i) => `<li data-n="${i + 1}"><span class="p-num">Étape ${i + 1}</span><span class="p-nom">${esc(t)}</span></li>`).join("")}
         </ol>
@@ -877,7 +880,7 @@ async function vuePostuler(ref){
             <span class="erreur-champ" id="err-mobilite"></span>
           </fieldset>
           <div class="champ"><label for="dateDebut">Date de début possible <span class="obligatoire">*</span></label>
-            <span class="aide" id="aide-dateDebut">Format jour/mois/année, par exemple 15/12/2026. Tapez seulement les chiffres : les « / » s'ajoutent tout seuls.</span>
+            <span class="aide" id="aide-dateDebut">Format jour/mois/année, par exemple 15/12/2026. Tapez seulement les chiffres : les « / » s'ajoutent tout seuls.</span>
             <!-- Champ texte et non type="date" : le calendrier du navigateur suit la langue de l'ordinateur
                  (mois/jour/année sur un Chrome en anglais). Ici, le format français est garanti. -->
             <input id="dateDebut" name="dateDebut" type="text" inputmode="numeric" maxlength="10" placeholder="JJ/MM/AAAA" autocomplete="off" required value="${val("dateDebut")}" aria-describedby="aide-dateDebut"><span class="erreur-champ" id="err-dateDebut"></span></div>
@@ -922,9 +925,9 @@ async function vuePostuler(ref){
           <p class="note" style="margin:0 0 1rem">Nous ne demandons ni photo, ni date de naissance, ni situation familiale : seules les informations utiles au recrutement sont collectées. Des règles visibles signalent ce qui manque ; une personne de l'équipe recrutement lit chaque dossier et décide.</p>
           </section>
 
-          <!-- Boutons : « Retour » ne vérifie rien (on peut toujours revenir en arrière).
+          <!-- Boutons : « Retour » ne vérifie rien (on peut toujours revenir en arrière).
                Le bouton principal est le SEUL bouton d'envoi du formulaire : il affiche
-               « Continuer » aux étapes 1 et 2, « Envoyer ma candidature » à l'étape 3.
+               « Continuer » aux étapes 1 et 2, « Envoyer ma candidature » à l'étape 3.
                Ainsi la touche Entrée fait la même chose que le bouton visible. -->
           <div class="nav-etapes">
             <button type="button" class="btn btn-ligne" id="btn-retour" hidden>Retour</button>
@@ -953,15 +956,15 @@ async function vuePostuler(ref){
   majCompteur();
   motivation.addEventListener("input", majCompteur);
 
-  /* Date de début : le clavier chiffres des téléphones Android n'a pas de touche « / »
+  /* Date de début : le clavier chiffres des téléphones Android n'a pas de touche « / »
      (panne du 01/12, voir pannes.md). On ajoute donc la barre tout seul après le jour
      (2 chiffres) et après le mois. Effacer reste possible : on n'ajoute rien quand on efface. */
   const dateDebut = document.getElementById("dateDebut");
   dateDebut.addEventListener("input", (e) => {
     if (e.inputType && e.inputType.startsWith("delete")) return;  // le candidat efface : on ne touche à rien
-    let v = dateDebut.value.replace(/\/{2,}/g, "/");               // « 03// » (barre tapée en plus) → « 03/ »
-    if (/^\d{2}$/.test(v) || /^\d{1,2}\/\d{2}$/.test(v)) v += "/";   // « 03 » → « 03/ » ; « 03/12 » → « 03/12/ »
-    if (/^\d{8}$/.test(v)) v = v.slice(0, 2) + "/" + v.slice(2, 4) + "/" + v.slice(4); // collé « 03122026 » → « 03/12/2026 »
+    let v = dateDebut.value.replace(/\/{2,}/g, "/");               // « 03// » (barre tapée en plus) → « 03/ »
+    if (/^\d{2}$/.test(v) || /^\d{1,2}\/\d{2}$/.test(v)) v += "/";   // « 03 » → « 03/ » ; « 03/12 » → « 03/12/ »
+    if (/^\d{8}$/.test(v)) v = v.slice(0, 2) + "/" + v.slice(2, 4) + "/" + v.slice(4); // collé « 03122026 » → « 03/12/2026 »
     if (v !== dateDebut.value) dateDebut.value = v;
   });
 
@@ -973,7 +976,7 @@ async function vuePostuler(ref){
 
   /* Navigation entre les étapes. etapeCourante = 1, 2 ou 3.
      allerEtape cache les autres étapes, met à jour la barre et les boutons,
-     puis place le focus sur le titre de l'étape : le lecteur d'écran lit « Étape 2 sur 3 … ». */
+     puis place le focus sur le titre de l'étape : le lecteur d'écran lit « Étape 2 sur 3 … ». */
   const btnEnvoyer = document.getElementById("btn-envoyer");
   const btnRetour = document.getElementById("btn-retour");
   const zoneMsg = document.getElementById("msg-form");
@@ -1032,7 +1035,7 @@ async function vuePostuler(ref){
     e.preventDefault();
     zoneMsg.innerHTML = "";
 
-    // Étapes 1 et 2 : « Continuer » vérifie seulement les champs de l'étape, puis passe à la suivante.
+    // Étapes 1 et 2 : « Continuer » vérifie seulement les champs de l'étape, puis passe à la suivante.
     if (etapeCourante < 3) {
       const erreurs = erreursEtape(etapeCourante);
       if (erreurs.length) return signalerErreurs(form, zoneMsg, erreurs);
@@ -1061,7 +1064,7 @@ async function vuePostuler(ref){
       zoneMsg.innerHTML = alerteHtml("erreur", "Fichier illisible", "Nous n'arrivons pas à lire votre fichier. Choisissez-le de nouveau.");
       return debloquer("Envoyer ma candidature");
     }
-    // Un vrai PDF commence par « %PDF », c'est-à-dire « JVBERi » en base64 : un fichier renommé en .pdf est refusé.
+    // Un vrai PDF commence par « %PDF », c'est-à-dire « JVBERi » en base64 : un fichier renommé en .pdf est refusé.
     if (!cv.contenu.startsWith("JVBERi")) {
       marquerErreur(form, "cv", "Ce fichier n'est pas un vrai PDF. Enregistrez-le en PDF depuis votre traitement de texte.");
       debloquer("Envoyer ma candidature");
@@ -1076,15 +1079,15 @@ async function vuePostuler(ref){
       email: normaliserEmail(fd.get("email")), telephone: fd.get("telephone").trim(),
       ville: fd.get("ville").trim(),
       disponibilites: fd.getAll("disponibilites"),
-      mobilite: fd.get("mobilite"),                      // « Oui » · « Oui, si je trouve un logement » · « Je ne sais pas encore »
-      dateDebut: dateFrVersIso(fd.get("dateDebut")),   // « 15/12/2026 » → « 2026-12-15 » (format attendu par Make)
+      mobilite: fd.get("mobilite"),                      // « Oui » · « Oui, si je trouve un logement » · « Je ne sais pas encore »
+      dateDebut: dateFrVersIso(fd.get("dateDebut")),   // « 15/12/2026 » → « 2026-12-15 » (format attendu par Make)
       francais: fd.get("francais"), anglais: fd.get("anglais"),
       autresLangues: fd.get("autresLangues").trim(),
       prerequis: form.prerequis ? form.prerequis.checked : false,
       motivation: fd.get("motivation").trim(),
       consentement: true,
       source: "Portail web",
-      cv                                                 // plus de champ « lettre » depuis la v1.4
+      cv                                                 // plus de champ « lettre » depuis la v1.4
     };
     try {
       const numero = await API.candidature(candidature);
@@ -1092,7 +1095,7 @@ async function vuePostuler(ref){
       vueConfirmation(numero, candidature, o);
     } catch (err) {
       const m = messageErreur(err, "form");
-      const bouton = err.code === "DOUBLON" ? `<p style="margin-top:.6rem"><a class="btn btn-primaire" href="#/suivi">Aller à « Mon suivi »</a></p>` : "";
+      const bouton = err.code === "DOUBLON" ? `<p style="margin-top:.6rem"><a class="btn btn-primaire" href="#/suivi">Aller à « Mon suivi »</a></p>` : "";
       zoneMsg.innerHTML = alerteHtml("erreur", m.titre, m.texte, bouton);
       zoneMsg.scrollIntoView({ behavior: "smooth", block: "center" });
       debloquer("Réessayer l'envoi");
@@ -1100,7 +1103,7 @@ async function vuePostuler(ref){
   });
 }
 
-/* Liste « Ce que demande l'offre », affichée sur la fiche et à côté du formulaire.
+/* Liste « Ce que demande l'offre », affichée sur la fiche et à côté du formulaire.
    Le candidat voit à l'avance ce que les règles regarderont. */
 function blocExigences(o){
   const ex = o.exigences || {};
@@ -1115,7 +1118,7 @@ function blocExigences(o){
     <p class="note" style="margin-top:.3rem">Il vous manque un point ? Postulez quand même : une personne lit chaque dossier.</p>`;
 }
 
-/* Encadré « À savoir avant de postuler » sur la fiche offre (E03b, dictionnaire §8.2).
+/* Encadré « À savoir avant de postuler » sur la fiche offre (E03b, dictionnaire §8.2).
    Horaires et logement viennent d'Airtable (champs `horaires` et `logement` de W1) : rien n'est inventé.
    Si Make ne les envoie pas encore, la ligne correspondante n'est simplement pas affichée. */
 function texteLogement(logement){
@@ -1140,7 +1143,7 @@ function lireFichier(fichier){
       nom: fichier.name,
       type: "application/pdf",               // seuls les PDF passent la validation
       taille: fichier.size,                  // en octets
-      contenu: String(lecteur.result).split(",")[1] || ""  // on retire « data:application/pdf;base64, »
+      contenu: String(lecteur.result).split(",")[1] || ""  // on retire « data:application/pdf;base64, »
     });
     lecteur.onerror = () => ko(lecteur.error);
     lecteur.readAsDataURL(fichier);
@@ -1167,7 +1170,7 @@ function marquerErreur(form, nom, msg){
   cibles.forEach(c => { c.setAttribute("aria-invalid", msg ? "true" : "false"); if (zone) c.setAttribute("aria-errormessage", "err-" + nom); });
 }
 
-/* Date française « JJ/MM/AAAA » → « AAAA-MM-JJ » (format du dictionnaire pour Make).
+/* Date française « JJ/MM/AAAA » → « AAAA-MM-JJ » (format du dictionnaire pour Make).
    Accepte aussi 15-12-2026 ou 15.12.2026 et 1/2/2027. Renvoie "" si la date n'existe pas (ex. 31/02). */
 function dateFrVersIso(texte){
   const m = String(texte || "").trim().match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/);
@@ -1238,7 +1241,7 @@ function validerChamp(form, nom){
    VUE 4 — Confirmation
    ===================================================================== */
 function vueConfirmation(numero, c, o){
-  sessionSuivi = { numero, email: c.email }; // pré-remplit « Mon suivi » pendant cette visite
+  sessionSuivi = { numero, email: c.email }; // pré-remplit « Mon suivi » pendant cette visite
   afficher(`
     <section class="bloc confirm">
       <div class="icone" aria-hidden="true">✓</div>
@@ -1247,12 +1250,12 @@ function vueConfirmation(numero, c, o){
       <p style="margin-bottom:.2rem">Votre numéro de dossier</p>
       <div class="dossier" id="num-dossier">${esc(numero)}</div>
       <p><button type="button" class="btn btn-lien" id="copier">Copier le numéro</button></p>
-      ${alerteHtml("info", "Notez-le précieusement", `Avec ce numéro et votre e-mail (${c.email}), vous suivez votre dossier dans « Mon suivi ». Un e-mail d'accusé de réception vous est aussi envoyé.`)}
+      ${alerteHtml("info", "Notez-le précieusement", `Avec ce numéro et votre e-mail (${c.email}), vous suivez votre dossier dans « Mon suivi ». Un e-mail d'accusé de réception vous est aussi envoyé.`)}
       <h2 style="font-size:1.1rem">La suite</h2>
       <ol>
         <li>L'équipe recrutement étudie votre dossier.</li>
         <li>Si votre profil correspond, vous recevez une invitation à un entretien.</li>
-        <li>Vous choisissez alors votre créneau dans « Mon suivi ».</li>
+        <li>Vous choisissez alors votre créneau dans « Mon suivi ».</li>
       </ol>
       <p style="display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-top:1.2rem">
         <a class="btn btn-primaire" href="#/suivi?n=${encodeURIComponent(numero)}">Suivre mon dossier</a>
@@ -1269,13 +1272,13 @@ function vueConfirmation(numero, c, o){
 /* =====================================================================
    VUE 5 — Mon suivi + réservation
    ===================================================================== */
-/* Les 5 étapes de la frise vue par le candidat (champ Airtable « Étape de suivi », 1 à 5). */
+/* Les 5 étapes de la frise vue par le candidat (champ Airtable « Étape de suivi », 1 à 5). */
 const ETAPES_FRISE = ["Dossier reçu", "CV en cours d'étude", "Entretien proposé", "Rendez-vous confirmé", "Décision"];
 
-/* Les 7 statuts EXACTS d'Airtable (dictionnaire §2, tiret long « – » dans « Clôturé – … »).
+/* Les 7 statuts EXACTS d'Airtable (dictionnaire §2, tiret long « – » dans « Clôturé – … »).
    etape = numéro de l'étape de la frise ; desc = phrase affichée sous l'étape en cours.
    Si Airtable ajoute ou renomme un statut, il faut l'ajouter ici, sinon le site affiche
-   « Statut non reconnu » (c'est la panne A1 de la soutenance). */
+   « Statut non reconnu » (c'est la panne A1 de la soutenance). */
 const STATUTS = {
   "Candidature envoyée":  { etape: 1, desc: "Votre dossier est en cours d'enregistrement." },
   "Dossier reçu":         { etape: 1, desc: "Votre dossier est enregistré. L'équipe recrutement va le lire." },
@@ -1289,7 +1292,7 @@ const estCloture = (statut) => statut === "Clôturé – Retenu" || statut === "
 
 /* Couleurs du badge de statut [fond, texte], prises dans la charte.
    Tous les contrastes sont au-dessus de 4,5:1. Un refus n'est JAMAIS en rouge :
-   « Non retenu » reste gris, neutre. Les mêmes couleurs serviront dans l'Interface Airtable. */
+   « Non retenu » reste gris, neutre. Les mêmes couleurs serviront dans l'Interface Airtable. */
 const COULEURS_STATUT = {
   "Candidature envoyée":  ["#F2F2F2","#333333"],  // gris très clair / texte (12:1)
   "Dossier reçu":         ["#E6F9F7","#312523"],  // menthe / brun (13,6:1)
@@ -1373,11 +1376,11 @@ function afficherDossier(d, messageEnTete){
   const infoStatut = STATUTS[d.statut];
 
   /* PANNE A1 — statut inconnu.
-     Si Make renvoie un statut absent de la liste STATUTS (faute de frappe, tiret court « - »
-     au lieu du tiret long « – », nouveau statut ajouté dans Airtable), on n'affiche pas une
+     Si Make renvoie un statut absent de la liste STATUTS (faute de frappe, tiret court « - »
+     au lieu du tiret long « – », nouveau statut ajouté dans Airtable), on n'affiche pas une
      frise vide : on prévient le candidat et on écrit l'erreur dans la console (F12). */
   if (!infoStatut) {
-    console.error(`[Panne A1] Statut inconnu reçu pour ${d.numero} : « ${d.statut} ». Statuts attendus :`, Object.keys(STATUTS));
+    console.error(`[Panne A1] Statut inconnu reçu pour ${d.numero} : « ${d.statut} ». Statuts attendus :`, Object.keys(STATUTS));
     zone.innerHTML = `
       <article class="bloc">
         <p style="margin:0;color:var(--titre);font-size:.9rem">Dossier <strong style="color:var(--texte)">${esc(d.numero)}</strong></p>
@@ -1388,7 +1391,7 @@ function afficherDossier(d, messageEnTete){
     return;
   }
 
-  /* Étape de la frise : Make envoie « etape » (calculée par Airtable) ; en mode démo, ou si
+  /* Étape de la frise : Make envoie « etape » (calculée par Airtable) ; en mode démo, ou si
      elle manque, on la déduit du statut. */
   const etape = Number.isInteger(d.etape) && d.etape >= 1 && d.etape <= 5 ? d.etape : infoStatut.etape;
   const enregistrement = d.statut === "Candidature envoyée"; // étape 1 grisée, en attente
@@ -1408,7 +1411,7 @@ function afficherDossier(d, messageEnTete){
       <div><div class="t-titre">${esc(titre)}${n === etape ? ' <span class="sr-only">(étape actuelle)</span>' : ""}</div>${desc ? `<div class="t-desc">${esc(desc)}</div>` : ""}</div></li>`;
   }).join("");
 
-  // Pièces manquantes (dossier « Incomplet ») : seulement la liste factuelle, jamais d'avis du recruteur.
+  // Pièces manquantes (dossier « Incomplet ») : seulement la liste factuelle, jamais d'avis du recruteur.
   const manque = Array.isArray(d.piecesManquantes) && d.piecesManquantes.length
     ? alerteHtml("attention", "Il manque : " + d.piecesManquantes.join(", "),
         "Votre dossier ne peut pas être étudié sans cette pièce (PDF, 2 Mo maximum). L'e-mail reçu après votre candidature indique comment l'ajouter et la date limite.")
@@ -1434,11 +1437,11 @@ function afficherDossier(d, messageEnTete){
   } else if (d.statut === "Clôturé – Retenu") {
     action = alerteHtml("succes", "Bonne nouvelle : votre candidature est retenue", "L'équipe recrutement vous contacte par e-mail pour la suite (contrat, date d'arrivée).");
   } else if (d.statut === "Clôturé – Non retenu") {
-    // Message neutre et bienveillant, en bleu-menthe « info » : jamais de rouge pour un refus.
+    // Message neutre et bienveillant, en bleu-menthe « info » : jamais de rouge pour un refus.
     action = alerteHtml("info", "Le processus est terminé pour cette candidature", "Une réponse vous a été adressée par e-mail. Merci pour le temps consacré à votre candidature : vous pouvez postuler à d'autres offres à tout moment. Vos données sont conservées 12 mois, puis supprimées.");
   } else if (enregistrement) {
     action = alerteHtml("info", "Enregistrement en cours", "Votre candidature est en train d'être enregistrée. Vous recevrez un e-mail d'accusé de réception dès que c'est fait.");
-  } else if (!manque) { // s'il manque une pièce, le message « Il manque » suffit
+  } else if (!manque) { // s'il manque une pièce, le message « Il manque » suffit
     action = alerteHtml("info", "Pas d'action de votre part pour l'instant", "Dès qu'un entretien vous est proposé, vous pourrez choisir votre créneau ici. Vous serez aussi prévenu(e) par e-mail.");
   }
 
