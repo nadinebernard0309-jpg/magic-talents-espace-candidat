@@ -3,6 +3,9 @@
 > **Projet pédagogique fictif – The Bridge, sans lien avec The Walt Disney Company.**
 > Cas d'étude inspiré de Disneyland Paris. Offres, données et réponses fictives. Aucun logo ni image Disney.
 
+- **Site en ligne** : https://magic-talents-espace-candidat-espac.vercel.app/
+- **Code source** : https://github.com/nadinebernard0309-jpg/magic-talents-espace-candidat
+
 Projet 5 de la formation The Bridge (Nadine Bernard) : un portail de recrutement fictif.
 Le candidat consulte les offres, postule, reçoit un numéro de dossier, suit l'avancement de sa candidature et réserve son entretien.
 
