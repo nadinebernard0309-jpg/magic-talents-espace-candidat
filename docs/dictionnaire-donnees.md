@@ -1,6 +1,6 @@
 # Dictionnaire de données — Magic Talents (Projet 5)
 
-**Version 1.1 — 01/12/2026 (décisions de Nadine intégrées, §7).** Document de référence unique pour le site (`espace-candidat/index.html`), Make (W1 à W6, S5, S6) et Airtable (`appCTd4S5kavBeZUu`).
+**Version 1.2 — 01/12/2026 (décisions de Nadine intégrées, §7 ; base mise à niveau en E02).** Document de référence unique pour le site (`espace-candidat/index.html`), Make (W1 à W6, S5, S6) et Airtable (`appCTd4S5kavBeZUu`).
 Règle : **Airtable fait foi pour les noms et les valeurs.** Si le site ou Make dit autre chose, c'est le site ou Make qu'on corrige.
 Relevé fait le 01/12 dans la base (schéma réel), dans `index.html` (version du 30/11) et dans le module Airtable de Make (v3).
 Ce document ne modifie rien : les écarts sont listés en section 6, ils seront corrigés en E02 (base) et E03 (site).
@@ -26,7 +26,7 @@ Le site n'envoie rien. Make renvoie seulement les offres au statut « Ouverte »
 | `famille` | Famille de métiers | liste | `Accueil & exploitation` · `Restauration` · `Hôtellerie` | R | Filtre du site, droits recruteur |
 | `contrat` | Type de contrat | liste | `CDI` · `CDD` · `CDD saisonnier` · `Alternance` | R | Site, chatbot |
 | `lieu` | Lieu | liste | `Chessy` · `Marne-la-Vallée` | R | Site |
-| `heures` | **(n'existe pas)** | nombre | 35 par défaut dans le site | — | Site → **à créer** « Heures par semaine » (E02) |
+| `heures` | Heures par semaine | nombre entier | ex. 35 (les 3 offres de démo = 35) | R | Carte d'offre *(champ créé en E02, 01/12)* |
 | `datePublication` | Date de publication | date `AAAA-MM-JJ` | — | R | Tri des offres |
 | `resume` | Accroche | texte long | — | R | Carte d'offre |
 | `missions` | Missions | texte long, lignes « - » | — | R | Fiche, chatbot |
@@ -131,7 +131,7 @@ Le candidat ajoute la pièce manquante depuis « Mon suivi » (N° + e-mail), da
 | `numeroDossier` + `email` | N° dossier + E-mail candidat | dossier trouvé, sinon `INTROUVABLE` |
 | `cv` et/ou `lettre` | CV / Lettre de motivation | seulement les pièces qui manquent ; PDF, 2 Mo au total |
 | — | Présélection = `Incomplet` | sinon `RIEN_A_COMPLETER` |
-| — | Date limite de complément *(à créer, formule : Date de candidature + 8 jours)* | dépassée → `DELAI_DEPASSE` |
+| — | Date limite de complément *(formule `DATEADD({Date de candidature}, 8, 'days')`, créée en E02)* | dépassée → `DELAI_DEPASSE` |
 
 Après dépôt, Make **recalcule une seule fois** Présélection et Motif (exception à la règle « figée » : le dossier n'était pas complet), écrit `Présélection calculée` dans le Journal, et le dossier entre dans la file « À traiter ».
 Sans complément au bout de 8 jours, **S6** supprime la candidature, ses pièces jointes et le candidat s'il n'a pas d'autre candidature, et écrit une ligne Journal `Purge RGPD` avec le N° de dossier dans le Détail.
@@ -153,6 +153,7 @@ Le site doit utiliser **ces 7 libellés exacts** (tiret long « – » dans « C
 | **Clôturé – Non retenu** | Recruteur, « Clôturer » → « Non retenu » + confirmation | **Objet : Réponse à votre candidature – Serveur / Serveuse** · « Bonjour Lucas, nous ne pouvons pas donner une suite favorable à votre candidature cette fois-ci. » · « Vos données sont conservées 12 mois puis supprimées ; vous pouvez demander leur suppression avant. » | Étape 5 ✓ « Décision : le processus est terminé » | `Clôture – Non retenu` · Recruteur |
 
 Règles qui découlent du tableau :
+- Dans la colonne « Ligne Journal », « Make » est un raccourci : la valeur exacte du champ Acteur est **`Make (automatique)`** (les deux autres : `Candidat`, `Recruteur`). *Pourquoi : Make doit écrire un choix qui existe déjà, sinon Airtable refuse ou crée un doublon.*
 - Chaque changement de statut écrit **aussi** une ligne `E-mail envoyé` (Make) quand l'e-mail part, et `Statut modifié` avec Ancien statut / Nouveau statut. *Pourquoi : le Journal prouve au jury qui a fait quoi et quand.*
 - **Une décision (CV lu, invitation, clôture) n'est jamais déclenchée par Make ni par l'IA.** Make envoie l'e-mail après le clic humain.
 - Le recruteur ne peut pas sauter à « Rendez-vous confirmé » : c'est le candidat qui réserve.
@@ -268,8 +269,9 @@ Le message envoyé à Make ne dépasse donc jamais ~2,8 Mo. À tester quand mêm
 | A4 | DLP-0005 : « Entretien proposé » dans le site, « CV en cours d'étude » dans Airtable ; CLAUDE.md dit qu'il peut réserver | Airtable fait foi : seul **DLP-0002** peut réserver ; DLP-0005 sert à la démo « Inviter » ; recopier les données de démo d'Airtable dans le site ; DLP-0006 = « Clôturé – Non retenu », DLP-0010 = « Clôturé – Retenu » | E02 / E03 + CLAUDE.md |
 | A6 | « Expérience » sans colonne ; « Délai de disponibilité (ancien) » inutilisé | Retirer les deux (§1) | E03 / E02 (avec accord) |
 | N1 *(nouveau)* | Le site envoie `source: "Portail candidat"`, Airtable n'accepte que `Portail web` / `Saisie manuelle` | Le site envoie `Portail web` ; Make ne crée jamais de nouvelle valeur (option « Smart links » désactivée) | E03 |
-| N2 *(nouveau)* | Le site affiche `heures` (35 h) mais Airtable n'a pas ce champ | Créer « Heures par semaine » (nombre) dans Offres | E02 |
-| N3 *(nouveau)* | La formule « Étape de suivi » garde le statut disparu « Dossier clôturé » | Retirer la ligne morte | E02 |
+| N2 *(nouveau)* | Le site affiche `heures` (35 h) mais Airtable n'a pas ce champ | Créer « Heures par semaine » (nombre) dans Offres | ✅ E02 (01/12), rempli à 35 |
+| N3 *(nouveau)* | La formule « Étape de suivi » garde le statut disparu « Dossier clôturé » | Retirer la ligne morte | ✅ E02 (01/12) |
+| N4 *(E02)* | Ce dictionnaire écrivait « Make » comme Acteur du Journal ; la valeur exacte dans Airtable est `Make (automatique)` | Make écrit toujours `Make (automatique)` (pas de nouveau choix) | ✅ dictionnaire corrigé (01/12) ; à respecter en E04+ |
 
 ---
 
@@ -282,6 +284,7 @@ Le message envoyé à Make ne dépasse donc jamais ~2,8 Mo. À tester quand mêm
 | Ce que voit le candidat | Aucun commentaire ni avis recruteur dans l'espace candidat | Ni présélection, ni motif, ni note : seulement « Il manque : … » |
 | Ville | Obligatoire | Le recruteur aborde la mobilité et le logement en entretien ; jamais utilisée par le filtre |
 | Taille des fichiers | 2 Mo au total (CV + lettre) | Contrôle dans le site et dans Make |
-| DLP-0005 (CLAUDE.md) | En attente | Voir la réponse du 01/12 |
+| Dossiers de démo du scénario B | DLP-0007 (Chloé) → « CV lu » · DLP-0005 (Inès) reste « CV en cours d'étude » → « Inviter » · DLP-0002 (Karim) → réservation | CLAUDE.md corrigé le 01/12 (E02) ; `DEMO_DOSSIERS` du site à aligner en E03 |
+| Dossier « Incomplet » pour la démo (E02) | DLP-0001 (Léa) garde sa date : limite de complément le 08/12 à 14 h 35, donc **délai dépassé** pendant ou juste après la soutenance. Un **nouveau dossier Incomplet** sera créé le **07/12 au soir** (limite 15/12) pour montrer le complément W6 | À faire le 07/12 ; S6 ne doit pas tourner sur DLP-0001 avant la démo si on veut le montrer |
 
 Point de vigilance pour le jury : la suppression après 8 jours n'est pas une décision sur le profil, c'est le nettoyage d'un dossier jamais terminé, annoncé par e-mail et dans « Vos données ». Elle se dit ainsi : « le filtre ne refuse jamais ; un dossier jamais complété est supprimé, comme annoncé au candidat ».

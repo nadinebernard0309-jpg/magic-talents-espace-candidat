@@ -35,16 +35,17 @@ Sans URL, le site tourne en **mode démo** (données locales recopiées d'Airtab
 - Le chatbot refuse poliment les demandes discriminatoires et renvoie vers l'humain. Il n'invente ni salaire, ni contrat, ni avantage absent de la fiche, et chaque réponse cite sa source.
 - Suivi et réservation : dossier retrouvé avec le **N° de dossier ET l'e-mail** (même message d'erreur si l'un des deux est faux).
 - RGPD : minimisation, consentement, page « Vos données », conservation 12 mois sans nouvelle candidature puis purge automatique.
-- Statuts : Candidature envoyée → Dossier reçu → CV en cours d'étude → Entretien proposé → Rendez-vous confirmé → Dossier clôturé (Retenu / Non retenu).
+- Statuts : Candidature envoyée → Dossier reçu → CV en cours d'étude → Entretien proposé → Rendez-vous confirmé → Clôturé – Retenu / Clôturé – Non retenu (libellés exacts d'Airtable, tiret long).
 
 ## Démo (fil rouge)
 - **Scénario A, le candidat** : consulte une offre, pose une question au chatbot, postule (formulaire + CV), reçoit son numéro de dossier et voit sa frise « Dossier reçu ».
 - **Scénario B, le recruteur** : file « À traiter », clic « CV lu » (la frise du candidat bouge), invitation en un clic, le candidat réserve un créneau, e-mails des deux côtés.
-- Dossiers de démo : DLP-0002 (karim.haddad@example.com) et DLP-0005 peuvent réserver ; DLP-0009 = cas de panne.
+- Dossiers de démo (état de départ, détail dans `docs/etape1-base-airtable.md`) : **DLP-0007** Chloé (Dossier reçu) → clic « CV lu » · **DLP-0005** Inès (CV en cours d'étude) → clic « Inviter » · **DLP-0002** Karim (karim.haddad@example.com, Entretien proposé) → **seul dossier qui peut réserver** · **DLP-0009** Sarah (Candidature envoyée) = panne W2 · **DLP-0001** Léa (Incomplet) = délai de complément dépassé le 08/12 à 14 h 35 · un nouveau dossier Incomplet sera créé le 07/12 au soir pour la démo W6.
 
 ## Où en est le projet (30/11)
 - ✅ Étape 0 cadrage, ✅ étape 1 base Airtable, étape 2 espace candidat livrée en première version.
 - ✅ 01/12 : charte Magic Talents appliquée ; mise en ligne GitHub (`nadinebernard0309-jpg/magic-talents-espace-candidat`, public, branche `main`) + Vercel (https://magic-talents.vercel.app/, dossier racine `espace-candidat`, redéploiement à chaque push).
+- ✅ 01/12 E02 : base Airtable alignée sur `docs/dictionnaire-donnees.md` (Heures par semaine, Date limite de complément, formule Étape de suivi nettoyée, descriptions de tous les champs).
 - À faire dans l'espace candidat : **dépôt du CV + lettre**, champs déclaratifs (langues, prérequis), statut « CV en cours d'étude » dans la frise, **page « Vos données »**, chatbot.
 - Ensuite : interface recruteur (Airtable), scénarios Make W1–W4, S5, S6 purge RGPD, tests utilisateurs, cahier de recette, support de soutenance.
 

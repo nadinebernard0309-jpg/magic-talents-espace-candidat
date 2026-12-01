@@ -1,69 +1,113 @@
-# Étape 1 — Base Airtable (créée le 30/11)
+# Étape 1 — Base Airtable (créée le 30/11, mise à niveau le 01/12 en E02)
 
 Base : **Projet 5 – Portail recrutement (fictif)** — `appCTd4S5kavBeZUu` (workspace « My First Workspace »)
+Référence des noms et des valeurs : `docs/dictionnaire-donnees.md` (v1.2). **Airtable fait foi** : si le site ou Make dit autre chose, on corrige le site ou Make.
+Chaque champ de la base a une description en français (survoler le nom du champ dans Airtable).
 
 ## Tables et rôle
 | Table | Rôle | Champ principal | Liens |
 |---|---|---|---|
-| Offres | Offres affichées sur le portail | Intitulé | Candidatures, Créneaux |
-| Candidats | Personnes (minimisation RGPD : identité, contact, ville) | Nom complet | Candidatures |
-| Candidatures | Le dossier : 1 candidat × 1 offre | ID (auto) → **N° dossier** DLP-0001 | Candidat, Offre, Recruteur assigné, Entretiens, Journal |
+| Offres | Offres + **exigences utilisées par le filtre** + heures par semaine | Intitulé | Candidatures, Créneaux |
+| Candidats | Personnes (identité, contact, ville) + **dates RGPD** | Nom complet | Candidatures |
+| Candidatures | Le dossier : 1 candidat × 1 offre, **CV + lettre**, déclarations, **présélection**, date limite de complément | ID (auto) → **N° dossier** DLP-0001 | Candidat, Offre, Recruteur assigné, Entretiens, Journal |
 | Recruteurs | Équipe recrutement fictive | Nom | Candidatures, Créneaux |
 | Créneaux | Créneaux d'entretien proposés | Début (date-heure) | Recruteur, Offre, Entretiens |
 | Entretiens | Réservation = 1 candidature × 1 créneau | ID (auto) | Candidature, Créneau |
-| Journal | Historique des événements | ID (auto) | Candidature |
+| Journal | Historique des événements (écrit seulement par Make, en ajout) | ID (auto) | Candidature |
 | FAQ | Base de connaissances du chatbot | Question | — |
 
-## Champs clés
-- **Statut** (Candidatures) : Candidature envoyée → Dossier reçu → Entretien proposé → Rendez-vous confirmé → Dossier clôturé. Décisions saisies par un humain.
-- **N° dossier** = `"DLP-" & RIGHT("0000" & {ID}, 4)` — unique, automatique. Le suivi exige N° dossier **+** e-mail (le numéro seul, séquentiel, ne suffit pas).
-- **Peut réserver** (Candidatures) = « Oui » seulement si Statut = Entretien proposé → contrôle de W4.
-- **Disponibilité** (Créneaux) = Passé / Réservé / Libre, à partir du nombre d'entretiens « Confirmé » liés → W4 ne bloque qu'un créneau Libre.
-- **Libellé** (Créneaux) : texte prêt à afficher au candidat (« 09/12/2026 à 10:00 – Visio »).
-- Lookups dans Candidatures : E-mail candidat, Nom candidat, Intitulé offre, Famille. Dates : Date de candidature (création), Dernier changement de statut, Jours sans changement.
-- Case **Données de test** (Candidats, Candidatures) : sert à la procédure de suppression après soutenance.
-- **Annonce réelle de référence** (Offres) et **Source** (FAQ) : traçabilité des informations publiques (ajoutés le 30/11).
+## Statuts (champ Statut, table Candidatures)
+Candidature envoyée → Dossier reçu (Make) → **CV en cours d'étude** (recruteur, « CV lu ») → Entretien proposé (recruteur) → Rendez-vous confirmé (candidat) → **Clôturé – Retenu** / **Clôturé – Non retenu** (recruteur uniquement).
+- **Étape de suivi** (formule) → frise de Mon suivi : 1 Dossier reçu (et Candidature envoyée) · 2 CV en cours d'étude · 3 Entretien proposé · 4 Rendez-vous confirmé · 5 Décision. *E02 : ligne morte « Dossier clôturé » retirée de la formule (ce statut n'existe plus).*
+- **Peut réserver** = « Oui » seulement si Statut = Entretien proposé.
 
-## Offres alignées sur de vraies annonces Disneyland Paris (30/11)
-Contenu reformulé, offres toujours fictives ; l'annonce modèle est notée dans le champ « Annonce réelle de référence ».
-| Réf. | Intitulé | Famille | Contrat / lieu | Modèle réel |
-|---|---|---|---|---|
-| OFF-ACC-01 | Opérateur animateur attractions (F/H/NB) | Accueil & exploitation | CDD saisonnier 35 h, Chessy | Opérateur Animateur Attractions CDD-CDI, réf. 1364177BR |
-| OFF-RES-01 | Serveur / Serveuse (F/H/NB) | Restauration | CDD 35 h, Marne-la-Vallée | Serveur CDD-CDI, réf. 1360433BR + Saison 2026 Serveur, réf. 1327031BR |
-| OFF-HOT-01 | Employé(e) de service – Hôtellerie (F/H/NB) | Hôtellerie | CDI 35 h, Chessy | Employé de service CDI-CDD, réf. 1389404BR (publiée le 27/11/2026) |
+## Changements E02 (01/12)
+| Changement | Pourquoi |
+|---|---|
+| **Offres → « Heures par semaine »** (nombre entier), 35 pour les 3 offres | Le site affichait « 35 h » écrit en dur ; la valeur doit venir d'Airtable, qui fait foi. |
+| **Candidatures → « Date limite de complément »** = `DATEADD({Date de candidature}, 8, 'days')` | W6 (complément) et S6 (purge) appliquent la règle des 8 jours annoncée au candidat. |
+| Formule **Étape de suivi** nettoyée | La ligne « Dossier clôturé » ne servait plus à rien. |
+| **Descriptions en français** sur tous les champs (79 ajoutées) | Chaque champ s'explique au jury en survolant son nom. |
+| Acteur du Journal : Make écrit **`Make (automatique)`** (valeur exacte) | Éviter qu'Airtable refuse la valeur ou crée un doublon. |
+| « Délai de disponibilité (ancien) » **supprimé à la main** par Nadine (01/12) | Remplacé par « Date de début possible », plus utilisé par aucune formule. |
 
-Repères repris des annonces : niveaux de langue (FR B1/EN A2 pour le service en salle, FR B2/EN B1 pour les attractions), amplitude 6 h–2 h, week-ends et fériés, 35 h, postes physiques, expérience non indispensable en hôtellerie, CAP ou 3 mois d'expérience en salle, entretiens à distance pour certains postes.
+## Premier filtre automatisé (trie, ne refuse jamais)
+**Exigences par offre** (table Offres) : Disponibilités exigées · Niveau de français minimum · Niveau d'anglais minimum · Prérequis exigé + Libellé du prérequis · Lettre obligatoire · Fourchette de salaire affichée (vide pour l'instant).
 
-## FAQ (18 questions, toutes avec une Source)
-- 10 questions d'origine (fonctionnement du portail, RGPD, statuts) → Source « Fictive – projet pédagogique ».
-- Mises à jour avec les annonces : « Faut-il parler anglais ? » (niveaux par poste), « Comment se déroule l'entretien ? » (visio possible).
-- 8 ajoutées : horaires, durée hebdo (35 h), durée d'un CDD saisonnier (4 à 8 mois, juillet-août), expérience/diplôme, postes physiques, entretien à distance, journées de recrutement / Casting Tour, logement et avantages.
-- Garde-fous : salaire, logement et avantages → l'assistant renvoie vers l'équipe recrutement (Source « Règle du projet »).
+| Offre | Heures | Disponibilités exigées | FR min | EN min | Prérequis | Lettre |
+|---|---|---|---|---|---|---|
+| OFF-ACC-01 Opérateur attractions (CDD saisonnier) | 35 | Week-ends, Juillet-août | B2 | B1 | non | non |
+| OFF-RES-01 Serveur / Serveuse (CDD) | 35 | Week-ends, Soirées | B1 | A2 | CAP restauration (ou équivalent) ou au moins 3 mois d'expérience | non |
+| OFF-HOT-01 Employé(e) de service (CDI) | 35 | Week-ends | — | — | non | non |
 
-## Données fictives chargées
-- 3 offres ouvertes (voir ci-dessus).
-- 3 recruteurs, 10 candidats (e-mails @example.com, téléphones 06 00 00 00 xx).
-- 10 candidatures DLP-0001 à DLP-0010 couvrant les 5 statuts. Dossiers utiles pour la démo :
-  - **DLP-0002** (Karim Haddad, karim.haddad@example.com) et **DLP-0005** (Inès Diallo) : « Entretien proposé » → peuvent réserver.
-  - DLP-0003 et DLP-0008 : « Rendez-vous confirmé » (entretiens créés).
-  - DLP-0009 : resté « Candidature envoyée » + ligne Journal « Erreur » → cas de panne à expliquer.
-  - DLP-0001 / 0004 / 0007 : « Dossier reçu » → candidats pour « Inviter à un entretien » en direct.
-- 10 créneaux du 9 au 11/12 (après la soutenance, donc encore libres le jour J) ; 2 réservés.
-- 6 lignes de Journal.
+**Déclarations du candidat** (table Candidatures) : CV, Lettre de motivation (pièces jointes) · Disponibilités · Date de début possible · Niveau de français (A1→C2 + Langue maternelle) · Niveau d'anglais (A1→C2) · Autres langues · Prérequis rempli.
 
-## Vues (créées par Nadine le 30/11, vérifiées)
+**Règles** (formules en direct) :
+- **Motif (règles)** : liste à puces des écarts ; sinon « Toutes les exigences de l'offre sont déclarées remplies. »
+- **Présélection (règles)** : **Incomplet** si CV (ou lettre obligatoire) manquant ; **À vérifier** si au moins un écart ; sinon **Prioritaire**.
+- **Présélection** et **Motif de présélection** = valeurs **figées**, recopiées par Make (W2) au dépôt. Seule exception : W6 recalcule une fois après un complément.
+- Aucun critère personnel ou sensible (photo, âge, sexe, nationalité, adresse précise, situation familiale).
+
+## Dossier incomplet : règle des 8 jours
+- **Date limite de complément** = Date de candidature + 8 jours (date et heure).
+- Avant la limite : le candidat ajoute la pièce dans « Mon suivi » (W6).
+- Après la limite : W6 répond `DELAI_DEPASSE` ; S6 supprime la candidature, ses pièces et le candidat s'il n'a pas d'autre dossier, puis écrit `Purge RGPD` dans le Journal.
+
+## RGPD (table Candidats)
+- **Date du dernier contact** (date) : mise à jour par Make (W2) à chaque candidature.
+- **Date de purge prévue** = dernier contact + 12 mois · **À purger** = « Oui » si cette date est dépassée → filtre du scénario S6.
+- Candidat de test **« Test Purge RGPD »** (test.purge@example.com, dernier contact 15/10/2025 → À purger = Oui), sans candidature liée.
+
+## Journal — choix
+**Événement** : Candidature reçue · Statut modifié · Invitation envoyée · Créneau réservé · E-mail envoyé · Erreur · Présélection calculée · CV lu · Clôture – Retenu · Clôture – Non retenu · Purge RGPD.
+**Acteur** : Candidat · Recruteur · Make (automatique).
+
+## Données de démo — état de départ (vérifié le 01/12)
+Les CV sont un PDF de test public du W3C (page vide), renommé CV_fictif_DLP-000X.pdf. Tous les dossiers sont datés du 30/11/2026 à 14 h 35 (heure de Paris), donc **date limite de complément = 08/12/2026 à 14 h 35** pour tous.
+
+| Dossier | Candidat | Offre | Statut de départ | Présélection | Sert à |
+|---|---|---|---|---|---|
+| DLP-0001 | Léa Moreau | ACC | Dossier reçu | **Incomplet** (CV manquant) | Cas « délai de complément dépassé » (limite le 08/12, 14 h 35) |
+| DLP-0002 | Karim Haddad | ACC | **Entretien proposé** | Prioritaire | **Scénario B : réservation** (karim.haddad@example.com) ; **seul dossier qui peut réserver** |
+| DLP-0003 | Emma Rousseau | ACC | Rendez-vous confirmé | Prioritaire | Vue « Entretiens à venir » (créneau 09/12 16:00) |
+| DLP-0004 | Thomas Nguyen | RES | Dossier reçu | **À vérifier** | Montre que le filtre signale sans refuser (anglais A1 < A2, prérequis non déclaré) |
+| DLP-0005 | Inès Diallo | RES | **CV en cours d'étude** | Prioritaire | **Scénario B : clic « Inviter »** |
+| DLP-0006 | Lucas Petit | RES | Clôturé – Non retenu | À vérifier | Étape 5 de la frise (non retenu) |
+| DLP-0007 | Chloé Garcia | HOT | **Dossier reçu** | Prioritaire | **Scénario B : clic « CV lu »** |
+| DLP-0008 | Mehdi Benson | HOT | Rendez-vous confirmé | Prioritaire | Vue « Entretiens à venir » (créneau 10/12 09:30) |
+| DLP-0009 | Sarah Lambert | HOT | **Candidature envoyée** | *(vide)* | **Panne W2** : ni CV ni présélection enregistrés |
+| DLP-0010 | Hugo Fontaine | ACC | Clôturé – Retenu | Prioritaire | Étape 5 de la frise (retenu) |
+
+**À faire le 07/12 au soir** : créer un nouveau dossier « Incomplet » (sans CV) par le portail, pour montrer le complément W6 pendant la démo (sa limite sera le 15/12). DLP-0001 montrera alors le cas « délai dépassé ».
+
+Créneaux libres (du 09 au 11/12) : 3 pour ACC (Karim), 3 pour RES (Inès après l'invitation), 2 pour HOT.
+Le prochain dossier créé sera **DLP-0011**.
+
+**Remise à zéro après chaque répétition** (à la main dans Airtable) : DLP-0007 → Dossier reçu · DLP-0005 → CV en cours d'étude · DLP-0002 → Entretien proposé, puis passer l'entretien créé par la répétition en « Annulé » (le créneau redevient Libre). Ne pas effacer les lignes du Journal : c'est la trace des tests.
+Attention : chaque changement de statut remet « Jours sans changement » à 0 pour ce dossier.
+
+## Vues
 | Table | Vue | ID | Réglage |
 |---|---|---|---|
-| Offres | Offres ouvertes | `viwxoLMdSEbWxhwGm` | Statut offre = Ouverte — **à utiliser par W1** |
-| Candidatures | Candidatures _ A traiter | `viw6QpD3cLXIeahJv` | Statut = Dossier reçu, tri date de candidature |
-| Candidatures | Candidature _ Entretien à venir | `viw90RpLpYDedfSKW` | Statut = Rendez-vous confirmé |
-| Candidatures | Candidature _ Suivi par statut | `viwnUMIkWdloKxsiP` | Kanban sur Statut |
+| Offres | Offres ouvertes | `viwxoLMdSEbWxhwGm` | Statut offre = Ouverte — **utilisée par W1** |
+| Candidatures | Candidatures _ A traiter | `viw6QpD3cLXIeahJv` | Statut ∈ {Dossier reçu, CV en cours d'étude} ET Présélection ≠ Incomplet ; tri Présélection puis Date de candidature |
+| Candidatures | Candidatures _ Dossiers incomplets | `viwMYaDPLi0kkKibU` | Présélection = Incomplet |
+| Candidatures | Candidatures _ Entretiens à venir | `viw90RpLpYDedfSKW` | Statut = Rendez-vous confirmé |
+| Candidatures | Candidatures _ Suivi par statut | `viwnUMIkWdloKxsiP` | Kanban sur Statut |
+| Candidatures | Candidatures _ Panne W2 | `viw5Av5zjHlRPTLGw` | Statut = Candidature envoyée |
+| Candidats | Candidats _ A purger | `viwfNob1E1SsoCPL5` | À purger = Oui — **utilisée par S6** |
 | Créneaux | Créneaux _ créneaux Libres | `viwVJ0taECNAY9qjc` | Disponibilité = Libre |
 | Créneaux | Créneaux _ calendrier | `viw6rMjac57P7Is7x` | Calendrier sur Début |
+| Candidatures | **Candidatures _ Relances** | `viwNVO5OqlX08LWfR` | Statut ∈ {Dossier reçu, CV en cours d'étude, Entretien proposé} ET Jours sans changement > 5 ; tri Jours sans changement décroissant — dossiers où l'équipe doit agir |
+| Candidatures | **Candidatures _ Complément expiré** | `viwFFPE2oAtII2EsZ` | Présélection = Incomplet ET Date limite de complément avant aujourd'hui ; tri Date limite croissant — **à utiliser par S6** |
+| FAQ | **FAQ _ Actives** | `viwzugq31H2lZ8K8v` | Active coché ; tri Catégorie — **à utiliser par W5** (chatbot) |
+| Journal | **Journal _ Derniers événements** | `viwv2CF9PC8bBMNRW` | Tri Horodatage décroissant — preuve de chaque clic pendant la démo |
 
-Retouches conseillées : cartes du Kanban → afficher N° dossier, Nom candidat, Intitulé offre ; trier « créneaux Libres » par Début.
+Ces 4 vues ont été créées à la main par Nadine le 01/12 (le connecteur ne sait pas créer de vue) ; les tris de Relances et du Journal ont été remis en décroissant par le connecteur.
+Note : « avant aujourd'hui » compare des dates sans l'heure, donc un dossier dont la limite tombe aujourd'hui n'apparaît que le lendemain dans « Complément expiré ».
 
 ## Limites connues
-- Date de candidature = date de création de la ligne : les données de démo sont toutes datées du 30/11.
+- Date de candidature = date de création de la ligne (non modifiable) : les données de démo sont toutes datées du 30/11, d'où la limite de complément du 08/12 pour DLP-0001.
+- Les formats d'affichage des dates calculées (« Date limite de complément », « Date de purge prévue ») ne se règlent pas par le connecteur : à passer en format européen à la main (onglet Formatage du champ).
 - Le N° dossier est séquentiel : la sécurité repose sur la vérification combinée numéro + e-mail par Make.
-- Les candidatures de démo gardent leurs messages de motivation d'origine : à relire si l'un d'eux cite l'ancien intitulé (réceptionniste, équipier).
+- Les niveaux de langue, disponibilités et prérequis sont **déclaratifs** : le filtre se fie à la déclaration, un humain vérifie ensuite.
