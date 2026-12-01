@@ -264,11 +264,11 @@ Le message envoyé à Make ne dépasse donc jamais ~2,8 Mo. À tester quand mêm
 
 | N° | Écart | Décision proposée | Où corriger |
 |---|---|---|---|
-| A1 | Le site a 5 statuts (dont « Dossier clôturé »), Airtable en a 7 | Liste `STATUTS` du site = les 7 libellés du §2 ; frise lue sur `etape` | E03 |
-| A2 | Le formulaire n'envoie ni CV, ni lettre, ni français, ni disponibilités, ni prérequis ; anglais en 3 choix | Formulaire conforme au tableau W2 ; anglais et français en A1–C2 | E03 |
-| A4 | DLP-0005 : « Entretien proposé » dans le site, « CV en cours d'étude » dans Airtable ; CLAUDE.md dit qu'il peut réserver | Airtable fait foi : seul **DLP-0002** peut réserver ; DLP-0005 sert à la démo « Inviter » ; recopier les données de démo d'Airtable dans le site ; DLP-0006 = « Clôturé – Non retenu », DLP-0010 = « Clôturé – Retenu » | E02 / E03 + CLAUDE.md |
-| A6 | « Expérience » sans colonne ; « Délai de disponibilité (ancien) » inutilisé | Retirer les deux (§1) | E03 / E02 (avec accord) |
-| N1 *(nouveau)* | Le site envoie `source: "Portail candidat"`, Airtable n'accepte que `Portail web` / `Saisie manuelle` | Le site envoie `Portail web` ; Make ne crée jamais de nouvelle valeur (option « Smart links » désactivée) | E03 |
+| A1 | Le site a 5 statuts (dont « Dossier clôturé »), Airtable en a 7 | Liste `STATUTS` du site = les 7 libellés du §2 ; frise lue sur `etape` | ✅ E03 (01/12) |
+| A2 | Le formulaire n'envoie ni CV, ni lettre, ni français, ni disponibilités, ni prérequis ; anglais en 3 choix | Formulaire conforme au tableau W2 ; anglais et français en A1–C2 | ✅ E03 (01/12) |
+| A4 | DLP-0005 : « Entretien proposé » dans le site, « CV en cours d'étude » dans Airtable ; CLAUDE.md dit qu'il peut réserver | Airtable fait foi : seul **DLP-0002** peut réserver ; DLP-0005 sert à la démo « Inviter » ; recopier les données de démo d'Airtable dans le site ; DLP-0006 = « Clôturé – Non retenu », DLP-0010 = « Clôturé – Retenu » | ✅ E02 / E03 (01/12) + CLAUDE.md |
+| A6 | « Expérience » sans colonne ; « Délai de disponibilité (ancien) » inutilisé | Retirer les deux (§1) | ✅ E03 / E02 (01/12) |
+| N1 *(nouveau)* | Le site envoie `source: "Portail candidat"`, Airtable n'accepte que `Portail web` / `Saisie manuelle` | Le site envoie `Portail web` ; Make ne crée jamais de nouvelle valeur (option « Smart links » désactivée) | ✅ site E03 (01/12) ; Make à régler en E04+ |
 | N2 *(nouveau)* | Le site affiche `heures` (35 h) mais Airtable n'a pas ce champ | Créer « Heures par semaine » (nombre) dans Offres | ✅ E02 (01/12), rempli à 35 |
 | N3 *(nouveau)* | La formule « Étape de suivi » garde le statut disparu « Dossier clôturé » | Retirer la ligne morte | ✅ E02 (01/12) |
 | N4 *(E02)* | Ce dictionnaire écrivait « Make » comme Acteur du Journal ; la valeur exacte dans Airtable est `Make (automatique)` | Make écrit toujours `Make (automatique)` (pas de nouveau choix) | ✅ dictionnaire corrigé (01/12) ; à respecter en E04+ |

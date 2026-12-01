@@ -24,3 +24,20 @@ Chaque panne rencontrée : symptôme → diagnostic → correction. Sert pour la
 - **Diagnostic** : un champ ajouté par l'API (connecteur Claude ou Make) est **masqué** dans les vues qui existent déjà. Il existe bien (on le voit dans la liste des champs), il n'est juste pas affiché.
 - **Correction** : l'afficher dans les vues utiles (« Grid view » et « Candidatures _ Dossiers incomplets »), à la main via « Champs masqués », ou par le connecteur. Vérification : la colonne affiche le 08/12/2026 pour les dossiers de démo.
 - **Leçon** : après chaque création de champ, vérifier qu'il apparaît dans les vues où on en a besoin, surtout celles de l'Interface recruteur.
+
+## 01/12 (E03) – Le serveur de test local répond 403 « interdit »
+- **Symptôme** : le petit serveur Node lancé pour tester le site affiche une page vide ; le navigateur indique un statut HTTP 403.
+- **Diagnostic** : le serveur vérifie, par sécurité, que le fichier demandé est bien dans le dossier `espace-candidat`. Le dossier lui était donné avec des `/`, mais Windows construit les chemins avec des `\` : la comparaison échouait toujours, donc tout était refusé.
+- **Correction** : normaliser le chemin du dossier (`path.resolve`) avant de comparer. Le site lui-même n'était pas en cause.
+- **Leçon** : sous Windows, toujours normaliser les chemins avant de les comparer.
+
+## 01/12 (E03) – Deux messages contradictoires pour un dossier incomplet
+- **Symptôme** : en test, « Mon suivi » de DLP-0001 (Léa, CV manquant) affichait « Il manque : CV » puis, juste dessous, « Pas d'action de votre part pour l'instant ».
+- **Diagnostic** : le message par défaut des statuts « Dossier reçu » et « CV en cours d'étude » s'affichait sans tenir compte des pièces manquantes.
+- **Correction** : le message « Pas d'action » ne s'affiche plus quand une pièce manque. Trouvé en testant chaque dossier de démo un par un.
+
+## Panne A1 (préparée pour la soutenance) – Statut inconnu dans « Mon suivi »
+- **Symptôme** : le candidat voit « Nous n'arrivons pas à afficher l'avancement de votre dossier » au lieu de la frise.
+- **Diagnostic** : ouvrir la console (F12) : `[Panne A1] Statut inconnu reçu pour DLP-0006 : « Clôturé - Non retenu »`. Le statut reçu de Make n'est pas dans la liste `STATUTS` du site : ici un tiret court « - » au lieu du tiret long « – ». Autres causes possibles : statut renommé ou ajouté dans Airtable sans mettre le site à jour.
+- **Correction** : remettre le libellé exact dans Airtable (liste de choix du champ Statut), ou ajouter le nouveau statut à `STATUTS` dans `index.html`.
+- **Prévention déjà en place** : la « boîte » de stockage de la démo est passée de `magicTalents.demo.v1` à `v2`, car la v1 gardait l'ancien statut « Dossier clôturé », qui aurait déclenché cette panne chez quelqu'un ayant déjà testé le site.

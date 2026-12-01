@@ -7,7 +7,8 @@
 - **Code source** : https://github.com/nadinebernard0309-jpg/magic-talents-espace-candidat
 
 Projet 5 de la formation The Bridge (Nadine Bernard) : un portail de recrutement fictif.
-Le candidat consulte les offres, postule, reçoit un numéro de dossier, suit l'avancement de sa candidature et réserve son entretien.
+Le candidat consulte les offres, postule (CV en PDF, disponibilités, niveaux de langue), reçoit un numéro de dossier, suit l'avancement de sa candidature sur une frise à 5 étapes et réserve son entretien.
+Des règles visibles signalent ce qui manque ; une personne de l'équipe recrutement lit chaque dossier et décide.
 
 ## Architecture
 
@@ -16,14 +17,25 @@ Le site ne parle qu'à Make : **aucune clé API dans le code**.
 
 - `espace-candidat/index.html` : l'espace candidat complet, en un seul fichier (HTML + CSS + JavaScript), sans build ni bibliothèque.
   Seules les polices (Lilita One, Nunito, Montserrat) viennent de Google Fonts ; sans réseau, le site s'affiche en Arial.
-- `docs/` : documents de travail (base Airtable, écrans, feuille de route).
+- `docs/` : documents de travail. `dictionnaire-donnees.md` fait foi pour les noms de champs et les valeurs ; `etape2-espace-candidat.md` décrit les écrans ; `pannes.md` liste les pannes rencontrées.
 
 ## Ouvrir le site en local
 
-Double-cliquer sur `espace-candidat/index.html` suffit pour l'ouvrir dans le navigateur.
+Le plus fiable : passer par un petit serveur web local (les liens `#/…` et le stockage de démo ne marchent pas toujours en ouvrant le fichier directement, voir `docs/pannes.md`).
 Tant que les URLs des webhooks sont vides, le site tourne en **mode démo** avec des données locales.
 
-Dossiers de démo : `DLP-0002` + `karim.haddad@example.com` (peut réserver un entretien).
+Dossiers de démo (état de départ d'Airtable, 01/12) :
+
+| Dossier | E-mail | Ce qu'on voit dans « Mon suivi » |
+|---|---|---|
+| DLP-0002 | karim.haddad@example.com | Entretien proposé → **seul dossier qui peut réserver** |
+| DLP-0005 | ines.diallo@example.com | CV en cours d'étude |
+| DLP-0007 | chloe.garcia@example.com | Dossier reçu |
+| DLP-0001 | lea.moreau@example.com | Dossier reçu + « Il manque : CV » |
+| DLP-0009 | sarah.lambert@example.com | Enregistrement en cours (panne W2) |
+| DLP-0006 / DLP-0010 | lucas.petit@ / hugo.fontaine@example.com | Décision (non retenu / retenu) |
+
+Le CV doit être un vrai PDF, 2 Mo au maximum avec la lettre.
 
 ## Paramètres utiles pour la démonstration
 
