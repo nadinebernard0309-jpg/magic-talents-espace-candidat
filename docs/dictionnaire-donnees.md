@@ -1,6 +1,6 @@
 # Dictionnaire de données — Magic Talents (Projet 5)
 
-**Version 1 — 01/12/2026.** Document de référence unique pour le site (`espace-candidat/index.html`), Make (W1 à W5, S5, S6) et Airtable (`appCTd4S5kavBeZUu`).
+**Version 1.1 — 01/12/2026 (décisions de Nadine intégrées, §7).** Document de référence unique pour le site (`espace-candidat/index.html`), Make (W1 à W6, S5, S6) et Airtable (`appCTd4S5kavBeZUu`).
 Règle : **Airtable fait foi pour les noms et les valeurs.** Si le site ou Make dit autre chose, c'est le site ou Make qu'on corrige.
 Relevé fait le 01/12 dans la base (schéma réel), dans `index.html` (version du 30/11) et dans le module Airtable de Make (v3).
 Ce document ne modifie rien : les écarts sont listés en section 6, ils seront corrigés en E02 (base) et E03 (site).
@@ -76,7 +76,7 @@ Le site n'envoie rien. Make renvoie seulement les offres au statut « Ouverte »
 
 Champs calculés par Airtable (personne ne les écrit) : N° dossier (`DLP-` + ID sur 4 chiffres), Date de candidature, Dernier changement de statut, Peut réserver, Jours sans changement, Étape de suivi, Motif (règles), Présélection (règles), colonnes `Exig. … (offre)`, recherches E-mail candidat / Nom candidat / Intitulé offre / Famille.
 
-Champs **réservés au recruteur**, jamais envoyés au site ni au chatbot : Note interne recruteur, Recruteur assigné, Présélection et Motif (voir question ouverte n° 3).
+Champs **réservés au recruteur**, jamais envoyés au site ni au chatbot : Note interne recruteur, Recruteur assigné, Présélection et Motif (décision 01/12 : jamais montrés au candidat).
 
 **À retirer** (justification en une phrase chacun) :
 - **`experience` (formulaire)** : aucune colonne ne la reçoit et le filtre ne la lit pas ; le prérequis « 3 mois d'expérience » est déjà couvert par la case Prérequis rempli → donnée collectée puis perdue, contraire à la minimisation.
@@ -187,7 +187,7 @@ Limite à dire au jury : sur le plan gratuit, le filtre « ses familles » se fa
 
 ---
 
-## 4. Contrat des webhooks (W1 à W5) — version 2
+## 4. Contrat des webhooks (W1 à W6) — version 2
 
 Règles communes
 - Le site envoie `POST` en JSON : `{ "action": "<service>", ... }`. Make répond avec le module **Webhook response** : statut 200, en-têtes `Content-Type: application/json` et `Access-Control-Allow-Origin: *`.
@@ -273,10 +273,15 @@ Le message envoyé à Make ne dépasse donc jamais ~2,8 Mo. À tester quand mêm
 
 ---
 
-## 7. Questions ouvertes (à trancher par Nadine)
+## 7. Décisions du 01/12 (Nadine)
 
-1. **Dossier « Incomplet »** : le candidat ne peut pas renvoyer son CV (le doublon bloque). Proposition : l'e-mail l'invite à répondre avec le CV, le recruteur l'ajoute à la main ; ou on autorise un 2e dépôt si le 1er est « Incomplet ».
-2. **Déclencheur de S5** (clic « CV lu » → e-mail) : la surveillance Airtable de Make se déclenche au mieux toutes les 15 min en gratuit, trop lent pour la démo. À choisir en E09 (bouton qui appelle un webhook Make, ou lancement manuel pendant la démo).
-3. **Présélection visible par le candidat ?** La feuille de route le prévoit ; je propose de ne montrer que « il manque : CV », car « À vérifier » peut se lire comme un jugement.
-4. **Ville et téléphone** : garder obligatoires ou passer la ville en facultatif (minimisation) ?
-5. **Taille max** : 2 Mo par fichier ou 2 Mo au total (selon le test du §5).
+| Question | Décision | Conséquence |
+|---|---|---|
+| Dossier « Incomplet » | E-mail automatique : la pièce manquante, comment la corriger dans « Mon suivi », suppression sans mise à jour sous 8 jours | Nouveau service W6 `complement`, champ « Date limite de complément » (E02), règle ajoutée à S6, phrase dans la page « Vos données » |
+| Déclenchement de S5 | Réduire le délai pour la soutenance | En gratuit, Make ne descend pas sous 15 min : pour la démo, lancement manuel (« Run once ») ou bouton qui appelle un webhook. À régler en E09 |
+| Ce que voit le candidat | Aucun commentaire ni avis recruteur dans l'espace candidat | Ni présélection, ni motif, ni note : seulement « Il manque : … » |
+| Ville | Obligatoire | Le recruteur aborde la mobilité et le logement en entretien ; jamais utilisée par le filtre |
+| Taille des fichiers | 2 Mo au total (CV + lettre) | Contrôle dans le site et dans Make |
+| DLP-0005 (CLAUDE.md) | En attente | Voir la réponse du 01/12 |
+
+Point de vigilance pour le jury : la suppression après 8 jours n'est pas une décision sur le profil, c'est le nettoyage d'un dossier jamais terminé, annoncé par e-mail et dans « Vos données ». Elle se dit ainsi : « le filtre ne refuse jamais ; un dossier jamais complété est supprimé, comme annoncé au candidat ».
