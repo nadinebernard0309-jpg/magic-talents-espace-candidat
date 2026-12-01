@@ -1,7 +1,7 @@
-# Étape 1 — Base Airtable (créée le 30/11, mise à niveau le 01/12 en E02 puis E02b)
+# Étape 1 — Base Airtable (créée le 30/11, mise à niveau le 01/12 en E02, E02b puis E02c)
 
 Base : **Projet 5 – Portail recrutement (fictif)** — `appCTd4S5kavBeZUu` (workspace « My First Workspace »)
-Référence des noms et des valeurs : `docs/dictionnaire-donnees.md` (v1.3, §8 pour le score et la mobilité). **Airtable fait foi** : si le site ou Make dit autre chose, on corrige le site ou Make.
+Référence des noms et des valeurs : `docs/dictionnaire-donnees.md` (v1.4 : §8 pour le score et la mobilité, §9 pour les décisions après le cours du 01/12). **Airtable fait foi** : si le site ou Make dit autre chose, on corrige le site ou Make.
 Chaque champ de la base a une description en français (survoler le nom du champ dans Airtable).
 
 ## Tables et rôle
@@ -9,7 +9,7 @@ Chaque champ de la base a une description en français (survoler le nom du champ
 |---|---|---|---|
 | Offres | Offres + **exigences utilisées par le filtre** + heures par semaine | Intitulé | Candidatures, Créneaux |
 | Candidats | Personnes (identité, contact, ville) + **dates RGPD** | Nom complet | Candidatures |
-| Candidatures | Le dossier : 1 candidat × 1 offre, **CV + lettre**, déclarations, **présélection**, date limite de complément | ID (auto) → **N° dossier** DLP-0001 | Candidat, Offre, Recruteur assigné, Entretiens, Journal |
+| Candidatures | Le dossier : 1 candidat × 1 offre, **CV** (plus de lettre depuis E02c), déclarations, **présélection**, date limite de complément | ID (auto) → **N° dossier** DLP-0001 | Candidat, Offre, Recruteur assigné, Entretiens, Journal |
 | Recruteurs | Équipe recrutement fictive | Nom | Candidatures, Créneaux |
 | Créneaux | Créneaux d'entretien proposés | Début (date-heure) | Recruteur, Offre, Entretiens |
 | Entretiens | Réservation = 1 candidature × 1 créneau | ID (auto) | Candidature, Créneau |
@@ -67,20 +67,48 @@ Rien au-delà de l'exigence ; jamais la ville, l'âge, la motivation ni les autr
 | DLP-0010 | Prioritaire | 10 | 10 | idem 10/10 |
 Tout correspond du premier coup. Aucun dossier de démo ne donne de décimale (aucune offre n'exige 3 disponibilités).
 
+## Changements E02c (01/12) — suites du cours du 01/12 (§9)
+| Changement | Pourquoi |
+|---|---|
+| **Lettre retirée des formules** « Motif (règles) » et « Présélection (règles) » : Incomplet = CV manquant, et rien d'autre. « Score (règles) » n'avait rien à changer (il lit seulement « Présélection (règles) ») | Décision du cours : la lettre ajoute une tâche au recruteur sans aider la décision ; le message de motivation court suffit. |
+| « Exig. lettre (offre) » (Candidatures) puis « Lettre obligatoire » (Offres) **supprimés à la main par Nadine** (01/12), dans cet ordre | Plus personne ne les lisait ; un champ inutile aurait fait croire au jury que la règle existait encore. La colonne de calcul dépendait de « Lettre obligatoire », d'où l'ordre. |
+| « Lettre de motivation » (Candidatures) **gardé et masqué** des vues | Il contient les lettres fictives de DLP-0002, 0005 et 0007 et une suppression ne s'annule pas ; à supprimer après la soutenance avec les données de test. |
+| **Candidatures → « Motif de refus communiqué »** (liste : Disponibilités · Langues · Prérequis · Autres profils plus proches · Sans motif communiqué) | Le refus devient personnalisé, mais c'est **le recruteur qui choisit** le motif : la vraie raison, jamais une raison déduite par la machine. |
+| **Candidatures → « Motif de refus suggéré »** (formule lue dans « Détail du score » figé) : Disponibilités si une disponibilité manque, sinon Langues, sinon Prérequis, sinon « Autres profils plus proches » | Aide le recruteur à aller vite, sans IA et sans lire le CV ; ce n'est qu'une suggestion. |
+| DLP-0006 (Lucas, Clôturé – Non retenu) : Motif de refus communiqué = **Disponibilités** (suggestion : Disponibilités, « soirées non cochées ») | Dossier de démo pour montrer le refus personnalisé (e-mail en E09). |
+| **Candidatures → « Moins de 24 h »** (formule : « Oui » si Date de candidature il y a moins de 1 440 minutes) | « Dans les dernières 24 heures » à l'heure près ; le filtre « date » d'Airtable compte en jours calendaires. Sert aussi au compteur de l'accueil recruteur (E08). |
+| Vue **« Candidatures _ Dernières 24 h »** (filtre Moins de 24 h = Oui, tri Date de candidature décroissant) | Le recruteur voit d'un coup d'œil ce qui vient d'arriver. Créée à la main par Nadine le 01/12 (`viwL5vMat8m5rebR8`), le connecteur ne crée pas de vue. |
+| **FAQ** : « Puis-je modifier ma candidature ? » (Candidature) et « Est-ce que je suis recruté ? » (Suivi de dossier), Source « Fictive – projet pédagogique (fonctionnement du portail) », Active cochée | Réponses vérifiables pour deux questions du cours ; la 2ᵉ sert aussi au test « décision RH » du chatbot (E13). |
+
+### Vérification du 01/12 (E02c) : présélection avant / après le retrait de la lettre
+| N° dossier | Lettre jointe | Présélection avant | Présélection après | Score avant → après | Motif de refus suggéré |
+|---|---|---|---|---|---|
+| DLP-0001 | non | Incomplet | Incomplet | vide → vide | Autres profils plus proches |
+| DLP-0002 | oui | Prioritaire | Prioritaire | 10 → 10 | Autres profils plus proches |
+| DLP-0003 | non | Prioritaire | Prioritaire | 10 → 10 | Autres profils plus proches |
+| DLP-0004 | non | À vérifier | À vérifier | 6 → 6 | Langues |
+| DLP-0005 | oui | Prioritaire | Prioritaire | 10 → 10 | Autres profils plus proches |
+| DLP-0006 | non | À vérifier | À vérifier | 8 → 8 | **Disponibilités** (choisi : Disponibilités) |
+| DLP-0007 | oui | Prioritaire | Prioritaire | 10 → 10 | Autres profils plus proches |
+| DLP-0008 | non | Prioritaire | Prioritaire | 10 → 10 | Autres profils plus proches |
+| DLP-0009 | non | Incomplet | Incomplet | vide → vide | Autres profils plus proches |
+| DLP-0010 | non | Prioritaire | Prioritaire | 10 → 10 | Autres profils plus proches |
+Aucun changement : aucune des 3 offres n'exigeait la lettre (« Exig. lettre (offre) » = 0 partout). Revérifié après les deux suppressions : mêmes présélections, mêmes scores. Le motif de refus suggéré n'a de sens que pour un dossier clôturé « Non retenu » ; il s'affiche sur tous les dossiers mais n'est utilisé qu'à la clôture.
+
 ## Premier filtre automatisé (trie, ne refuse jamais)
-**Exigences par offre** (table Offres) : Disponibilités exigées · Niveau de français minimum · Niveau d'anglais minimum · Prérequis exigé + Libellé du prérequis · Lettre obligatoire · Fourchette de salaire affichée (vide pour l'instant).
+**Exigences par offre** (table Offres) : Disponibilités exigées · Niveau de français minimum · Niveau d'anglais minimum · Prérequis exigé + Libellé du prérequis · Fourchette de salaire affichée (vide pour l'instant).
 
-| Offre | Heures | Disponibilités exigées | FR min | EN min | Prérequis | Lettre |
-|---|---|---|---|---|---|---|
-| OFF-ACC-01 Opérateur attractions (CDD saisonnier) | 35 | Week-ends, Juillet-août | B2 | B1 | non | non |
-| OFF-RES-01 Serveur / Serveuse (CDD) | 35 | Week-ends, Soirées | B1 | A2 | CAP restauration (ou équivalent) ou au moins 3 mois d'expérience | non |
-| OFF-HOT-01 Employé(e) de service (CDI) | 35 | Week-ends | — | — | non | non |
+| Offre | Heures | Disponibilités exigées | FR min | EN min | Prérequis |
+|---|---|---|---|---|---|
+| OFF-ACC-01 Opérateur attractions (CDD saisonnier) | 35 | Week-ends, Juillet-août | B2 | B1 | non |
+| OFF-RES-01 Serveur / Serveuse (CDD) | 35 | Week-ends, Soirées | B1 | A2 | CAP restauration (ou équivalent) ou au moins 3 mois d'expérience |
+| OFF-HOT-01 Employé(e) de service (CDI) | 35 | Week-ends | — | — | non |
 
-**Déclarations du candidat** (table Candidatures) : CV, Lettre de motivation (pièces jointes) · Disponibilités · Date de début possible · Niveau de français (A1→C2 + Langue maternelle) · Niveau d'anglais (A1→C2) · Autres langues · Prérequis rempli.
+**Déclarations du candidat** (table Candidatures) : CV (pièce jointe, PDF) · Message de motivation · Disponibilités · Date de début possible · Niveau de français (A1→C2 + Langue maternelle) · Niveau d'anglais (A1→C2) · Autres langues · Prérequis rempli.
 
 **Règles** (formules en direct) :
 - **Motif (règles)** : liste à puces des écarts ; sinon « Toutes les exigences de l'offre sont déclarées remplies. »
-- **Présélection (règles)** : **Incomplet** si CV (ou lettre obligatoire) manquant ; **À vérifier** si au moins un écart ; sinon **Prioritaire**.
+- **Présélection (règles)** : **Incomplet** si le CV manque, et rien d'autre (E02c) ; **À vérifier** si au moins un écart ; sinon **Prioritaire**.
 - **Présélection** et **Motif de présélection** = valeurs **figées**, recopiées par Make (W2) au dépôt. Seule exception : W6 recalcule une fois après un complément.
 - **Score (règles)** et **Détail du score (règles)** (E02b) : ordre de lecture sur 10, vide si Incomplet ; recopiés de la même façon dans **Score** et **Détail du score**. Le score range la file, il ne refuse personne.
 - Aucun critère personnel ou sensible (photo, âge, sexe, nationalité, adresse précise, situation familiale).
@@ -139,13 +167,15 @@ Attention : chaque changement de statut remet « Jours sans changement » à 0 p
 | Créneaux | Créneaux _ calendrier | `viw6rMjac57P7Is7x` | Calendrier sur Début |
 | Candidatures | **Candidatures _ Relances** | `viwNVO5OqlX08LWfR` | Statut ∈ {Dossier reçu, CV en cours d'étude, Entretien proposé} ET Jours sans changement > 5 ; tri Jours sans changement décroissant — dossiers où l'équipe doit agir |
 | Candidatures | **Candidatures _ Complément expiré** | `viwFFPE2oAtII2EsZ` | Présélection = Incomplet ET Date limite de complément avant aujourd'hui ; tri Date limite croissant — **à utiliser par S6** |
+| Candidatures | **Candidatures _ Dernières 24 h** | `viwL5vMat8m5rebR8` | Moins de 24 h = Oui ; tri Date de candidature décroissant (la plus récente d'abord) |
 | FAQ | **FAQ _ Actives** | `viwzugq31H2lZ8K8v` | Active coché ; tri Catégorie — **à utiliser par W5** (chatbot) |
 | Journal | **Journal _ Derniers événements** | `viwv2CF9PC8bBMNRW` | Tri Horodatage décroissant — preuve de chaque clic pendant la démo |
 
-Ces 4 vues ont été créées à la main par Nadine le 01/12 (le connecteur ne sait pas créer de vue) ; les tris de Relances et du Journal ont été remis en décroissant par le connecteur.
+Ces 4 vues (et « Dernières 24 h » en E02c) ont été créées à la main par Nadine le 01/12 (le connecteur ne sait pas créer de vue) ; les tris de Relances et du Journal ont été remis en décroissant par le connecteur.
 Note : « avant aujourd'hui » compare des dates sans l'heure, donc un dossier dont la limite tombe aujourd'hui n'apparaît que le lendemain dans « Complément expiré ».
 
 ## Limites connues
+- « Moins de 24 h » utilise NOW() : Airtable le recalcule régulièrement, pas à la seconde. Un dossier peut rester quelques minutes de trop dans la vue « Dernières 24 h ». Les dossiers de démo (30/11) n'y apparaissent plus dès le 01/12 après-midi : la vue sera vide jusqu'au prochain dépôt.
 - Date de candidature = date de création de la ligne (non modifiable) : les données de démo sont toutes datées du 30/11, d'où la limite de complément du 08/12 pour DLP-0001.
 - Les formats d'affichage des dates calculées (« Date limite de complément », « Date de purge prévue ») ne se règlent pas par le connecteur : à passer en format européen à la main (onglet Formatage du champ).
 - Le N° dossier est séquentiel : la sécurité repose sur la vérification combinée numéro + e-mail par Make.
