@@ -1,0 +1,266 @@
+# Dictionnaire de données — Magic Talents (Projet 5)
+
+**Version 1 — 01/12/2026.** Document de référence unique pour le site (`espace-candidat/index.html`), Make (W1 à W5, S5, S6) et Airtable (`appCTd4S5kavBeZUu`).
+Règle : **Airtable fait foi pour les noms et les valeurs.** Si le site ou Make dit autre chose, c'est le site ou Make qu'on corrige.
+Relevé fait le 01/12 dans la base (schéma réel), dans `index.html` (version du 30/11) et dans le module Airtable de Make (v3).
+Ce document ne modifie rien : les écarts sont listés en section 6, ils seront corrigés en E02 (base) et E03 (site).
+
+Légende des colonnes
+- **Rempli par** : C = candidat (via le site), M = Make, R = recruteur (Interface Airtable), F = formule Airtable (calcul automatique).
+- **Utilisé par** : Filtre = règles de présélection · Recruteur = fiche dossier / file · Frise = « Mon suivi » · Chatbot · RGPD = purge S6 · E-mail.
+- **Oblig.** : obligatoire côté site (le formulaire bloque l'envoi s'il manque). Make revérifie toujours : le site ne fait pas foi.
+
+---
+
+## 1. Dictionnaire, service par service
+
+### W1 `offres` — lire les offres ouvertes (table Offres, vue « Offres ouvertes » `viwxoLMdSEbWxhwGm`)
+
+Le site n'envoie rien. Make renvoie seulement les offres au statut « Ouverte », et seulement les champs publics.
+
+| JSON (site) | Champ Airtable exact | Type | Valeurs autorisées | Rempli par | Utilisé par |
+|---|---|---|---|---|---|
+| `id` | (ID de ligne `rec…`) | texte | ex. `recdLjpUrH8POEafQ` | Airtable | W2, W3 (lien dossier ↔ offre) |
+| `ref` | Référence | texte | `OFF-ACC-01`, `OFF-RES-01`, `OFF-HOT-01`… | R | Adresse `#/offre/REF`, chatbot |
+| `intitule` | Intitulé | texte | — | R | Site, e-mails |
+| `famille` | Famille de métiers | liste | `Accueil & exploitation` · `Restauration` · `Hôtellerie` | R | Filtre du site, droits recruteur |
+| `contrat` | Type de contrat | liste | `CDI` · `CDD` · `CDD saisonnier` · `Alternance` | R | Site, chatbot |
+| `lieu` | Lieu | liste | `Chessy` · `Marne-la-Vallée` | R | Site |
+| `heures` | **(n'existe pas)** | nombre | 35 par défaut dans le site | — | Site → **à créer** « Heures par semaine » (E02) |
+| `datePublication` | Date de publication | date `AAAA-MM-JJ` | — | R | Tri des offres |
+| `resume` | Accroche | texte long | — | R | Carte d'offre |
+| `missions` | Missions | texte long, lignes « - » | — | R | Fiche, chatbot |
+| `profil` | Profil recherché | texte long, lignes « - » | — | R | Fiche, chatbot |
+| `etapes` | Étapes du recrutement | texte long, lignes « - » | — | R | Fiche |
+| `salaire` *(nouveau)* | Fourchette de salaire affichée | texte | vide = `null` | R | Fiche + chatbot (jamais inventé) |
+| `exigences.disponibilites` *(nouveau)* | Disponibilités exigées | liste multiple | `Semaine` · `Week-ends` · `Soirées` · `Vacances scolaires` · `Juillet-août` | R | Affichage « ce qui sera vérifié » + formulaire |
+| `exigences.francais` *(nouveau)* | Niveau de français minimum | liste | `A1` `A2` `B1` `B2` `C1` `C2` ou vide | R | idem |
+| `exigences.anglais` *(nouveau)* | Niveau d'anglais minimum | liste | `A1` `A2` `B1` `B2` `C1` `C2` ou vide | R | idem |
+| `exigences.prerequis` *(nouveau)* | Prérequis exigé | case | `true` / `false` | R | Affiche la case « prérequis » du formulaire |
+| `exigences.libellePrerequis` *(nouveau)* | Libellé du prérequis | texte | ex. « CAP restauration (ou équivalent) ou au moins 3 mois d'expérience » | R | Texte de la case |
+| `exigences.lettreObligatoire` *(nouveau)* | Lettre obligatoire | case | `true` / `false` | R | Rend la lettre obligatoire dans le formulaire |
+| — | Statut offre | liste | `Ouverte` · `Suspendue` · `Fermée` | R | Filtre de la vue W1 (jamais envoyé) |
+| — | Annonce réelle de référence | texte long | — | R | Interne seulement (jamais envoyé) |
+
+*Pourquoi envoyer les exigences au site : le candidat voit avant de postuler ce qui sera vérifié, et le formulaire n'affiche que les champs utiles à cette offre (moins de dossiers « À vérifier »).*
+
+### W2 `candidature` — déposer une candidature (tables Candidats + Candidatures + Journal)
+
+| JSON (site) | Champ Airtable exact (table) | Type | Valeurs autorisées | Oblig. | Rempli par | Utilisé par |
+|---|---|---|---|---|---|---|
+| `offreId` | Offre (Candidatures, lien) | ID `rec…` | une offre « Ouverte » | oui | C → M | Tout le dossier |
+| `offreRef` | — (contrôle) | texte | doit correspondre à `offreId` | oui | C | Make vérifie la cohérence |
+| `prenom` | Prénom (Candidats) | texte ≤ 60 | — | oui | C | E-mails, frise |
+| `nom` | Nom (Candidats) | texte ≤ 60 | — | oui | C | Recruteur |
+| — | Nom complet (Candidats) | texte | « Prénom Nom » | — | M | Recruteur |
+| `email` | E-mail (Candidats) | e-mail, minuscules | — | oui | C | Suivi (clé), e-mails, doublon |
+| `telephone` | Téléphone (Candidats) | téléphone ≤ 20 | — | oui | C | Recruteur (entretien au format « Téléphone ») |
+| `ville` | Ville (Candidats) | texte ≤ 80 | ville seulement, jamais l'adresse | non *(proposé)* | C | Recruteur (trajet). **Jamais par le filtre** |
+| `disponibilites` *(nouveau)* | Disponibilités (Candidatures) | tableau | `Semaine` · `Week-ends` · `Soirées` · `Vacances scolaires` · `Juillet-août` (mots exacts) | au moins 1 | C | **Filtre**, recruteur |
+| `dateDebut` *(remplace `disponibilite`)* | Date de début possible (Candidatures) | date `AAAA-MM-JJ` | aujourd'hui ou plus tard | oui | C | Recruteur |
+| `francais` *(nouveau)* | Niveau de français (Candidatures) | liste | `A1` `A2` `B1` `B2` `C1` `C2` `Langue maternelle` | oui | C | **Filtre**, recruteur |
+| `anglais` *(valeurs changées)* | Niveau d'anglais (Candidatures) | liste | `A1` `A2` `B1` `B2` `C1` `C2` | oui | C | **Filtre**, recruteur |
+| `autresLangues` *(nouveau)* | Autres langues (Candidatures) | texte ≤ 120 | — | non | C | Recruteur (jamais le filtre) |
+| `prerequis` *(nouveau)* | Prérequis rempli (Candidatures) | `true`/`false` | — | si l'offre l'exige | C | **Filtre**, recruteur |
+| `motivation` | Message de motivation (Candidatures) | texte 30–1 500 | — | oui | C | Recruteur |
+| `cv` *(nouveau)* | CV (Candidatures, pièce jointe) | objet fichier (voir §5) | PDF, ≤ 2 Mo | oui | C → M | **Filtre** (Incomplet si absent), recruteur |
+| `lettre` *(nouveau)* | Lettre de motivation (Candidatures, pièce jointe) | objet fichier ou `null` | PDF, ≤ 2 Mo | si l'offre l'exige | C → M | **Filtre**, recruteur |
+| `consentement` | Consentement RGPD (Candidats) | `true` | doit valoir `true` | oui | C | RGPD (preuve) |
+| `source` | Source (Candidatures) | liste | **`Portail web`** · `Saisie manuelle` | oui | C | Statistiques |
+| — | Statut (Candidatures) | liste | voir §2 | — | M | Frise, files |
+| — | Date du dernier contact (Candidats) | date | date du jour | — | M | **RGPD** (purge à 12 mois) |
+| — | Présélection (Candidatures) | liste | `Prioritaire` · `À vérifier` · `Incomplet` | — | M (copie figée) | File recruteur |
+| — | Motif de présélection (Candidatures) | texte long | copie de « Motif (règles) » | — | M (copie figée) | Fiche recruteur |
+| — | Données de test (Candidats, Candidatures) | case | — | — | M (coché pendant les tests) | Nettoyage après soutenance |
+| `site_web` | — | piège à robots | doit rester vide | — | — | Le site ignore l'envoi s'il est rempli |
+
+Champs calculés par Airtable (personne ne les écrit) : N° dossier (`DLP-` + ID sur 4 chiffres), Date de candidature, Dernier changement de statut, Peut réserver, Jours sans changement, Étape de suivi, Motif (règles), Présélection (règles), colonnes `Exig. … (offre)`, recherches E-mail candidat / Nom candidat / Intitulé offre / Famille.
+
+Champs **réservés au recruteur**, jamais envoyés au site ni au chatbot : Note interne recruteur, Recruteur assigné, Présélection et Motif (voir question ouverte n° 3).
+
+**À retirer** (justification en une phrase chacun) :
+- **`experience` (formulaire)** : aucune colonne ne la reçoit et le filtre ne la lit pas ; le prérequis « 3 mois d'expérience » est déjà couvert par la case Prérequis rempli → donnée collectée puis perdue, contraire à la minimisation.
+- **`offreIntitule` (JSON)** : Make relit l'intitulé dans Airtable ; une valeur envoyée par le site n'est pas fiable.
+- **« Délai de disponibilité (ancien) » (Airtable)** : remplacé par « Date de début possible », il n'est plus rempli par personne (suppression d'un champ = action irréversible, à faire avec ton accord en E02).
+- **Choix « Dossier clôturé » dans la formule « Étape de suivi »** : ce statut n'existe plus, la ligne est morte (sans danger, à nettoyer en E02).
+
+### W3 `suivi` — consulter son dossier
+
+| JSON (site → Make) | Champ Airtable | Type | Règle |
+|---|---|---|---|
+| `numeroDossier` | N° dossier | texte `DLP-0000` | normalisé par le site (majuscules, 4 chiffres) |
+| `email` | E-mail candidat | e-mail | normalisé en minuscules |
+
+Recherche Make : `AND({N° dossier} = "…", LOWER(ARRAYJOIN({E-mail candidat})) = "…")`. Les deux doivent correspondre, sinon `INTROUVABLE` (même message dans les deux cas).
+
+| JSON (Make → site) | Champ Airtable | Utilisé par |
+|---|---|---|
+| `dossier.numero` | N° dossier | Frise |
+| `dossier.prenom` | Prénom (Candidats) | « Bonjour Karim » |
+| `dossier.intitule` | Intitulé offre | Frise |
+| `dossier.statut` | Statut (valeur exacte, §2) | Frise, couleur du badge |
+| `dossier.etape` *(nouveau)* | Étape de suivi (1 à 5) | Frise (évite que le site recalcule) |
+| `dossier.rendezVous` | Libellé du créneau réservé, sinon `null` | Encadré RDV |
+| `dossier.creneaux[]` | Créneaux : `id` (rec…), `libelle` (Libellé), `duree` (Durée (min)) — seulement si Peut réserver = « Oui », Disponibilité = « Libre » et même offre | Choix du créneau |
+| `dossier.piecesManquantes` *(nouveau, facultatif)* | déduit du Motif : `["CV"]`, `["Lettre"]` ou `[]` | Message « il manque… » |
+
+Jamais renvoyés : téléphone, ville, motivation, présélection « À vérifier », note interne, recruteur.
+
+### W4 `reservation` — réserver un créneau (tables Entretiens, Candidatures, Journal)
+
+| JSON (site) | Champ Airtable | Règle vérifiée par Make |
+|---|---|---|
+| `numeroDossier` + `email` | N° dossier + E-mail candidat | dossier trouvé, sinon `INTROUVABLE` |
+| — | Peut réserver | doit valoir « Oui », sinon `NON_INVITE` |
+| `creneauId` | Créneaux (ID `rec…`) → Disponibilité, Offre | « Libre » ET même offre que le dossier, sinon `CRENEAU_PRIS` |
+| — (créé) | Entretiens : Candidature, Créneau, Statut entretien = `Confirmé` | M |
+| — (mis à jour) | Candidatures : Statut = `Rendez-vous confirmé` | M |
+| réponse `rendezVous` | Libellé du créneau | Frise + e-mail |
+
+Valeurs de « Statut entretien » : `Confirmé` (M, à la réservation) · `Annulé` · `Réalisé` (R ou manager terrain). « Compte rendu » : rempli par le manager terrain (voir §3).
+
+### W5 `chatbot` — voir §4.
+
+---
+
+## 2. Matrice des statuts
+
+Le site doit utiliser **ces 7 libellés exacts** (tiret long « – » dans « Clôturé – … »). La frise du candidat a 5 étapes, données par le champ « Étape de suivi ».
+
+| Statut Airtable (exact) | Qui le déclenche | E-mail au candidat (objet + 2 lignes) | Frise vue par le candidat | Ligne Journal (Événement · Acteur) |
+|---|---|---|---|---|
+| **Candidature envoyée** | Make (W2), à la création du dossier — état de passage de quelques secondes | Aucun. S'il reste plus de 10 min : alerte interne au responsable (« Panne W2 »). | Étape 1 « Dossier reçu » grisée : « Votre dossier est en cours d'enregistrement. » | `Erreur` · Make (seulement si W2 échoue) |
+| **Dossier reçu** | Make (W2), après dépôt des pièces et copie de la présélection | **Objet : Magic Talents – Candidature DLP-0011 bien reçue** · « Bonjour Inès, nous avons bien reçu votre candidature au poste Serveur / Serveuse. » · « Suivez votre dossier dans « Mon suivi » avec ce numéro et votre adresse e-mail. » *(Si Incomplet : 3e ligne « Il manque : CV ».)* | Étape 1 ✓ « Dossier reçu » | `Candidature reçue` · Make, puis `Présélection calculée` · Make (Détail = motif) |
+| **CV en cours d'étude** | Recruteur, bouton « CV lu » | **Objet : Votre CV est entre les mains de l'équipe** · « Bonjour Inès, une personne de l'équipe recrutement vient de lire votre CV. » · « Vous recevrez une réponse par e-mail ; vous pouvez suivre l'avancement dans « Mon suivi ». » | Étape 2 ✓ « CV en cours d'étude » | `CV lu` · Recruteur |
+| **Entretien proposé** | Recruteur, bouton « Inviter » | **Objet : Invitation à un entretien – Serveur / Serveuse** · « Bonjour Inès, nous souhaitons vous rencontrer. » · « Choisissez votre créneau dans « Mon suivi » (DLP-0005 + votre e-mail) ; les places sont limitées. » | Étape 3 ✓ + liste des créneaux libres | `Invitation envoyée` · Recruteur |
+| **Rendez-vous confirmé** | Candidat (W4), en réservant | **Objet : Entretien confirmé le 09/12/2026 à 10:00** · « Bonjour Inès, votre entretien (Visio, 30 min) est confirmé. » · « Un empêchement ? Répondez à cet e-mail pour prévenir l'équipe. » **+ e-mail au recruteur** : « Nouveau rendez-vous DLP-0005 – 09/12 à 10:00 » | Étape 4 ✓ + encadré du rendez-vous | `Créneau réservé` · Candidat |
+| **Clôturé – Retenu** | Recruteur, « Clôturer » → « Retenu » + confirmation | **Objet : Bonne nouvelle pour votre candidature** · « Bonjour Hugo, votre candidature au poste Opérateur attractions est retenue. » · « L'équipe vous contacte sous peu pour la suite (contrat, date d'arrivée). » | Étape 5 ✓ « Décision : candidature retenue » | `Clôture – Retenu` · Recruteur |
+| **Clôturé – Non retenu** | Recruteur, « Clôturer » → « Non retenu » + confirmation | **Objet : Réponse à votre candidature – Serveur / Serveuse** · « Bonjour Lucas, nous ne pouvons pas donner une suite favorable à votre candidature cette fois-ci. » · « Vos données sont conservées 12 mois puis supprimées ; vous pouvez demander leur suppression avant. » | Étape 5 ✓ « Décision : le processus est terminé » | `Clôture – Non retenu` · Recruteur |
+
+Règles qui découlent du tableau :
+- Chaque changement de statut écrit **aussi** une ligne `E-mail envoyé` (Make) quand l'e-mail part, et `Statut modifié` avec Ancien statut / Nouveau statut. *Pourquoi : le Journal prouve au jury qui a fait quoi et quand.*
+- **Une décision (CV lu, invitation, clôture) n'est jamais déclenchée par Make ni par l'IA.** Make envoie l'e-mail après le clic humain.
+- Le recruteur ne peut pas sauter à « Rendez-vous confirmé » : c'est le candidat qui réserve.
+- Pendant la démo, les e-mails partent vers des adresses `@example.com` ou une boîte de test ; aucun envoi réel sans ton accord.
+
+---
+
+## 3. Matrice des droits
+
+L = lire · É = écrire (créer ou modifier) · — = rien. « Via » indique par où passe l'accès.
+
+| Table | Candidat (via le site → Make) | Recruteur (Interface, ses familles) | Responsable (Interface) | Manager terrain | Make (jeton limité à la base) |
+|---|---|---|---|---|---|
+| Offres | L (offres « Ouverte », champs publics) | L + É (offres de ses familles) | L + É (toutes) | — | L |
+| Candidats | É à la création ; L de **son** prénom seulement | L (candidats de ses familles) | L | — | L + É (création, dernier contact, purge S6) |
+| Candidatures | É à la création ; L de **son** dossier (statut, étape, RDV) | L + É : Statut, Note interne, Recruteur assigné (ses familles) | L + É (toutes) | — | L + É (création, statut, présélection figée) |
+| Recruteurs | — | L (lui-même) | L + É | — | L (e-mails, familles) |
+| Créneaux | L (créneaux libres de son offre, libellé) | L + É (ses créneaux) | L + É | L (ses entretiens, par e-mail) | L |
+| Entretiens | É via W4 (réserver) | L + É (statut entretien) | L + É | É : Compte rendu (formulaire) | L + É (création W4) |
+| Journal | — | L (ses dossiers) | L | — | É (création seulement, jamais de modification) |
+| FAQ | L via le chatbot (lignes « Active ») | L | L + É | — | L |
+
+Pourquoi ces choix (une phrase chacun) :
+- **Candidat** : il n'a aucun compte Airtable ; tout passe par Make, qui ne renvoie que son dossier trouvé avec N° + e-mail, d'où « son seul dossier ».
+- **Recruteur** : il ne voit que l'Interface, filtrée sur ses « Familles suivies », jamais la base brute, pour respecter le besoin d'en connaître.
+- **Responsable** : il voit tout pour piloter et répondre de la conformité, mais il ne modifie pas le Journal, qui doit rester une preuve.
+- **Manager terrain** : il reçoit l'e-mail de rendez-vous et ne remplit qu'un formulaire de compte rendu, car il n'a pas besoin du reste des dossiers.
+- **Make** : un seul jeton Airtable limité à cette base, stocké dans Make et jamais dans le site, qui ne fait que ce que les scénarios prévoient.
+- **Journal** : écrit seulement par Make, en ajout ; une ligne fausse se corrige par une nouvelle ligne, jamais en effaçant.
+
+Limite à dire au jury : sur le plan gratuit, le filtre « ses familles » se fait par une page d'Interface par famille (ou un filtre sur l'utilisateur connecté si le plan le permet — à vérifier en E11). Dans la démo, Claire, Julien et Sonia sont joués par le même compte.
+
+---
+
+## 4. Contrat des webhooks (W1 à W5) — version 2
+
+Règles communes
+- Le site envoie `POST` en JSON : `{ "action": "<service>", ... }`. Make répond avec le module **Webhook response** : statut 200, en-têtes `Content-Type: application/json` et `Access-Control-Allow-Origin: *`.
+- Réponse : `{ "ok": true, ... }` ou `{ "ok": false, "code": "...", "message": "..." }`. Le site n'affiche jamais `message` tel quel : il traduit `code` en phrase pour le candidat (fonction `messageErreur`).
+- Délai max côté site : 12 s (20 s pour W2 à cause du CV — à régler en E03).
+- **Codes communs** à tous les services :
+
+| Code | Sens | Message vu par le candidat |
+|---|---|---|
+| `INVALIDE` *(nouveau)* | champ manquant ou mauvais format (Make revérifie tout) | « Une information est incomplète. Vérifiez le formulaire. » |
+| `TROP_ESSAIS` *(nouveau)* | plus de 5 essais en 1 h pour le même e-mail (W3, W4) | « Trop d'essais. Réessayez dans une heure. » |
+| `INDISPONIBLE` | erreur dans Make (route d'erreur) | « Service momentanément indisponible… vos réponses sont conservées. » |
+| `DELAI`, `RESEAU`, `REPONSE` | produits par le site lui-même (pas par Make) | messages existants |
+
+| Service | Le site envoie | Make répond si `ok` | Codes d'échec propres |
+|---|---|---|---|
+| **W1** `offres` | rien | `offres: [{ id, ref, intitule, famille, contrat, lieu, heures, datePublication, resume, missions, profil, etapes, salaire, exigences: { disponibilites, francais, anglais, prerequis, libellePrerequis, lettreObligatoire } }]` | — |
+| **W2** `candidature` | `offreId, offreRef, prenom, nom, email, telephone, ville, disponibilites[], dateDebut, francais, anglais, autresLangues, prerequis, motivation, consentement, source: "Portail web", cv: { nom, type, taille, contenu }, lettre: {…} ou null` | `numeroDossier: "DLP-0011"`, `piecesManquantes: []` | `DOUBLON` (même e-mail + même offre, dossier non clôturé) · `OFFRE_FERMEE` · `FICHIER_TYPE` (pas un PDF) · `FICHIER_TROP_LOURD` (> 2 Mo) · `CONSENTEMENT` |
+| **W3** `suivi` | `numeroDossier, email` | `dossier: { numero, prenom, intitule, statut, etape, rendezVous, creneaux: [{ id, libelle, duree }], piecesManquantes }` | `INTROUVABLE` |
+| **W4** `reservation` | `numeroDossier, email, creneauId` | `rendezVous: "09/12/2026 à 10:00 – Visio"` | `INTROUVABLE` · `NON_INVITE` · `CRENEAU_PRIS` |
+| **W5** `chatbot` *(nouveau)* | `question` (1 à 500 caractères), `offreRef` (ou `null`), `historique: [{ role, texte }]` (4 derniers messages au plus) | `reponse` (texte), `sources: [{ type: "FAQ" \| "Offre", titre, ref }]`, `mode: "ia" \| "simplifie"`, `refus: true/false`, `versHumain: true/false` | `QUESTION_VIDE` · `QUESTION_TROP_LONGUE` |
+
+Précisions W5 (chatbot)
+- Make lit la FAQ (lignes « Active ») et, si `offreRef` est donné, la fiche de l'offre ; l'IA ne répond qu'avec ces textes et cite la source (champ **Source** de la FAQ, ou « Fiche OFF-RES-01 »).
+- Une demande discriminatoire n'est **pas une erreur** : `ok: true, refus: true`, avec un refus poli, le rappel de la règle et `versHumain: true`. *Pourquoi : le site doit afficher la réponse du chatbot, pas un message de panne.*
+- Si le module IA échoue, la route d'erreur de Make cherche par **Mots-clés** dans la FAQ et répond avec `mode: "simplifie"`. Si Make lui-même est en panne (`?panne=1`), le site affiche « Le chatbot est indisponible, écrivez à l'équipe » avec le bouton « Parler à une personne ».
+- Pas de salaire, de contrat ni d'avantage qui ne figure pas dans la fiche ; « Fourchette de salaire affichée » vide → « Cette information n'est pas dans la fiche, l'équipe recrutement pourra vous répondre. »
+- Aucune donnée personnelle envoyée au chatbot (ni e-mail, ni numéro de dossier).
+
+Ordre des étapes de W2 (important pour éviter la panne DLP-0009)
+1. Vérifier les champs, le consentement, le type et la taille des fichiers → sinon `INVALIDE` / `FICHIER_…`.
+2. Chercher un doublon (même e-mail + même offre, non clôturé) → `DOUBLON`.
+3. Créer ou mettre à jour le Candidat (recherche par e-mail ; « Date du dernier contact » = aujourd'hui).
+4. Créer la Candidature (Statut = `Candidature envoyée`, déclarations, Source).
+5. **Déposer le CV puis la lettre** (§5).
+6. Relire la candidature, puis **copier** Présélection (règles) → Présélection et Motif (règles) → Motif de présélection ; Statut = `Dossier reçu`.
+7. Journal : `Candidature reçue` + `Présélection calculée`.
+8. Répondre au site (`numeroDossier`), puis envoyer l'e-mail d'accusé de réception et écrire `E-mail envoyé`.
+Route d'erreur : ligne `Erreur` dans le Journal + réponse `INDISPONIBLE`. Le dossier reste en `Candidature envoyée` et apparaît dans la vue « Panne W2 ».
+*Pourquoi l'étape 6 vient après l'étape 5 : si on copie la présélection avant que le CV soit déposé, la formule voit « CV manquant » et fige « Incomplet » pour toujours.*
+
+---
+
+## 5. Transport du CV (site → Make → Airtable)
+
+Vérifié le 01/12 dans Make (application Airtable v3) :
+- **« Create a record » / « Update a record »** : un champ pièce jointe se remplit avec une **URL publique** (Airtable télécharge le fichier à cette adresse).
+- **« Upload an attachment »** (`airtable:uploadAnAttachment`) : **envoi direct du contenu du fichier** dans un champ pièce jointe d'une ligne existante. Paramètres : ID de ligne, champ, nom du fichier, données, type (PDF accepté). **Limite : 5 Mo par fichier.**
+
+| | Option A — fichier dans le JSON, envoi direct (**choisie**) | Option B — URL publique |
+|---|---|---|
+| Comment | Le site lit le PDF et l'envoie en base64 dans `cv.contenu` ; Make le convertit (`toBinary(…; "base64")`) et utilise « Upload an attachment » | Le fichier est d'abord déposé sur un stockage en ligne (Drive…) pour obtenir un lien public, puis « Create a record » avec ce lien |
+| Points forts | Un seul appel, aucun service en plus, aucune clé dans le site, le CV n'est jamais public | Le module de création suffit |
+| Points faibles | Fichier ~33 % plus gros (2 Mo → 2,7 Mo) ; il faut créer la ligne avant le dépôt | Un service et une connexion en plus, CV exposé par un lien public (RGPD), purge à faire à deux endroits |
+
+**Choix : option A.** *Phrase pour le jury : « le CV voyage une seule fois, du navigateur à Make puis à Airtable, sans jamais être publié en ligne ni passer par un autre service. »*
+
+Format de l'objet fichier :
+```json
+"cv": { "nom": "CV_Ines_Diallo.pdf", "type": "application/pdf", "taille": 184320, "contenu": "JVBERi0xLjQK…" }
+```
+Contrôles en double (le site pour le confort, Make pour la sécurité) :
+- type `application/pdf` ET contenu qui commence par `JVBERi` (c'est « %PDF » en base64) ;
+- taille ≤ 2 Mo = 2 097 152 octets, donc `contenu` ≤ 2 796 204 caractères ;
+- nom de fichier nettoyé par Make : `CV_DLP-0011.pdf`, `Lettre_DLP-0011.pdf` (pas de nom ni prénom dans le nom du fichier).
+
+À vérifier en E05 avec un vrai PDF de 2 Mo : que le webhook Make accepte un message de 2,7 Mo (avec CV + lettre : jusqu'à 5,4 Mo). Si ce n'est pas le cas, repli simple : **2 Mo au total** pour CV + lettre.
+
+---
+
+## 6. Écarts relevés et décision proposée
+
+| N° | Écart | Décision proposée | Où corriger |
+|---|---|---|---|
+| A1 | Le site a 5 statuts (dont « Dossier clôturé »), Airtable en a 7 | Liste `STATUTS` du site = les 7 libellés du §2 ; frise lue sur `etape` | E03 |
+| A2 | Le formulaire n'envoie ni CV, ni lettre, ni français, ni disponibilités, ni prérequis ; anglais en 3 choix | Formulaire conforme au tableau W2 ; anglais et français en A1–C2 | E03 |
+| A4 | DLP-0005 : « Entretien proposé » dans le site, « CV en cours d'étude » dans Airtable ; CLAUDE.md dit qu'il peut réserver | Airtable fait foi : seul **DLP-0002** peut réserver ; DLP-0005 sert à la démo « Inviter » ; recopier les données de démo d'Airtable dans le site ; DLP-0006 = « Clôturé – Non retenu », DLP-0010 = « Clôturé – Retenu » | E02 / E03 + CLAUDE.md |
+| A6 | « Expérience » sans colonne ; « Délai de disponibilité (ancien) » inutilisé | Retirer les deux (§1) | E03 / E02 (avec accord) |
+| N1 *(nouveau)* | Le site envoie `source: "Portail candidat"`, Airtable n'accepte que `Portail web` / `Saisie manuelle` | Le site envoie `Portail web` ; Make ne crée jamais de nouvelle valeur (option « Smart links » désactivée) | E03 |
+| N2 *(nouveau)* | Le site affiche `heures` (35 h) mais Airtable n'a pas ce champ | Créer « Heures par semaine » (nombre) dans Offres | E02 |
+| N3 *(nouveau)* | La formule « Étape de suivi » garde le statut disparu « Dossier clôturé » | Retirer la ligne morte | E02 |
+
+---
+
+## 7. Questions ouvertes (à trancher par Nadine)
+
+1. **Dossier « Incomplet »** : le candidat ne peut pas renvoyer son CV (le doublon bloque). Proposition : l'e-mail l'invite à répondre avec le CV, le recruteur l'ajoute à la main ; ou on autorise un 2e dépôt si le 1er est « Incomplet ».
+2. **Déclencheur de S5** (clic « CV lu » → e-mail) : la surveillance Airtable de Make se déclenche au mieux toutes les 15 min en gratuit, trop lent pour la démo. À choisir en E09 (bouton qui appelle un webhook Make, ou lancement manuel pendant la démo).
+3. **Présélection visible par le candidat ?** La feuille de route le prévoit ; je propose de ne montrer que « il manque : CV », car « À vérifier » peut se lire comme un jugement.
+4. **Ville et téléphone** : garder obligatoires ou passer la ville en facultatif (minimisation) ?
+5. **Taille max** : 2 Mo par fichier ou 2 Mo au total (selon le test du §5).
