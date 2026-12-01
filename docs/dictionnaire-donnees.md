@@ -33,7 +33,7 @@ Le site n'envoie rien. Make renvoie seulement les offres au statut « Ouverte »
 | `profil` | Profil recherché | texte long, lignes « - » | — | R | Fiche, chatbot |
 | `etapes` | Étapes du recrutement | texte long, lignes « - » | — | R | Fiche |
 | `salaire` *(nouveau)* | Fourchette de salaire affichée | texte | vide = `null` | R | Fiche + chatbot (jamais inventé) |
-| `horaires` *(v1.3)* | Horaires affichés | texte ≤ 160 | ex. « Amplitude de 6 h à 2 h, week-ends et jours fériés » | R | Fiche (« Ce qu'il faut savoir avant de postuler »), chatbot |
+| `horaires` *(v1.3)* | Horaires affichés | texte ≤ 160 | ex. « Amplitude de 6 h à 2 h, week-ends et jours fériés » | R | Fiche (encadré « À savoir avant de postuler »), chatbot |
 | `logement` *(v1.3)* | Logement proposé | liste | `Oui` · `Non` | R | Fiche, chatbot (les 3 offres de démo = `Non`) |
 | `exigences.disponibilites` *(nouveau)* | Disponibilités exigées | liste multiple | `Semaine` · `Week-ends` · `Soirées` · `Vacances scolaires` · `Juillet-août` | R | Affichage « ce qui sera vérifié » + formulaire |
 | `exigences.francais` *(nouveau)* | Niveau de français minimum | liste | `A1` `A2` `B1` `B2` `C1` `C2` ou vide | R | idem |
