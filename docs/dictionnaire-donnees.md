@@ -55,7 +55,7 @@ Le site n'envoie rien. Make renvoie seulement les offres au statut « Ouverte »
 | — | Nom complet (Candidats) | texte | « Prénom Nom » | — | M | Recruteur |
 | `email` | E-mail (Candidats) | e-mail, minuscules | — | oui | C | Suivi (clé), e-mails, doublon |
 | `telephone` | Téléphone (Candidats) | téléphone ≤ 20 | — | oui | C | Recruteur (entretien au format « Téléphone ») |
-| `ville` | Ville (Candidats) | texte ≤ 80 | ville seulement, jamais l'adresse | non *(proposé)* | C | Recruteur (trajet). **Jamais par le filtre** |
+| `ville` | Ville (Candidats) | texte ≤ 80 | ville seulement, jamais l'adresse | oui *(décision 01/12)* | C | Recruteur : mobilité et logement à aborder en entretien (candidat loin du site). **Jamais par le filtre** |
 | `disponibilites` *(nouveau)* | Disponibilités (Candidatures) | tableau | `Semaine` · `Week-ends` · `Soirées` · `Vacances scolaires` · `Juillet-août` (mots exacts) | au moins 1 | C | **Filtre**, recruteur |
 | `dateDebut` *(remplace `disponibilite`)* | Date de début possible (Candidatures) | date `AAAA-MM-JJ` | aujourd'hui ou plus tard | oui | C | Recruteur |
 | `francais` *(nouveau)* | Niveau de français (Candidatures) | liste | `A1` `A2` `B1` `B2` `C1` `C2` `Langue maternelle` | oui | C | **Filtre**, recruteur |
@@ -104,7 +104,8 @@ Recherche Make : `AND({N° dossier} = "…", LOWER(ARRAYJOIN({E-mail candidat}))
 | `dossier.creneaux[]` | Créneaux : `id` (rec…), `libelle` (Libellé), `duree` (Durée (min)) — seulement si Peut réserver = « Oui », Disponibilité = « Libre » et même offre | Choix du créneau |
 | `dossier.piecesManquantes` *(nouveau, facultatif)* | déduit du Motif : `["CV"]`, `["Lettre"]` ou `[]` | Message « il manque… » |
 
-Jamais renvoyés : téléphone, ville, motivation, présélection « À vérifier », note interne, recruteur.
+Jamais renvoyés : téléphone, ville, motivation, présélection (« Prioritaire », « À vérifier »), motif, note interne, recruteur.
+**Règle (décision 01/12) : aucun commentaire ni avis du recruteur n'apparaît dans l'espace candidat.** Le candidat voit seulement son statut, son étape, son rendez-vous et, si besoin, la liste factuelle des pièces manquantes (« Il manque : CV »).
 
 ### W4 `reservation` — réserver un créneau (tables Entretiens, Candidatures, Journal)
 
@@ -121,6 +122,20 @@ Valeurs de « Statut entretien » : `Confirmé` (M, à la réservation) · `Annu
 
 ### W5 `chatbot` — voir §4.
 
+### W6 `complement` — compléter un dossier « Incomplet » *(décision 01/12)*
+
+Le candidat ajoute la pièce manquante depuis « Mon suivi » (N° + e-mail), dans les 8 jours.
+
+| JSON (site) | Champ Airtable | Règle |
+|---|---|---|
+| `numeroDossier` + `email` | N° dossier + E-mail candidat | dossier trouvé, sinon `INTROUVABLE` |
+| `cv` et/ou `lettre` | CV / Lettre de motivation | seulement les pièces qui manquent ; PDF, 2 Mo au total |
+| — | Présélection = `Incomplet` | sinon `RIEN_A_COMPLETER` |
+| — | Date limite de complément *(à créer, formule : Date de candidature + 8 jours)* | dépassée → `DELAI_DEPASSE` |
+
+Après dépôt, Make **recalcule une seule fois** Présélection et Motif (exception à la règle « figée » : le dossier n'était pas complet), écrit `Présélection calculée` dans le Journal, et le dossier entre dans la file « À traiter ».
+Sans complément au bout de 8 jours, **S6** supprime la candidature, ses pièces jointes et le candidat s'il n'a pas d'autre candidature, et écrit une ligne Journal `Purge RGPD` avec le N° de dossier dans le Détail.
+
 ---
 
 ## 2. Matrice des statuts
@@ -130,7 +145,7 @@ Le site doit utiliser **ces 7 libellés exacts** (tiret long « – » dans « C
 | Statut Airtable (exact) | Qui le déclenche | E-mail au candidat (objet + 2 lignes) | Frise vue par le candidat | Ligne Journal (Événement · Acteur) |
 |---|---|---|---|---|
 | **Candidature envoyée** | Make (W2), à la création du dossier — état de passage de quelques secondes | Aucun. S'il reste plus de 10 min : alerte interne au responsable (« Panne W2 »). | Étape 1 « Dossier reçu » grisée : « Votre dossier est en cours d'enregistrement. » | `Erreur` · Make (seulement si W2 échoue) |
-| **Dossier reçu** | Make (W2), après dépôt des pièces et copie de la présélection | **Objet : Magic Talents – Candidature DLP-0011 bien reçue** · « Bonjour Inès, nous avons bien reçu votre candidature au poste Serveur / Serveuse. » · « Suivez votre dossier dans « Mon suivi » avec ce numéro et votre adresse e-mail. » *(Si Incomplet : 3e ligne « Il manque : CV ».)* | Étape 1 ✓ « Dossier reçu » | `Candidature reçue` · Make, puis `Présélection calculée` · Make (Détail = motif) |
+| **Dossier reçu** | Make (W2), après dépôt des pièces et copie de la présélection | **Objet : Magic Talents – Candidature DLP-0011 bien reçue** · « Bonjour Inès, nous avons bien reçu votre candidature au poste Serveur / Serveuse. » · « Suivez votre dossier dans « Mon suivi » avec ce numéro et votre adresse e-mail. » **Si Incomplet, e-mail à la place : Objet : Candidature DLP-0011 – une pièce manque** · « Bonjour Inès, votre candidature est enregistrée mais il manque : CV (PDF, 2 Mo au total). » · « Ajoutez-le dans « Mon suivi » avant le 09/12/2026 ; sans mise à jour sous 8 jours, la candidature sera supprimée. » | Étape 1 ✓ « Dossier reçu » | `Candidature reçue` · Make, puis `Présélection calculée` · Make (Détail = motif) |
 | **CV en cours d'étude** | Recruteur, bouton « CV lu » | **Objet : Votre CV est entre les mains de l'équipe** · « Bonjour Inès, une personne de l'équipe recrutement vient de lire votre CV. » · « Vous recevrez une réponse par e-mail ; vous pouvez suivre l'avancement dans « Mon suivi ». » | Étape 2 ✓ « CV en cours d'étude » | `CV lu` · Recruteur |
 | **Entretien proposé** | Recruteur, bouton « Inviter » | **Objet : Invitation à un entretien – Serveur / Serveuse** · « Bonjour Inès, nous souhaitons vous rencontrer. » · « Choisissez votre créneau dans « Mon suivi » (DLP-0005 + votre e-mail) ; les places sont limitées. » | Étape 3 ✓ + liste des créneaux libres | `Invitation envoyée` · Recruteur |
 | **Rendez-vous confirmé** | Candidat (W4), en réservant | **Objet : Entretien confirmé le 09/12/2026 à 10:00** · « Bonjour Inès, votre entretien (Visio, 30 min) est confirmé. » · « Un empêchement ? Répondez à cet e-mail pour prévenir l'équipe. » **+ e-mail au recruteur** : « Nouveau rendez-vous DLP-0005 – 09/12 à 10:00 » | Étape 4 ✓ + encadré du rendez-vous | `Créneau réservé` · Candidat |
@@ -193,6 +208,7 @@ Règles communes
 | **W2** `candidature` | `offreId, offreRef, prenom, nom, email, telephone, ville, disponibilites[], dateDebut, francais, anglais, autresLangues, prerequis, motivation, consentement, source: "Portail web", cv: { nom, type, taille, contenu }, lettre: {…} ou null` | `numeroDossier: "DLP-0011"`, `piecesManquantes: []` | `DOUBLON` (même e-mail + même offre, dossier non clôturé) · `OFFRE_FERMEE` · `FICHIER_TYPE` (pas un PDF) · `FICHIER_TROP_LOURD` (> 2 Mo) · `CONSENTEMENT` |
 | **W3** `suivi` | `numeroDossier, email` | `dossier: { numero, prenom, intitule, statut, etape, rendezVous, creneaux: [{ id, libelle, duree }], piecesManquantes }` | `INTROUVABLE` |
 | **W4** `reservation` | `numeroDossier, email, creneauId` | `rendezVous: "09/12/2026 à 10:00 – Visio"` | `INTROUVABLE` · `NON_INVITE` · `CRENEAU_PRIS` |
+| **W6** `complement` *(nouveau)* | `numeroDossier, email, cv: {…} ou null, lettre: {…} ou null` | `piecesManquantes: []`, `statut` | `INTROUVABLE` · `RIEN_A_COMPLETER` · `DELAI_DEPASSE` · `FICHIER_TYPE` · `FICHIER_TROP_LOURD` |
 | **W5** `chatbot` *(nouveau)* | `question` (1 à 500 caractères), `offreRef` (ou `null`), `historique: [{ role, texte }]` (4 derniers messages au plus) | `reponse` (texte), `sources: [{ type: "FAQ" \| "Offre", titre, ref }]`, `mode: "ia" \| "simplifie"`, `refus: true/false`, `versHumain: true/false` | `QUESTION_VIDE` · `QUESTION_TROP_LONGUE` |
 
 Précisions W5 (chatbot)
@@ -236,10 +252,10 @@ Format de l'objet fichier :
 ```
 Contrôles en double (le site pour le confort, Make pour la sécurité) :
 - type `application/pdf` ET contenu qui commence par `JVBERi` (c'est « %PDF » en base64) ;
-- taille ≤ 2 Mo = 2 097 152 octets, donc `contenu` ≤ 2 796 204 caractères ;
+- **2 Mo au total pour CV + lettre** *(décision 01/12)* = 2 097 152 octets, donc les deux `contenu` réunis ≤ 2 796 204 caractères ;
 - nom de fichier nettoyé par Make : `CV_DLP-0011.pdf`, `Lettre_DLP-0011.pdf` (pas de nom ni prénom dans le nom du fichier).
 
-À vérifier en E05 avec un vrai PDF de 2 Mo : que le webhook Make accepte un message de 2,7 Mo (avec CV + lettre : jusqu'à 5,4 Mo). Si ce n'est pas le cas, repli simple : **2 Mo au total** pour CV + lettre.
+Le message envoyé à Make ne dépasse donc jamais ~2,8 Mo. À tester quand même en E05 avec un vrai PDF de 2 Mo.
 
 ---
 
