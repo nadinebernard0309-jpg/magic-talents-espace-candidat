@@ -62,6 +62,9 @@
    SAUF les cercles : pastilles de la frise, numéros d'étapes, icône, logo. */
 
 *{box-sizing:border-box}
+/* L'attribut hidden doit TOUJOURS cacher, même un bouton .btn (qui a display:inline-flex).
+   Sans cette ligne, le bouton « Retour » restait visible à l'étape 1 (panne du 01/12, voir pannes.md). */
+[hidden]{display:none!important}
 html{scroll-behavior:smooth}
 body{margin:0;font-family:var(--police-texte);color:var(--texte);background:var(--blanc);line-height:1.55;font-size:16px}
 a{color:var(--violet)}
@@ -184,8 +187,23 @@ fieldset{border:0;padding:0;margin:0 0 1rem;min-width:0}
 .cases{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;margin-top:.2rem}
 .cases .case{align-items:center}
 .cases .case input{margin-top:0}
-/* Sous-titres du formulaire (Vous, Disponibilités, Langues, Documents) */
-form h2{font-size:1rem;margin:1.4rem 0 .7rem;padding-bottom:.3rem;border-bottom:2px solid var(--lavande-claire)}
+/* Titre de chaque étape du formulaire (h2), et sous-titres à l'intérieur d'une étape (h3) */
+form h2{font-size:1.15rem;margin:1.2rem 0 .9rem;padding-bottom:.3rem;border-bottom:2px solid var(--lavande-claire)}
+form h2:focus{outline:none}
+form h2:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+.etape-num{display:block;font-family:var(--police-texte);font-size:.78rem;font-weight:700;color:var(--violet);letter-spacing:.5px}
+.sous-titre-form{font-family:var(--police-section);font-weight:800;font-size:.95rem;text-transform:uppercase;color:var(--titre);margin:1.4rem 0 .6rem}
+
+/* Barre de progression en 3 segments rectangulaires (charte : pas d'arrondi).
+   Fait = lavande, en cours = violet, à venir = gris clair. Le texte dit aussi l'état : la couleur n'est pas le seul repère. */
+.progression{list-style:none;display:flex;gap:6px;padding:0;margin:.6rem 0 1rem;scroll-margin-top:140px} /* marge = hauteur de l'en-tête collant, pour que la barre ne passe pas dessous */
+.progression li{flex:1;border-top:6px solid var(--gris-clair);padding-top:.35rem;font-size:.78rem;color:var(--titre);line-height:1.3}
+.progression li.fait{border-top-color:var(--lavande)}
+.progression li.actuel{border-top-color:var(--violet);color:var(--violet);font-weight:700}
+.progression .p-num{display:block;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+/* Boutons Retour / Continuer : Retour à gauche, bouton principal à droite */
+.nav-etapes{display:flex;gap:.6rem;justify-content:space-between;flex-wrap:wrap;margin-top:1.2rem}
+.nav-etapes #btn-envoyer{margin-left:auto}
 .champ input[type=file]{padding:.5rem;cursor:pointer}
 /* Choix de la mobilité : une réponse par ligne, plus lisible sur mobile */
 .choix-colonne{display:flex;flex-direction:column;gap:.45rem;margin-top:.3rem}
@@ -264,6 +282,9 @@ footer .int{max-width:1100px;margin:0 auto;padding:1.4rem 1.2rem;display:flex;fl
   nav.menu{width:100%;justify-content:space-between}
   nav.menu a{flex:1;text-align:center;font-size:.8rem;padding:.45rem .4rem}
   form .rangee{grid-template-columns:1fr}
+  .progression{scroll-margin-top:200px}  /* en-tête plus haut sur téléphone (bandeau sur 3 lignes + menu) */
+  .progression .p-nom{display:none}  /* sur téléphone, « Étape 1 · 2 · 3 » suffit ; le titre de l'étape donne son nom */
+  .nav-etapes .btn{flex:1}
   .hero{padding:1.7rem 1.3rem}
   .bloc{padding:1.15rem}
   .dossier{font-size:1.6rem}
@@ -321,7 +342,7 @@ const CONFIG = {
   DELAI_MAX_MS: 12000,      // au-delà : message d'erreur « le service met trop de temps »
   DELAI_MAX_W2_MS: 20000,   // W2 a plus de temps : le CV (jusqu'à 2 Mo) doit être envoyé puis déposé dans Airtable
   LATENCE_DEMO_MS: 700,     // simule le temps de réponse en mode démo
-  TAILLE_MAX_FICHIERS: 2 * 1024 * 1024  // 2 Mo AU TOTAL pour CV + lettre (décision du 01/12)
+  TAILLE_MAX_CV: 2 * 1024 * 1024  // 2 Mo pour le CV (décision du 01/12 ; plus de lettre depuis la v1.4)
 };
 
 /* Listes de valeurs EXACTES d'Airtable (dictionnaire §1, W2). Ne pas changer un mot :
@@ -341,16 +362,21 @@ const NIVEAUX = [
 
 /* Paramètres d'URL utiles en soutenance :
    ?demo=1  → force le mode démo même si les webhooks sont renseignés
-   ?panne=1 → simule une panne de Make (pour montrer les messages d'erreur) */
+   ?panne=1 → simule une panne de Make (pour montrer les messages d'erreur)
+   ?panne=w2 → seule la candidature (W2) tombe en panne : on peut remplir le formulaire
+               et montrer que la saisie est conservée après l'échec de l'envoi (E03c) */
 const PARAMS = new URLSearchParams(location.search);
 const FORCER_DEMO = PARAMS.get("demo") === "1";
 const SIMULER_PANNE = PARAMS.get("panne") === "1";
+const SIMULER_PANNE_W2 = PARAMS.get("panne") === "w2";
+const enPanne = (service) => SIMULER_PANNE || (SIMULER_PANNE_W2 && service === "candidature");
 const estLive = (service) => !FORCER_DEMO && !!CONFIG.WEBHOOKS[service];
 
 /* =====================================================================
    DONNÉES DE DÉMO — copie de la base Airtable, état de départ vérifié le 01/12 (E02)
    Chaque offre porte ses « exigences » (mêmes noms que la réponse de W1) :
-   elles décident quels champs le formulaire affiche (case prérequis, lettre obligatoire).
+   elles décident quels champs le formulaire affiche (case prérequis).
+   Lettre de motivation retirée le 01/12 (dictionnaire v1.4, §9) : seul le CV est demandé.
    ===================================================================== */
 const ETAPES_STANDARD = [
   "Candidature en ligne sur le portail",
@@ -383,7 +409,7 @@ const DEMO_OFFRES = [
     horaires: "Amplitude de 6 h à 2 h, y compris week-ends, vacances et jours fériés", // Airtable « Horaires affichés »
     logement: "Non",                                                                    // Airtable « Logement proposé »
     exigences: { disponibilites: ["Week-ends", "Juillet-août"], francais: "B2", anglais: "B1",
-                 prerequis: false, libellePrerequis: "", lettreObligatoire: false }
+                 prerequis: false, libellePrerequis: "" }
   },
   {
     id: "recr1HgP3m29VuHol", ref: "OFF-RES-01",
@@ -409,8 +435,7 @@ const DEMO_OFFRES = [
     horaires: "Horaires variables (matin et soir), y compris week-ends et jours fériés",
     logement: "Non",
     exigences: { disponibilites: ["Week-ends", "Soirées"], francais: "B1", anglais: "A2",
-                 prerequis: true, libellePrerequis: "CAP restauration (ou équivalent) ou au moins 3 mois d'expérience en restauration",
-                 lettreObligatoire: false }
+                 prerequis: true, libellePrerequis: "CAP restauration (ou équivalent) ou au moins 3 mois d'expérience en restauration" }
   },
   {
     id: "reclntEwK6XNaTRYZ", ref: "OFF-HOT-01",
@@ -436,7 +461,7 @@ const DEMO_OFFRES = [
     horaires: "Horaires variables, y compris week-ends et jours fériés",
     logement: "Non",
     exigences: { disponibilites: ["Week-ends"], francais: "", anglais: "",
-                 prerequis: false, libellePrerequis: "", lettreObligatoire: false }
+                 prerequis: false, libellePrerequis: "" }
   }
 ];
 const DEMO_CRENEAUX = [
@@ -488,7 +513,7 @@ class ErreurService extends Error {
 const attendre = (ms) => new Promise(r => setTimeout(r, ms));
 
 async function appelerMake(service, donnees){
-  if (SIMULER_PANNE) { await attendre(CONFIG.LATENCE_DEMO_MS); throw new ErreurService("INDISPONIBLE", "Panne simulée"); }
+  if (enPanne(service)) { await attendre(CONFIG.LATENCE_DEMO_MS); throw new ErreurService("INDISPONIBLE", "Panne simulée"); }
   const ctrl = new AbortController();
   const delai = service === "candidature" ? CONFIG.DELAI_MAX_W2_MS : CONFIG.DELAI_MAX_MS;
   const minuteur = setTimeout(() => ctrl.abort(), delai);
@@ -510,9 +535,9 @@ async function appelerMake(service, donnees){
   return json;
 }
 
-async function simulerDemo(fn){
+async function simulerDemo(fn, service){
   await attendre(CONFIG.LATENCE_DEMO_MS);
-  if (SIMULER_PANNE) throw new ErreurService("INDISPONIBLE", "Panne simulée");
+  if (enPanne(service)) throw new ErreurService("INDISPONIBLE", "Panne simulée");
   return fn();
 }
 
@@ -535,11 +560,10 @@ const API = {
     return simulerDemo(() => {
       // En démo, on refait les mêmes contrôles que Make (étape 1 et 2 de W2).
       const email = normaliserEmail(c.email);
-      const fichiers = [c.cv, c.lettre].filter(Boolean);
       if (!c.cv) throw new ErreurService("INVALIDE", "CV manquant");
-      if (fichiers.some(f => f.type !== "application/pdf" || !f.contenu.startsWith("JVBERi")))
+      if (c.cv.type !== "application/pdf" || !c.cv.contenu.startsWith("JVBERi"))
         throw new ErreurService("FICHIER_TYPE", "Pas un PDF");
-      if (fichiers.reduce((t, f) => t + f.taille, 0) > CONFIG.TAILLE_MAX_FICHIERS)
+      if (c.cv.taille > CONFIG.TAILLE_MAX_CV)
         throw new ErreurService("FICHIER_TROP_LOURD", "Plus de 2 Mo");
       if (etatDemo.dossiers.some(d => d.email === email && d.offre === c.offreId && !estCloture(d.statut)))
         throw new ErreurService("DOUBLON", "Candidature déjà en cours");
@@ -549,7 +573,7 @@ const API = {
       etatDemo.dossiers.push({ numero, email, prenom: c.prenom, offre: c.offreId, statut: "Dossier reçu", piecesManquantes: [] });
       sauverEtatDemo();
       return numero;
-    });
+    }, "candidature");
   },
   /* W3 */
   async suivi(numero, email){
@@ -594,8 +618,8 @@ function messageErreur(err, contexte){
   if (c === "DOUBLON") return { titre: "Candidature déjà en cours", texte: "Une candidature à cette offre existe déjà avec cette adresse e-mail. Retrouvez-la dans « Mon suivi »." };
   if (c === "NON_INVITE") return { titre: "Réservation impossible", texte: "La réservation d'un créneau n'est ouverte qu'après une invitation de l'équipe recrutement." };
   if (c === "INVALIDE" || c === "CONSENTEMENT") return { titre: "Une information est incomplète", texte: "Vérifiez le formulaire : un champ obligatoire manque ou n'a pas le bon format." };
-  if (c === "FICHIER_TYPE") return { titre: "Fichier refusé", texte: "Le CV et la lettre doivent être des fichiers PDF. Enregistrez votre document en PDF puis choisissez-le de nouveau." };
-  if (c === "FICHIER_TROP_LOURD") return { titre: "Fichiers trop lourds", texte: "Le CV et la lettre réunis ne doivent pas dépasser 2 Mo. Réduisez la taille du PDF (export « taille réduite ») puis réessayez." };
+  if (c === "FICHIER_TYPE") return { titre: "Fichier refusé", texte: "Le CV doit être un fichier PDF. Enregistrez votre document en PDF puis choisissez-le de nouveau." };
+  if (c === "FICHIER_TROP_LOURD") return { titre: "Fichier trop lourd", texte: "Le CV ne doit pas dépasser 2 Mo. Réduisez la taille du PDF (export « taille réduite ») puis réessayez." };
   if (c === "OFFRE_FERMEE") return { titre: "Cette offre vient d'être fermée", texte: "Elle n'accepte plus de candidatures. Vos réponses sont conservées sur cette page : consultez les autres offres ouvertes." };
   if (c === "TROP_ESSAIS") return { titre: "Trop d'essais", texte: "Pour protéger les dossiers, les recherches sont limitées. Réessayez dans une heure." };
   if (c === "CRENEAU_PRIS") return { titre: "Ce créneau vient d'être réservé", texte: "Un autre candidat l'a choisi juste avant vous. La liste a été mise à jour : choisissez un autre créneau." };
@@ -632,6 +656,7 @@ function majBadgeMode(){
   const nbLive = services.filter(estLive).length;
   document.getElementById("reset-demo").hidden = nbLive === services.length;
   if (SIMULER_PANNE) { el.className = "mode panne"; el.textContent = "Panne simulée"; return; }
+  if (SIMULER_PANNE_W2) { el.className = "mode panne"; el.textContent = "Panne simulée · candidature (W2)"; return; }
   if (nbLive === 0) { el.className = "mode demo"; el.textContent = "Mode démo · données locales"; }
   else if (nbLive < services.length) { el.className = "mode demo"; el.textContent = `Make : ${nbLive}/${services.length} services connectés`; }
   else { el.className = "mode live"; el.textContent = "Connecté à Make"; }
@@ -755,7 +780,7 @@ async function vueDetail(ref){
         </dl>
         ${blocExigences(o)}
         <a class="btn btn-primaire" href="#/postuler/${encodeURIComponent(o.ref)}">Postuler à cette offre</a>
-        <p class="note">Environ 5 minutes. Préparez votre CV en PDF (2 Mo maximum avec la lettre).</p>
+        <p class="note">Environ 5 minutes. Préparez votre CV en PDF (2 Mo maximum).</p>
       </aside>
     </div>
   `, o.intitule);
@@ -764,7 +789,17 @@ async function vueDetail(ref){
 /* =====================================================================
    VUE 3 — Formulaire de candidature
    ===================================================================== */
-const brouillons = {}; // conserve la saisie si on quitte puis revient sur la page
+const brouillons = {}; // conserve la saisie (et l'étape atteinte) si on quitte puis revient sur la page
+
+/* Formulaire en 3 étapes (E03c, dictionnaire §9) : un formulaire long sans progression
+   fait abandonner. Chaque étape a son titre et sa liste de champs, vérifiés avant « Continuer ».
+   L'envoi à Make (W2) reste UNIQUE, à la fin de l'étape 3. */
+const TITRES_ETAPES = ["Vous", "Disponibilités, mobilité et langues", "CV et message de motivation"];
+const CHAMPS_ETAPES = [
+  ["prenom", "nom", "email", "telephone", "ville"],
+  ["disponibilites", "mobilite", "dateDebut", "francais", "anglais", "autresLangues"],  // + prérequis (case facultative)
+  ["cv", "motivation", "consentement"]
+];
 
 async function vuePostuler(ref){
   majMenu("offres");
@@ -773,8 +808,7 @@ async function vuePostuler(ref){
   try { o = await trouverOffre(ref); } catch (err) { return vueErreurChargement(err, () => vuePostuler(ref)); }
   if (!o) return vueOffreAbsente();
   const ex = o.exigences || {};              // exigences de l'offre (W1) ; vide si Make ne les envoie pas
-  const lettreObligatoire = ex.lettreObligatoire === true;
-  const b = brouillons[o.ref] || { valeurs: {}, fichiers: {} };
+  const b = brouillons[o.ref] || { valeurs: {}, fichiers: {}, etape: 1 };
   const val = (k) => esc(b.valeurs[k] || "");
   const coche = (k) => b.valeurs[k] === true ? "checked" : "";
   const optionsNiveaux = (k, avecMaternelle) => `<option value="">Choisir…</option>`
@@ -788,13 +822,21 @@ async function vuePostuler(ref){
       <section class="bloc">
         <span class="tag ${classeFamille(o.famille)}">${esc(o.famille)}</span>
         <h1>Postuler : ${esc(o.intitule)}</h1>
-        <p class="note" style="margin-top:0">Les champs marqués <span class="obligatoire">*</span> sont obligatoires.</p>
+        <p class="note" style="margin-top:0"><strong>Environ 5 minutes</strong>, en 3 étapes. Les champs marqués <span class="obligatoire">*</span> sont obligatoires.</p>
+        <!-- Barre de progression : 3 segments. aria-current="step" dit au lecteur d'écran
+             quelle étape est en cours ; le titre de chaque étape répète « Étape N sur 3 ». -->
+        <ol class="progression" id="progression" aria-label="Progression de la candidature">
+          ${TITRES_ETAPES.map((t, i) => `<li data-n="${i + 1}"><span class="p-num">Étape ${i + 1}</span><span class="p-nom">${esc(t)}</span></li>`).join("")}
+        </ol>
         <div id="msg-form"></div>
         <form id="form-candidature" novalidate>
           <!-- Piège à robots : invisible pour un humain, rempli par les robots -->
           <input type="text" name="site_web" class="pot" tabindex="-1" autocomplete="off" aria-hidden="true">
 
-          <h2>Vous</h2>
+          <!-- Les 3 étapes restent toutes dans la page : on cache seulement celles qui ne sont pas
+               en cours (attribut hidden). Rien n'est effacé quand on passe d'une étape à l'autre. -->
+          <section class="etape-form" data-etape="1" aria-labelledby="titre-etape-1">
+          <h2 id="titre-etape-1" tabindex="-1"><span class="etape-num">Étape 1 sur 3</span>${esc(TITRES_ETAPES[0])}</h2>
           <div class="rangee">
             <div class="champ"><label for="prenom">Prénom <span class="obligatoire">*</span></label>
               <input id="prenom" name="prenom" autocomplete="given-name" maxlength="60" required value="${val("prenom")}"><span class="erreur-champ" id="err-prenom"></span></div>
@@ -811,8 +853,10 @@ async function vuePostuler(ref){
           <div class="champ"><label for="ville">Ville de résidence <span class="obligatoire">*</span></label>
             <input id="ville" name="ville" autocomplete="address-level2" maxlength="80" required value="${val("ville")}" aria-describedby="aide-ville">
             <span class="aide" id="aide-ville">La ville seulement, pas l'adresse : elle sert à parler trajet et logement en entretien.</span><span class="erreur-champ" id="err-ville"></span></div>
+          </section>
 
-          <h2>Vos disponibilités</h2>
+          <section class="etape-form" data-etape="2" aria-labelledby="titre-etape-2" hidden>
+          <h2 id="titre-etape-2" tabindex="-1"><span class="etape-num">Étape 2 sur 3</span>${esc(TITRES_ETAPES[1])}</h2>
           <fieldset class="champ" id="champ-disponibilites" aria-describedby="aide-dispo">
             <legend>Quand pouvez-vous travailler ? <span class="obligatoire">*</span></legend>
             <span class="aide" id="aide-dispo">Cochez tout ce qui vous convient.${ex.disponibilites && ex.disponibilites.length ? ` Cette offre demande : ${esc(ex.disponibilites.join(", "))}.` : ""}</span>
@@ -838,7 +882,7 @@ async function vuePostuler(ref){
                  (mois/jour/année sur un Chrome en anglais). Ici, le format français est garanti. -->
             <input id="dateDebut" name="dateDebut" type="text" inputmode="numeric" maxlength="10" placeholder="JJ/MM/AAAA" autocomplete="off" required value="${val("dateDebut")}" aria-describedby="aide-dateDebut"><span class="erreur-champ" id="err-dateDebut"></span></div>
 
-          <h2>Vos langues</h2>
+          <h3 class="sous-titre-form">Vos langues</h3>
           <div class="champ"><label for="francais">Niveau de français <span class="obligatoire">*</span></label>
             <span class="aide" id="aide-fr">Choisissez la phrase qui vous ressemble le plus.${ex.francais ? ` Niveau demandé pour cette offre : ${esc(ex.francais)}.` : ""}</span>
             <select id="francais" name="francais" required aria-describedby="aide-fr">${optionsNiveaux("francais", true)}</select>
@@ -851,24 +895,22 @@ async function vuePostuler(ref){
             <input id="autresLangues" name="autresLangues" maxlength="120" placeholder="Ex. : espagnol B1, italien A2" value="${val("autresLangues")}"><span class="erreur-champ" id="err-autresLangues"></span></div>
 
           ${ex.prerequis ? `
-          <h2>Prérequis du poste</h2>
+          <h3 class="sous-titre-form">Prérequis du poste</h3>
           <div class="champ">
             <label class="case" for="prerequis"><input type="checkbox" id="prerequis" name="prerequis" ${coche("prerequis")} aria-describedby="aide-prerequis">
               <span>Je remplis ce prérequis : <strong>${esc(ex.libellePrerequis)}</strong></span></label>
             <span class="aide" id="aide-prerequis">Si vous ne cochez pas, vous pouvez quand même postuler : l'équipe recrutement lit chaque dossier.</span>
           </div>` : ""}
+          </section>
 
-          <h2>Vos documents</h2>
+          <section class="etape-form" data-etape="3" aria-labelledby="titre-etape-3" hidden>
+          <h2 id="titre-etape-3" tabindex="-1"><span class="etape-num">Étape 3 sur 3</span>${esc(TITRES_ETAPES[2])}</h2>
           <div class="champ"><label for="cv">CV au format PDF <span class="obligatoire">*</span></label>
-            <span class="aide" id="aide-cv">PDF uniquement, 2 Mo au maximum pour le CV et la lettre réunis. Pas besoin de photo sur le CV.</span>
+            <span class="aide" id="aide-cv">PDF uniquement, 2 Mo au maximum. Pas besoin de photo sur le CV.</span>
             <input id="cv" name="cv" type="file" accept="application/pdf,.pdf" required aria-describedby="aide-cv">
             <span class="erreur-champ" id="err-cv"></span></div>
-          <div class="champ"><label for="lettre">Lettre de motivation en PDF ${lettreObligatoire ? `<span class="obligatoire">*</span>` : "(facultative)"}</label>
-            <span class="aide" id="aide-lettre">${lettreObligatoire ? "Demandée pour cette offre." : "Non demandée pour cette offre : le message ci-dessous suffit."}</span>
-            <input id="lettre" name="lettre" type="file" accept="application/pdf,.pdf" ${lettreObligatoire ? "required" : ""} aria-describedby="aide-lettre">
-            <span class="erreur-champ" id="err-lettre"></span></div>
-          <div class="champ"><label for="motivation">Votre motivation pour ce poste <span class="obligatoire">*</span></label>
-            <span class="aide" id="aide-motivation">Quelques lignes suffisent : pourquoi ce poste, ce que vous aimez dans le contact avec le public.</span>
+          <div class="champ"><label for="motivation">Votre message de motivation <span class="obligatoire">*</span></label>
+            <span class="aide" id="aide-motivation">Pas de lettre à joindre : quelques lignes suffisent (30 à 1 500 caractères). Pourquoi ce poste, ce que vous aimez dans le contact avec le public.</span>
             <textarea id="motivation" name="motivation" maxlength="1500" required aria-describedby="aide-motivation">${val("motivation")}</textarea>
             <div class="compteur" id="compteur" aria-live="polite"></div><span class="erreur-champ" id="err-motivation"></span></div>
 
@@ -878,7 +920,16 @@ async function vuePostuler(ref){
             <span class="erreur-champ" id="err-consentement"></span>
           </div>
           <p class="note" style="margin:0 0 1rem">Nous ne demandons ni photo, ni date de naissance, ni situation familiale : seules les informations utiles au recrutement sont collectées. Des règles visibles signalent ce qui manque ; une personne de l'équipe recrutement lit chaque dossier et décide.</p>
-          <button type="submit" class="btn btn-primaire" id="btn-envoyer">Envoyer ma candidature</button>
+          </section>
+
+          <!-- Boutons : « Retour » ne vérifie rien (on peut toujours revenir en arrière).
+               Le bouton principal est le SEUL bouton d'envoi du formulaire : il affiche
+               « Continuer » aux étapes 1 et 2, « Envoyer ma candidature » à l'étape 3.
+               Ainsi la touche Entrée fait la même chose que le bouton visible. -->
+          <div class="nav-etapes">
+            <button type="button" class="btn btn-ligne" id="btn-retour" hidden>Retour</button>
+            <button type="submit" class="btn btn-primaire" id="btn-envoyer">Continuer</button>
+          </div>
         </form>
       </section>
       <aside class="bloc recap sticky" aria-label="Rappel de l'offre">
@@ -914,12 +965,41 @@ async function vuePostuler(ref){
     if (v !== dateDebut.value) dateDebut.value = v;
   });
 
-  /* Fichiers déjà choisis avant de quitter la page : on les remet dans les champs
-     (DataTransfer). Si le navigateur ne le permet pas, le candidat les choisit de nouveau. */
-  ["cv", "lettre"].forEach(k => {
-    if (!b.fichiers[k]) return;
-    try { const dt = new DataTransfer(); dt.items.add(b.fichiers[k]); form[k].files = dt.files; } catch (_) {}
-  });
+  /* CV déjà choisi avant de quitter la page : on le remet dans le champ
+     (DataTransfer). Si le navigateur ne le permet pas, le candidat le choisit de nouveau. */
+  if (b.fichiers.cv) {
+    try { const dt = new DataTransfer(); dt.items.add(b.fichiers.cv); form.cv.files = dt.files; } catch (_) {}
+  }
+
+  /* Navigation entre les étapes. etapeCourante = 1, 2 ou 3.
+     allerEtape cache les autres étapes, met à jour la barre et les boutons,
+     puis place le focus sur le titre de l'étape : le lecteur d'écran lit « Étape 2 sur 3 … ». */
+  const btnEnvoyer = document.getElementById("btn-envoyer");
+  const btnRetour = document.getElementById("btn-retour");
+  const zoneMsg = document.getElementById("msg-form");
+  let etapeCourante = b.etape || 1;
+  const allerEtape = (n, avecFocus) => {
+    n = Math.min(3, Math.max(1, n)); // sécurité : jamais d'étape 0 ou 4 (sinon tout le formulaire serait caché)
+    etapeCourante = n;
+    form.querySelectorAll(".etape-form").forEach(s => { s.hidden = Number(s.dataset.etape) !== n; });
+    document.querySelectorAll("#progression li").forEach(li => {
+      const k = Number(li.dataset.n);
+      li.className = k < n ? "fait" : k === n ? "actuel" : "";
+      if (k === n) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
+    });
+    btnRetour.hidden = n === 1;
+    btnEnvoyer.textContent = n === 3 ? "Envoyer ma candidature" : "Continuer";
+    if (brouillons[o.ref]) brouillons[o.ref].etape = n;
+    if (avecFocus) {
+      zoneMsg.innerHTML = "";
+      document.getElementById("titre-etape-" + n).focus();
+      document.getElementById("progression").scrollIntoView({ block: "start" });
+    }
+  };
+  // Vérifie les champs d'une étape ; renvoie la liste des champs à corriger.
+  const erreursEtape = (n) => CHAMPS_ETAPES[n - 1].filter(c => !validerChamp(form, c));
+  btnRetour.addEventListener("click", () => allerEtape(etapeCourante - 1, true)); // Retour : aucune vérification
+  allerEtape(etapeCourante, false);
 
   // Brouillon : on garde chaque valeur (y compris les cases cochées et les fichiers) en mémoire.
   const sauverBrouillon = () => {
@@ -931,56 +1011,61 @@ async function vuePostuler(ref){
     valeurs.mobilite = mob ? mob.value : "";
     valeurs.consentement = form.consentement.checked;
     if (form.prerequis) valeurs.prerequis = form.prerequis.checked;
-    brouillons[o.ref] = { valeurs, fichiers: { cv: form.cv.files[0], lettre: form.lettre.files[0] } };
+    brouillons[o.ref] = { valeurs, fichiers: { cv: form.cv.files[0] }, etape: etapeCourante };
   };
   form.addEventListener("input", sauverBrouillon);
   form.addEventListener("change", sauverBrouillon);
 
   // Validation au fil de l'eau : l'erreur disparaît dès que la saisie est corrigée,
   // et un champ rempli est vérifié quand on le quitte (pas de message sur un champ vide non touché).
-  // Les fichiers sont vérifiés dès qu'on les choisit (type PDF, 2 Mo au total).
+  // Le CV est vérifié dès qu'on le choisit (type PDF, 2 Mo maximum).
   form.querySelectorAll("input,select,textarea").forEach(el => {
     if (!el.name || el.name === "site_web") return;
-    const revalider = () => { if (el.closest(".champ").classList.contains("invalide")) validerChamp(form, el.name, lettreObligatoire); };
+    const revalider = () => { if (el.closest(".champ").classList.contains("invalide")) validerChamp(form, el.name); };
     el.addEventListener("input", revalider);
     el.addEventListener("change", revalider);
-    if (el.type === "file") el.addEventListener("change", () => {
-      validerChamp(form, el.name, lettreObligatoire);
-      if (form.cv.files[0]) validerChamp(form, "cv", lettreObligatoire); // la taille totale dépend des deux fichiers
-    });
-    else el.addEventListener("blur", () => { if (el.type !== "checkbox" && el.type !== "radio" && String(el.value).trim()) validerChamp(form, el.name, lettreObligatoire); });
+    if (el.type === "file") el.addEventListener("change", () => validerChamp(form, el.name));
+    else el.addEventListener("blur", () => { if (el.type !== "checkbox" && el.type !== "radio" && String(el.value).trim()) validerChamp(form, el.name); });
   });
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const zoneMsg = document.getElementById("msg-form");
     zoneMsg.innerHTML = "";
-    const champs = ["prenom","nom","email","telephone","ville","disponibilites","mobilite","dateDebut","francais","anglais","autresLangues","cv","lettre","motivation","consentement"];
-    const erreurs = champs.filter(c => !validerChamp(form, c, lettreObligatoire));
-    if (erreurs.length) return signalerErreurs(form, zoneMsg, erreurs);
+
+    // Étapes 1 et 2 : « Continuer » vérifie seulement les champs de l'étape, puis passe à la suivante.
+    if (etapeCourante < 3) {
+      const erreurs = erreursEtape(etapeCourante);
+      if (erreurs.length) return signalerErreurs(form, zoneMsg, erreurs);
+      return allerEtape(etapeCourante + 1, true);
+    }
+
+    // Étape 3 : on revérifie TOUT avant l'unique envoi. Si une étape précédente a un souci
+    // (cas rare), on y retourne pour le montrer.
+    for (let n = 1; n <= 3; n++) {
+      const erreurs = erreursEtape(n);
+      if (erreurs.length) { if (n !== 3) allerEtape(n, false); return signalerErreurs(form, zoneMsg, erreurs); }
+    }
     if (form.site_web.value) return; // robot détecté : on ignore silencieusement
 
-    const btn = document.getElementById("btn-envoyer");
+    const btn = btnEnvoyer;
     btn.disabled = true;
     btn.innerHTML = `<span class="spinner" aria-hidden="true"></span> Envoi en cours…`;
     form.setAttribute("aria-busy", "true");
     const debloquer = (texte) => { btn.disabled = false; btn.textContent = texte; form.removeAttribute("aria-busy"); };
 
-    // Lecture des PDF : le contenu part en base64 dans le JSON (option A du dictionnaire §5).
-    let cv, lettre = null;
+    // Lecture du PDF : le contenu part en base64 dans le JSON (option A du dictionnaire §5).
+    let cv;
     try {
       cv = await lireFichier(form.cv.files[0]);
-      if (form.lettre.files[0]) lettre = await lireFichier(form.lettre.files[0]);
     } catch (_) {
       zoneMsg.innerHTML = alerteHtml("erreur", "Fichier illisible", "Nous n'arrivons pas à lire votre fichier. Choisissez-le de nouveau.");
       return debloquer("Envoyer ma candidature");
     }
     // Un vrai PDF commence par « %PDF », c'est-à-dire « JVBERi » en base64 : un fichier renommé en .pdf est refusé.
-    const fauxPdf = [["cv", cv], ["lettre", lettre]].filter(([, f]) => f && !f.contenu.startsWith("JVBERi")).map(([k]) => k);
-    if (fauxPdf.length) {
-      fauxPdf.forEach(k => marquerErreur(form, k, "Ce fichier n'est pas un vrai PDF. Enregistrez-le en PDF depuis votre traitement de texte."));
+    if (!cv.contenu.startsWith("JVBERi")) {
+      marquerErreur(form, "cv", "Ce fichier n'est pas un vrai PDF. Enregistrez-le en PDF depuis votre traitement de texte.");
       debloquer("Envoyer ma candidature");
-      return signalerErreurs(form, zoneMsg, fauxPdf);
+      return signalerErreurs(form, zoneMsg, ["cv"]);
     }
 
     const fd = new FormData(form);
@@ -999,7 +1084,7 @@ async function vuePostuler(ref){
       motivation: fd.get("motivation").trim(),
       consentement: true,
       source: "Portail web",
-      cv, lettre
+      cv                                                 // plus de champ « lettre » depuis la v1.4
     };
     try {
       const numero = await API.candidature(candidature);
@@ -1024,7 +1109,7 @@ function blocExigences(o){
   if (ex.francais) lignes.push("Français : " + ex.francais + " minimum");
   if (ex.anglais) lignes.push("Anglais : " + ex.anglais + " minimum");
   if (ex.prerequis && ex.libellePrerequis) lignes.push("Prérequis : " + ex.libellePrerequis);
-  lignes.push(ex.lettreObligatoire ? "CV et lettre de motivation en PDF" : "CV en PDF (lettre facultative)");
+  lignes.push("CV en PDF et quelques lignes de motivation");
   return `<h2 style="font-size:1rem;margin:1.2rem 0 .4rem">Ce que demande l'offre</h2>
     <ul style="font-size:.9rem">${lignes.map(l => `<li>${esc(l)}</li>`).join("")}</ul>
     <p class="note" style="margin-top:.3rem">Il vous manque un point ? Postulez quand même : une personne lit chaque dossier.</p>`;
@@ -1096,7 +1181,7 @@ function dateFrVersIso(texte){
 const estPdf = (f) => f.type === "application/pdf" || /\.pdf$/i.test(f.name);
 const enMo = (octets) => (octets / 1024 / 1024).toFixed(1).replace(".", ",") + " Mo";
 
-function validerChamp(form, nom, lettreObligatoire){
+function validerChamp(form, nom){
   const el = form.querySelector(`[name="${nom}"]`);
   if (!el) return true;  // champ absent pour cette offre (ex. prérequis)
   const v = el.type === "file" ? el.files[0] : el.type === "checkbox" ? el.checked : String(el.value || "").trim();
@@ -1134,16 +1219,10 @@ function validerChamp(form, nom, lettreObligatoire){
     }
     case "francais": case "anglais": if (!v) msg = "Choisissez votre niveau."; break;
     case "autresLangues": if (v.length > 120) msg = "120 caractères maximum."; break;
-    case "cv": {
-      const total = (form.cv.files[0] ? form.cv.files[0].size : 0) + (form.lettre.files[0] ? form.lettre.files[0].size : 0);
+    case "cv":
       if (!v) msg = "Ajoutez votre CV au format PDF.";
       else if (!estPdf(v)) msg = "Le CV doit être un fichier PDF.";
-      else if (total > CONFIG.TAILLE_MAX_FICHIERS) msg = `Vos fichiers font ${enMo(total)} : 2 Mo maximum pour le CV et la lettre réunis.`;
-      break;
-    }
-    case "lettre":
-      if (!v && lettreObligatoire) msg = "Cette offre demande une lettre de motivation en PDF.";
-      else if (v && !estPdf(v)) msg = "La lettre doit être un fichier PDF.";
+      else if (v.size > CONFIG.TAILLE_MAX_CV) msg = `Votre CV fait ${enMo(v.size)} : 2 Mo maximum.`;
       break;
     case "motivation":
       if (!v) msg = "Ajoutez quelques lignes de motivation.";
@@ -1332,7 +1411,7 @@ function afficherDossier(d, messageEnTete){
   // Pièces manquantes (dossier « Incomplet ») : seulement la liste factuelle, jamais d'avis du recruteur.
   const manque = Array.isArray(d.piecesManquantes) && d.piecesManquantes.length
     ? alerteHtml("attention", "Il manque : " + d.piecesManquantes.join(", "),
-        "Votre dossier ne peut pas être étudié sans cette pièce (PDF, 2 Mo au total). L'e-mail reçu après votre candidature indique comment l'ajouter et la date limite.")
+        "Votre dossier ne peut pas être étudié sans cette pièce (PDF, 2 Mo maximum). L'e-mail reçu après votre candidature indique comment l'ajouter et la date limite.")
     : "";
 
   let action = "";

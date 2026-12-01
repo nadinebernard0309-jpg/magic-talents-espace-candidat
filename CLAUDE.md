@@ -50,7 +50,7 @@ Sans URL, le site tourne en **mode démo** (données locales recopiées d'Airtab
 - ✅ 01/12 E02b : score de priorité (formules sans IA, valeurs figées) et mobilité (horaires, logement, « Mobilité déclarée » / « Mobilité à aborder »).
 - ✅ 01/12 E03b : espace candidat — question de mobilité, horaires et logement affichés sur l'offre.
 - ✅ 01/12 E02c : base — **lettre de motivation retirée** (Incomplet = CV manquant ; « Lettre obligatoire » et « Exig. lettre (offre) » supprimés, « Lettre de motivation » masqué) ; « Motif de refus communiqué » (choisi par le recruteur) + « Motif de refus suggéré » (formule) ; champ « Moins de 24 h » + vue « Candidatures _ Dernières 24 h » (`viwL5vMat8m5rebR8`) ; FAQ : 2 questions ajoutées, 3 réponses réécrites.
-- À faire juste après : **E03c** espace candidat — formulaire en 3 étapes, lettre à retirer du formulaire et du JSON W2 (elle y a été ajoutée en E03).
+- ✅ 01/12 E03c : espace candidat — formulaire en 3 étapes (barre de progression, Retour/Continuer sans perte, un seul envoi W2), lettre retirée du formulaire et du JSON W2 (CV seul, 2 Mo) ; `?panne=w2` = panne de l'envoi seulement (saisie conservée).
 - À faire dans l'espace candidat : **page « Vos données »**, complément W6 dans « Mon suivi », chatbot.
 - Ensuite : interface recruteur (Airtable), scénarios Make W1–W4, S5, S6 purge RGPD, tests utilisateurs, cahier de recette, support de soutenance.
 

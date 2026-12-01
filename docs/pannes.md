@@ -77,6 +77,12 @@ Chaque panne rencontrée : symptôme → diagnostic → correction. Sert pour la
 - **Correction** : les « / » s'ajoutent tout seuls après le jour et le mois (« 03 » → « 03/ », « 03/12 » → « 03/12/ ») ; une date collée sans barres (« 03122026 ») est remise en forme ; effacer reste normal. Aide sous le champ : « Tapez seulement les chiffres : les « / » s'ajoutent tout seuls. »
 - **Leçon** : tester chaque champ du formulaire sur un vrai téléphone, pas seulement en taille téléphone sur l'ordinateur : le clavier affiché n'est pas le même.
 
+## 01/12 (E03c) – Formulaire vide après « Retour » à l'étape 1
+- **Symptôme** : au clavier, à l'étape 1 du formulaire, Tab depuis « Ville » arrive sur un bouton « Retour » qui n'aurait pas dû exister à cette étape. Entrée dessus : les 3 étapes disparaissent, il ne reste que les boutons. Console : `Cannot read properties of null (reading 'focus')`.
+- **Diagnostic** : le bouton avait bien l'attribut `hidden`, mais la règle CSS `.btn{display:inline-flex}` passe avant la règle du navigateur `[hidden]{display:none}`, donc il restait affiché. Le clic demandait l'« étape 0 », qui n'existe pas : toutes les étapes se cachaient. À la souris on ne le voyait pas (on ne clique pas sur « Retour » à l'étape 1), seul le test au clavier l'a montré.
+- **Correction** : une règle `[hidden]{display:none!important}` en haut du CSS (`hidden` cache désormais toujours), et `allerEtape` ramène tout numéro hors de 1 à 3 dans les bornes.
+- **Leçon** : `hidden` + une classe qui fixe `display` = élément visible. Toujours tester la navigation au clavier seul, étape par étape.
+
 ## Panne A1 (préparée pour la soutenance) – Statut inconnu dans « Mon suivi »
 - **Symptôme** : le candidat voit « Nous n'arrivons pas à afficher l'avancement de votre dossier » au lieu de la frise.
 - **Diagnostic** : ouvrir la console (F12) : `[Panne A1] Statut inconnu reçu pour DLP-0006 : « Clôturé - Non retenu »`. Le statut reçu de Make n'est pas dans la liste `STATUTS` du site : ici un tiret court « - » au lieu du tiret long « – ». Autres causes possibles : statut renommé ou ajouté dans Airtable sans mettre le site à jour.
