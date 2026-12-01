@@ -767,7 +767,6 @@ async function vuePostuler(ref){
     + NIVEAUX.map(([n, phrase]) => `<option value="${n}" ${b.valeurs[k] === n ? "selected" : ""}>${n} – ${esc(phrase)}</option>`).join("")
     + (avecMaternelle ? `<option value="Langue maternelle" ${b.valeurs[k] === "Langue maternelle" ? "selected" : ""}>Langue maternelle</option>` : "");
   const dispoCochees = b.valeurs.disponibilites || [];
-  const aujourdhui = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
   afficher(`
     <nav class="fil" aria-label="Fil d'Ariane"><a href="#/offre/${encodeURIComponent(o.ref)}">← Revenir à l'offre</a></nav>
@@ -809,7 +808,10 @@ async function vuePostuler(ref){
             <span class="erreur-champ" id="err-disponibilites"></span>
           </fieldset>
           <div class="champ"><label for="dateDebut">Date de début possible <span class="obligatoire">*</span></label>
-            <input id="dateDebut" name="dateDebut" type="date" min="${aujourdhui}" required value="${val("dateDebut")}"><span class="erreur-champ" id="err-dateDebut"></span></div>
+            <span class="aide" id="aide-dateDebut">Format jour/mois/année, par exemple 15/12/2026.</span>
+            <!-- Champ texte et non type="date" : le calendrier du navigateur suit la langue de l'ordinateur
+                 (mois/jour/année sur un Chrome en anglais). Ici, le format français est garanti. -->
+            <input id="dateDebut" name="dateDebut" type="text" inputmode="numeric" maxlength="10" placeholder="JJ/MM/AAAA" autocomplete="off" required value="${val("dateDebut")}" aria-describedby="aide-dateDebut"><span class="erreur-champ" id="err-dateDebut"></span></div>
 
           <h2>Vos langues</h2>
           <div class="champ"><label for="francais">Niveau de français <span class="obligatoire">*</span></label>
@@ -950,7 +952,7 @@ async function vuePostuler(ref){
       email: normaliserEmail(fd.get("email")), telephone: fd.get("telephone").trim(),
       ville: fd.get("ville").trim(),
       disponibilites: fd.getAll("disponibilites"),
-      dateDebut: fd.get("dateDebut"),
+      dateDebut: dateFrVersIso(fd.get("dateDebut")),   // « 15/12/2026 » → « 2026-12-15 » (format attendu par Make)
       francais: fd.get("francais"), anglais: fd.get("anglais"),
       autresLangues: fd.get("autresLangues").trim(),
       prerequis: form.prerequis ? form.prerequis.checked : false,
@@ -1022,6 +1024,17 @@ function marquerErreur(form, nom, msg){
   cibles.forEach(c => { c.setAttribute("aria-invalid", msg ? "true" : "false"); if (zone) c.setAttribute("aria-errormessage", "err-" + nom); });
 }
 
+/* Date française « JJ/MM/AAAA » → « AAAA-MM-JJ » (format du dictionnaire pour Make).
+   Accepte aussi 15-12-2026 ou 15.12.2026 et 1/2/2027. Renvoie "" si la date n'existe pas (ex. 31/02). */
+function dateFrVersIso(texte){
+  const m = String(texte || "").trim().match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/);
+  if (!m) return "";
+  const [jour, mois, annee] = [+m[1], +m[2], +m[3]];
+  const d = new Date(annee, mois - 1, jour);
+  if (d.getFullYear() !== annee || d.getMonth() !== mois - 1 || d.getDate() !== jour) return ""; // 31/02 → refusé
+  return `${annee}-${String(mois).padStart(2, "0")}-${String(jour).padStart(2, "0")}`;
+}
+
 const estPdf = (f) => f.type === "application/pdf" || /\.pdf$/i.test(f.name);
 const enMo = (octets) => (octets / 1024 / 1024).toFixed(1).replace(".", ",") + " Mo";
 
@@ -1052,8 +1065,10 @@ function validerChamp(form, nom, lettreObligatoire){
       break;
     case "dateDebut": {
       if (!v) { msg = "Indiquez une date."; break; }
+      const iso = dateFrVersIso(v);
+      if (!iso) { msg = "Date invalide : écrivez-la au format JJ/MM/AAAA (exemple : 15/12/2026)."; break; }
       const aujourdHui = new Date(); aujourdHui.setHours(0,0,0,0);
-      if (new Date(v + "T00:00:00") < aujourdHui) msg = "La date ne peut pas être passée.";
+      if (new Date(iso + "T00:00:00") < aujourdHui) msg = "La date ne peut pas être passée.";
       break;
     }
     case "francais": case "anglais": if (!v) msg = "Choisissez votre niveau."; break;

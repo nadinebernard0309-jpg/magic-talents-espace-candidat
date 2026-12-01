@@ -17,7 +17,7 @@ Référence des noms et des valeurs : `docs/dictionnaire-donnees.md`. **Airtable
 | Bloc | Champs | Règle |
 |---|---|---|
 | Vous | Prénom, nom, e-mail, téléphone, ville | Tous obligatoires ; ville seulement, jamais l'adresse |
-| Disponibilités | 5 cases : Semaine · Week-ends · Soirées · Vacances scolaires · Juillet-août ; date de début possible | Au moins 1 case ; date ≥ aujourd'hui. L'aide rappelle ce que l'offre demande |
+| Disponibilités | 5 cases : Semaine · Week-ends · Soirées · Vacances scolaires · Juillet-août ; date de début possible (champ texte **JJ/MM/AAAA**, converti en AAAA-MM-JJ pour Make) | Au moins 1 case ; date réelle et ≥ aujourd'hui. Pas de calendrier natif : il suivait la langue du navigateur (format américain sur un Chrome en anglais, voir `pannes.md`). L'aide rappelle ce que l'offre demande |
 | Langues | Français (A1→C2 + Langue maternelle), anglais (A1→C2), autres langues (facultatif, 120 car.) | Chaque niveau a une phrase simple pour se situer ; le niveau demandé par l'offre est rappelé |
 | Prérequis | Case « Je remplis ce prérequis : … » | **Affichée seulement si l'offre a un prérequis** (OFF-RES-01). Jamais bloquante : le filtre signale, il ne refuse pas |
 | Documents | CV en PDF (obligatoire), lettre en PDF (obligatoire seulement si l'offre l'exige), motivation 30–1 500 car. | **2 Mo au total** CV + lettre, contrôlé dès le choix du fichier ; un fichier renommé en .pdf est refusé (le contenu doit commencer par « %PDF ») |

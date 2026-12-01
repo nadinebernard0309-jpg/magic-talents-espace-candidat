@@ -36,6 +36,17 @@ Chaque panne rencontrée : symptôme → diagnostic → correction. Sert pour la
 - **Diagnostic** : le message par défaut des statuts « Dossier reçu » et « CV en cours d'étude » s'affichait sans tenir compte des pièces manquantes.
 - **Correction** : le message « Pas d'action » ne s'affiche plus quand une pièce manque. Trouvé en testant chaque dossier de démo un par un.
 
+## 01/12 (E03) – La date de début s'affiche au format américain
+- **Symptôme** : en testant le site en ligne, Nadine voit « 12/06/2026 » dans « Date de début possible », alors qu'elle visait une date française. On ne sait pas si c'est le 12 juin ou le 6 décembre.
+- **Diagnostic** : le champ était un calendrier natif (`type="date"`). Son affichage suit la **langue du navigateur**, pas celle de la page : sur un Chrome réglé en anglais (États-Unis), il affiche mois/jour/année, même avec `lang="fr"`. Les tests automatiques ne l'avaient pas vu, car ils remplissaient la valeur sans regarder l'affichage.
+- **Correction** : champ texte au format **JJ/MM/AAAA** avec une aide (« par exemple 15/12/2026 »). Le site vérifie que la date existe (31/02 refusé) et qu'elle n'est pas passée, puis la convertit en AAAA-MM-JJ pour Make (format du dictionnaire).
+- **Leçon** : un test par une vraie personne, sur son propre ordinateur, trouve ce que les tests automatiques ne voient pas.
+
+## 01/12 (E03) – « allow pasting » : la commande de test refusée dans la console
+- **Symptôme** : en collant la commande de la panne A1 dans la console de Chrome, un avertissement demande de taper « allow pasting » ; tapé sur la même ligne que la commande, on obtient `Uncaught SyntaxError: Unexpected identifier 'afficherDossier'`.
+- **Diagnostic** : protection de Chrome contre le collage de code inconnu. « allow pasting » doit être tapé **seul**, suivi d'Entrée ; collé devant la commande, les deux forment une ligne de JavaScript invalide.
+- **Correction** : taper `allow pasting` puis Entrée, puis coller la commande et Entrée. À faire une fois avant la soutenance sur l'ordinateur de démo.
+
 ## Panne A1 (préparée pour la soutenance) – Statut inconnu dans « Mon suivi »
 - **Symptôme** : le candidat voit « Nous n'arrivons pas à afficher l'avancement de votre dossier » au lieu de la frise.
 - **Diagnostic** : ouvrir la console (F12) : `[Panne A1] Statut inconnu reçu pour DLP-0006 : « Clôturé - Non retenu »`. Le statut reçu de Make n'est pas dans la liste `STATUTS` du site : ici un tiret court « - » au lieu du tiret long « – ». Autres causes possibles : statut renommé ou ajouté dans Airtable sans mettre le site à jour.
