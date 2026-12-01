@@ -1,7 +1,7 @@
-# Étape 1 — Base Airtable (créée le 30/11, mise à niveau le 01/12 en E02)
+# Étape 1 — Base Airtable (créée le 30/11, mise à niveau le 01/12 en E02 puis E02b)
 
 Base : **Projet 5 – Portail recrutement (fictif)** — `appCTd4S5kavBeZUu` (workspace « My First Workspace »)
-Référence des noms et des valeurs : `docs/dictionnaire-donnees.md` (v1.2). **Airtable fait foi** : si le site ou Make dit autre chose, on corrige le site ou Make.
+Référence des noms et des valeurs : `docs/dictionnaire-donnees.md` (v1.3, §8 pour le score et la mobilité). **Airtable fait foi** : si le site ou Make dit autre chose, on corrige le site ou Make.
 Chaque champ de la base a une description en français (survoler le nom du champ dans Airtable).
 
 ## Tables et rôle
@@ -31,6 +31,42 @@ Candidature envoyée → Dossier reçu (Make) → **CV en cours d'étude** (recr
 | Acteur du Journal : Make écrit **`Make (automatique)`** (valeur exacte) | Éviter qu'Airtable refuse la valeur ou crée un doublon. |
 | « Délai de disponibilité (ancien) » **supprimé à la main** par Nadine (01/12) | Remplacé par « Date de début possible », plus utilisé par aucune formule. |
 
+## Changements E02b (01/12) — score de priorité et mobilité
+| Changement | Pourquoi |
+|---|---|
+| **Offres → « Horaires affichés »** (texte) et **« Logement proposé »** (Oui / Non), remplis pour les 3 offres (logement = Non) | Le candidat qui habite loin connaît les horaires et l'absence de logement avant de postuler ; le chatbot répond à partir de ces champs, sans rien inventer. |
+| **Candidatures → « Mobilité déclarée »** (Oui · Oui, si je trouve un logement · Je ne sais pas encore) | On demande ce qui compte pour le poste (être présent aux horaires), pas la ville : le lieu de résidence est un critère de discrimination interdit. |
+| **Candidatures → « Mobilité à aborder »** (formule : « Oui » si la réponse n'est pas « Oui ») | Repère pour préparer l'entretien ; le dossier garde sa place dans la file, ce n'est ni un filtre ni un point du score. |
+| 4 colonnes techniques **Pts disponibilités / Pts français / Pts anglais / Pts prérequis (calcul)** | Une colonne par ligne de la grille du §8.1 : chaque point se vérifie séparément, la formule finale reste courte et explicable. Masquées des vues de travail. |
+| **Score (règles)** (formule, 0 à 10, vide si Incomplet) et **Détail du score (règles)** (formule, une ligne) | Calcul en direct, visible dans Airtable, sans IA, à partir des seules exigences de l'offre (réutilise les colonnes Exig. … (offre)). |
+| **Score** (nombre, 1 décimale) et **Détail du score** (texte) | Valeurs figées que Make (W2) recopiera au dépôt, comme la présélection : le classement d'un dossier ne bouge plus si l'offre change ensuite. |
+| Vue **« Candidatures _ A traiter »** : tri Présélection → Score décroissant → Date de candidature ; colonnes Score, Détail du score, Mobilité à aborder, Mobilité déclarée affichées en tête | Le recruteur lit d'abord les dossiers qui correspondent le plus aux exigences, puis les plus anciens à égalité. |
+| Colonnes Pts … et Exig. … masquées dans « Relances » et « Complément expiré » | Le connecteur les y avait affichées automatiquement ; ce sont des colonnes de calcul, pas de travail. |
+
+### Grille du score (§8.1, rappel)
+| Critère déclaré | Points | Si l'offre n'exige rien |
+|---|---|---|
+| Disponibilités exigées cochées | 4 × (cochées ÷ exigées) | 4 |
+| Français ≥ minimum (Langue maternelle = C2) | 2 | 2 |
+| Anglais ≥ minimum | 2 | 2 |
+| Prérequis déclaré | 2 | 2 |
+Rien au-delà de l'exigence ; jamais la ville, l'âge, la motivation ni les autres langues.
+
+### Vérification du 01/12 (10 dossiers de démo)
+| N° dossier | Présélection | Score attendu (à la main) | Score obtenu | Détail obtenu |
+|---|---|---|---|---|
+| DLP-0001 | Incomplet | vide | vide | vide |
+| DLP-0002 | Prioritaire | 4+2+2+2 = 10 | 10 | 10/10 : toutes les exigences déclarées remplies |
+| DLP-0003 | Prioritaire | 10 | 10 | idem |
+| DLP-0004 | À vérifier | 4+2+0+0 = 6 | 6 | 6/10 : anglais A1 (A2 demandé) ; prérequis non déclaré |
+| DLP-0005 | Prioritaire | 10 | 10 | idem 10/10 |
+| DLP-0006 | À vérifier | 4×½ + 2+2+2 = 8 | 8 | 8/10 : soirées non cochées |
+| DLP-0007 | Prioritaire | 10 | 10 | idem 10/10 |
+| DLP-0008 | Prioritaire | 10 | 10 | idem 10/10 |
+| DLP-0009 | Incomplet | vide | vide | vide |
+| DLP-0010 | Prioritaire | 10 | 10 | idem 10/10 |
+Tout correspond du premier coup. Aucun dossier de démo ne donne de décimale (aucune offre n'exige 3 disponibilités).
+
 ## Premier filtre automatisé (trie, ne refuse jamais)
 **Exigences par offre** (table Offres) : Disponibilités exigées · Niveau de français minimum · Niveau d'anglais minimum · Prérequis exigé + Libellé du prérequis · Lettre obligatoire · Fourchette de salaire affichée (vide pour l'instant).
 
@@ -46,6 +82,7 @@ Candidature envoyée → Dossier reçu (Make) → **CV en cours d'étude** (recr
 - **Motif (règles)** : liste à puces des écarts ; sinon « Toutes les exigences de l'offre sont déclarées remplies. »
 - **Présélection (règles)** : **Incomplet** si CV (ou lettre obligatoire) manquant ; **À vérifier** si au moins un écart ; sinon **Prioritaire**.
 - **Présélection** et **Motif de présélection** = valeurs **figées**, recopiées par Make (W2) au dépôt. Seule exception : W6 recalcule une fois après un complément.
+- **Score (règles)** et **Détail du score (règles)** (E02b) : ordre de lecture sur 10, vide si Incomplet ; recopiés de la même façon dans **Score** et **Détail du score**. Le score range la file, il ne refuse personne.
 - Aucun critère personnel ou sensible (photo, âge, sexe, nationalité, adresse précise, situation familiale).
 
 ## Dossier incomplet : règle des 8 jours
@@ -65,18 +102,20 @@ Candidature envoyée → Dossier reçu (Make) → **CV en cours d'étude** (recr
 ## Données de démo — état de départ (vérifié le 01/12)
 Les CV sont un PDF de test public du W3C (page vide), renommé CV_fictif_DLP-000X.pdf. Tous les dossiers sont datés du 30/11/2026 à 14 h 35 (heure de Paris), donc **date limite de complément = 08/12/2026 à 14 h 35** pour tous.
 
-| Dossier | Candidat | Offre | Statut de départ | Présélection | Sert à |
-|---|---|---|---|---|---|
-| DLP-0001 | Léa Moreau | ACC | Dossier reçu | **Incomplet** (CV manquant) | Cas « délai de complément dépassé » (limite le 08/12, 14 h 35) |
-| DLP-0002 | Karim Haddad | ACC | **Entretien proposé** | Prioritaire | **Scénario B : réservation** (karim.haddad@example.com) ; **seul dossier qui peut réserver** |
-| DLP-0003 | Emma Rousseau | ACC | Rendez-vous confirmé | Prioritaire | Vue « Entretiens à venir » (créneau 09/12 16:00) |
-| DLP-0004 | Thomas Nguyen | RES | Dossier reçu | **À vérifier** | Montre que le filtre signale sans refuser (anglais A1 < A2, prérequis non déclaré) |
-| DLP-0005 | Inès Diallo | RES | **CV en cours d'étude** | Prioritaire | **Scénario B : clic « Inviter »** |
-| DLP-0006 | Lucas Petit | RES | Clôturé – Non retenu | À vérifier | Étape 5 de la frise (non retenu) |
-| DLP-0007 | Chloé Garcia | HOT | **Dossier reçu** | Prioritaire | **Scénario B : clic « CV lu »** |
-| DLP-0008 | Mehdi Benson | HOT | Rendez-vous confirmé | Prioritaire | Vue « Entretiens à venir » (créneau 10/12 09:30) |
-| DLP-0009 | Sarah Lambert | HOT | **Candidature envoyée** | *(vide)* | **Panne W2** : ni CV ni présélection enregistrés |
-| DLP-0010 | Hugo Fontaine | ACC | Clôturé – Retenu | Prioritaire | Étape 5 de la frise (retenu) |
+| Dossier | Candidat | Offre | Statut de départ | Présélection | Score | Mobilité déclarée | Sert à |
+|---|---|---|---|---|---|---|---|
+| DLP-0001 | Léa Moreau | ACC | Dossier reçu | **Incomplet** (CV manquant) | vide | Oui | Cas « délai de complément dépassé » (limite le 08/12, 14 h 35) |
+| DLP-0002 | Karim Haddad | ACC | **Entretien proposé** | Prioritaire | 10 | Oui | **Scénario B : réservation** (karim.haddad@example.com) ; **seul dossier qui peut réserver** |
+| DLP-0003 | Emma Rousseau | ACC | Rendez-vous confirmé | Prioritaire | 10 | Oui | Vue « Entretiens à venir » (créneau 09/12 16:00) |
+| DLP-0004 | Thomas Nguyen | RES | Dossier reçu | **À vérifier** | 6 | Je ne sais pas encore | Montre que le filtre signale sans refuser (anglais A1 < A2, prérequis non déclaré) ; reste dans la file malgré son score |
+| DLP-0005 | Inès Diallo | RES | **CV en cours d'étude** | Prioritaire | 10 | Oui | **Scénario B : clic « Inviter »** |
+| DLP-0006 | Lucas Petit | RES | Clôturé – Non retenu | À vérifier | 8 | Oui | Étape 5 de la frise (non retenu) |
+| DLP-0007 | Chloé Garcia | HOT | **Dossier reçu** | Prioritaire | 10 | **Oui, si je trouve un logement** | **Scénario B : clic « CV lu »** + repère « Mobilité à aborder en entretien » |
+| DLP-0008 | Mehdi Benson | HOT | Rendez-vous confirmé | Prioritaire | 10 | Oui, si je trouve un logement | Vue « Entretiens à venir » (créneau 10/12 09:30) |
+| DLP-0009 | Sarah Lambert | HOT | **Candidature envoyée** | *(vide)* | vide | Oui | **Panne W2** : ni CV ni présélection enregistrés |
+| DLP-0010 | Hugo Fontaine | ACC | Clôturé – Retenu | Prioritaire | 10 | Oui | Étape 5 de la frise (retenu) |
+
+Ordre de la file « À traiter » au départ : **DLP-0007** (Prioritaire, 10) → **DLP-0005** (Prioritaire, 10) → **DLP-0004** (À vérifier, 6). À score égal, la date départage ; ici les dossiers ont la même date, l'ordre entre 0007 et 0005 n'est donc pas garanti.
 
 **À faire le 07/12 au soir** : créer un nouveau dossier « Incomplet » (sans CV) par le portail, pour montrer le complément W6 pendant la démo (sa limite sera le 15/12). DLP-0001 montrera alors le cas « délai dépassé ».
 
@@ -90,7 +129,7 @@ Attention : chaque changement de statut remet « Jours sans changement » à 0 p
 | Table | Vue | ID | Réglage |
 |---|---|---|---|
 | Offres | Offres ouvertes | `viwxoLMdSEbWxhwGm` | Statut offre = Ouverte — **utilisée par W1** |
-| Candidatures | Candidatures _ A traiter | `viw6QpD3cLXIeahJv` | Statut ∈ {Dossier reçu, CV en cours d'étude} ET Présélection ≠ Incomplet ; tri Présélection puis Date de candidature |
+| Candidatures | Candidatures _ A traiter | `viw6QpD3cLXIeahJv` | Statut ∈ {Dossier reçu, CV en cours d'étude} ET Présélection ≠ Incomplet ; tri **Présélection → Score décroissant → Date de candidature** (E02b) |
 | Candidatures | Candidatures _ Dossiers incomplets | `viwMYaDPLi0kkKibU` | Présélection = Incomplet |
 | Candidatures | Candidatures _ Entretiens à venir | `viw90RpLpYDedfSKW` | Statut = Rendez-vous confirmé |
 | Candidatures | Candidatures _ Suivi par statut | `viwnUMIkWdloKxsiP` | Kanban sur Statut |
@@ -111,3 +150,5 @@ Note : « avant aujourd'hui » compare des dates sans l'heure, donc un dossier d
 - Les formats d'affichage des dates calculées (« Date limite de complément », « Date de purge prévue ») ne se règlent pas par le connecteur : à passer en format européen à la main (onglet Formatage du champ).
 - Le N° dossier est séquentiel : la sécurité repose sur la vérification combinée numéro + e-mail par Make.
 - Les niveaux de langue, disponibilités et prérequis sont **déclaratifs** : le filtre se fie à la déclaration, un humain vérifie ensuite.
+- Le connecteur ne règle pas le nombre de décimales affichées d'une formule : « Score (règles) » et « Pts disponibilités (calcul) » s'affichent sans décimale (6,7 apparaîtrait « 7 »). La valeur stockée est juste. **Réglé à la main par Nadine le 01/12** (Formatage → 1.0 sur les deux champs). Le champ figé « Score » est à 1 décimale depuis sa création.
+- Remise à zéro après répétition : Score, Détail du score et Mobilité déclarée ne changent pas avec le statut, rien à remettre.

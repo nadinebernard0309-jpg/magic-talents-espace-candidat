@@ -1,6 +1,6 @@
 # Dictionnaire de données — Magic Talents (Projet 5)
 
-**Version 1.2 — 01/12/2026 (décisions de Nadine intégrées, §7 ; base mise à niveau en E02).** Document de référence unique pour le site (`espace-candidat/index.html`), Make (W1 à W6, S5, S6) et Airtable (`appCTd4S5kavBeZUu`).
+**Version 1.3 — 01/12/2026 (score de priorité et mobilité ajoutés, §8 ; à mettre en place en E02b et E03b).** Document de référence unique pour le site (`espace-candidat/index.html`), Make (W1 à W6, S5, S6) et Airtable (`appCTd4S5kavBeZUu`).
 Règle : **Airtable fait foi pour les noms et les valeurs.** Si le site ou Make dit autre chose, c'est le site ou Make qu'on corrige.
 Relevé fait le 01/12 dans la base (schéma réel), dans `index.html` (version du 30/11) et dans le module Airtable de Make (v3).
 Ce document ne modifie rien : les écarts sont listés en section 6, ils seront corrigés en E02 (base) et E03 (site).
@@ -33,6 +33,8 @@ Le site n'envoie rien. Make renvoie seulement les offres au statut « Ouverte »
 | `profil` | Profil recherché | texte long, lignes « - » | — | R | Fiche, chatbot |
 | `etapes` | Étapes du recrutement | texte long, lignes « - » | — | R | Fiche |
 | `salaire` *(nouveau)* | Fourchette de salaire affichée | texte | vide = `null` | R | Fiche + chatbot (jamais inventé) |
+| `horaires` *(v1.3)* | Horaires affichés | texte ≤ 160 | ex. « Amplitude de 6 h à 2 h, week-ends et jours fériés » | R | Fiche (« Ce qu'il faut savoir avant de postuler »), chatbot |
+| `logement` *(v1.3)* | Logement proposé | liste | `Oui` · `Non` | R | Fiche, chatbot (les 3 offres de démo = `Non`) |
 | `exigences.disponibilites` *(nouveau)* | Disponibilités exigées | liste multiple | `Semaine` · `Week-ends` · `Soirées` · `Vacances scolaires` · `Juillet-août` | R | Affichage « ce qui sera vérifié » + formulaire |
 | `exigences.francais` *(nouveau)* | Niveau de français minimum | liste | `A1` `A2` `B1` `B2` `C1` `C2` ou vide | R | idem |
 | `exigences.anglais` *(nouveau)* | Niveau d'anglais minimum | liste | `A1` `A2` `B1` `B2` `C1` `C2` ou vide | R | idem |
@@ -55,7 +57,8 @@ Le site n'envoie rien. Make renvoie seulement les offres au statut « Ouverte »
 | — | Nom complet (Candidats) | texte | « Prénom Nom » | — | M | Recruteur |
 | `email` | E-mail (Candidats) | e-mail, minuscules | — | oui | C | Suivi (clé), e-mails, doublon |
 | `telephone` | Téléphone (Candidats) | téléphone ≤ 20 | — | oui | C | Recruteur (entretien au format « Téléphone ») |
-| `ville` | Ville (Candidats) | texte ≤ 80 | ville seulement, jamais l'adresse | oui *(décision 01/12)* | C | Recruteur : mobilité et logement à aborder en entretien (candidat loin du site). **Jamais par le filtre** |
+| `ville` | Ville (Candidats) | texte ≤ 80 | ville seulement, jamais l'adresse | oui *(décision 01/12)* | C | Recruteur : mobilité et logement à aborder en entretien (candidat loin du site). **Jamais par le filtre ni par le score** (lieu de résidence = critère de discrimination interdit) |
+| `mobilite` *(v1.3)* | Mobilité déclarée (Candidatures) | liste | `Oui` · `Oui, si je trouve un logement` · `Je ne sais pas encore` | oui | C | Recruteur (repère « Mobilité à aborder »). **Jamais le filtre ni le score** |
 | `disponibilites` *(nouveau)* | Disponibilités (Candidatures) | tableau | `Semaine` · `Week-ends` · `Soirées` · `Vacances scolaires` · `Juillet-août` (mots exacts) | au moins 1 | C | **Filtre**, recruteur |
 | `dateDebut` *(remplace `disponibilite`)* | Date de début possible (Candidatures) | date `AAAA-MM-JJ` | aujourd'hui ou plus tard | oui | C | Recruteur |
 | `francais` *(nouveau)* | Niveau de français (Candidatures) | liste | `A1` `A2` `B1` `B2` `C1` `C2` `Langue maternelle` | oui | C | **Filtre**, recruteur |
@@ -71,12 +74,14 @@ Le site n'envoie rien. Make renvoie seulement les offres au statut « Ouverte »
 | — | Date du dernier contact (Candidats) | date | date du jour | — | M | **RGPD** (purge à 12 mois) |
 | — | Présélection (Candidatures) | liste | `Prioritaire` · `À vérifier` · `Incomplet` | — | M (copie figée) | File recruteur |
 | — | Motif de présélection (Candidatures) | texte long | copie de « Motif (règles) » | — | M (copie figée) | Fiche recruteur |
+| — | Score (Candidatures) *(v1.3)* | nombre 0 à 10, 1 décimale | copie de « Score (règles) » ; vide si Incomplet | — | M (copie figée) | Tri de la file recruteur |
+| — | Détail du score (Candidatures) *(v1.3)* | texte | copie de « Détail du score (règles) » | — | M (copie figée) | Fiche recruteur |
 | — | Données de test (Candidats, Candidatures) | case | — | — | M (coché pendant les tests) | Nettoyage après soutenance |
 | `site_web` | — | piège à robots | doit rester vide | — | — | Le site ignore l'envoi s'il est rempli |
 
-Champs calculés par Airtable (personne ne les écrit) : N° dossier (`DLP-` + ID sur 4 chiffres), Date de candidature, Dernier changement de statut, Peut réserver, Jours sans changement, Étape de suivi, Motif (règles), Présélection (règles), colonnes `Exig. … (offre)`, recherches E-mail candidat / Nom candidat / Intitulé offre / Famille.
+Champs calculés par Airtable (personne ne les écrit) : N° dossier (`DLP-` + ID sur 4 chiffres), Date de candidature, Dernier changement de statut, Peut réserver, Jours sans changement, Étape de suivi, Motif (règles), Présélection (règles), Score (règles), Détail du score (règles), Mobilité à aborder *(v1.3)*, colonnes `Exig. … (offre)`, recherches E-mail candidat / Nom candidat / Intitulé offre / Famille.
 
-Champs **réservés au recruteur**, jamais envoyés au site ni au chatbot : Note interne recruteur, Recruteur assigné, Présélection et Motif (décision 01/12 : jamais montrés au candidat).
+Champs **réservés au recruteur**, jamais envoyés au site ni au chatbot : Note interne recruteur, Recruteur assigné, Présélection et Motif (décision 01/12 : jamais montrés au candidat), Score, Détail du score, Mobilité déclarée et Mobilité à aborder (v1.3).
 
 **À retirer** (justification en une phrase chacun) :
 - **`experience` (formulaire)** : aucune colonne ne la reçoit et le filtre ne la lit pas ; le prérequis « 3 mois d'expérience » est déjà couvert par la case Prérequis rempli → donnée collectée puis perdue, contraire à la minimisation.
@@ -104,7 +109,7 @@ Recherche Make : `AND({N° dossier} = "…", LOWER(ARRAYJOIN({E-mail candidat}))
 | `dossier.creneaux[]` | Créneaux : `id` (rec…), `libelle` (Libellé), `duree` (Durée (min)) — seulement si Peut réserver = « Oui », Disponibilité = « Libre » et même offre | Choix du créneau |
 | `dossier.piecesManquantes` *(nouveau, facultatif)* | déduit du Motif : `["CV"]`, `["Lettre"]` ou `[]` | Message « il manque… » |
 
-Jamais renvoyés : téléphone, ville, motivation, présélection (« Prioritaire », « À vérifier »), motif, note interne, recruteur.
+Jamais renvoyés : téléphone, ville, motivation, présélection (« Prioritaire », « À vérifier »), motif, score, détail du score, mobilité, note interne, recruteur.
 **Règle (décision 01/12) : aucun commentaire ni avis du recruteur n'apparaît dans l'espace candidat.** Le candidat voit seulement son statut, son étape, son rendez-vous et, si besoin, la liste factuelle des pièces manquantes (« Il manque : CV »).
 
 ### W4 `reservation` — réserver un créneau (tables Entretiens, Candidatures, Journal)
@@ -133,7 +138,7 @@ Le candidat ajoute la pièce manquante depuis « Mon suivi » (N° + e-mail), da
 | — | Présélection = `Incomplet` | sinon `RIEN_A_COMPLETER` |
 | — | Date limite de complément *(formule `DATEADD({Date de candidature}, 8, 'days')`, créée en E02)* | dépassée → `DELAI_DEPASSE` |
 
-Après dépôt, Make **recalcule une seule fois** Présélection et Motif (exception à la règle « figée » : le dossier n'était pas complet), écrit `Présélection calculée` dans le Journal, et le dossier entre dans la file « À traiter ».
+Après dépôt, Make **recalcule une seule fois** Présélection, Motif, Score et Détail du score (exception à la règle « figée » : le dossier n'était pas complet), écrit `Présélection calculée` dans le Journal, et le dossier entre dans la file « À traiter ».
 Sans complément au bout de 8 jours, **S6** supprime la candidature, ses pièces jointes et le candidat s'il n'a pas d'autre candidature, et écrit une ligne Journal `Purge RGPD` avec le N° de dossier dans le Détail.
 
 ---
@@ -205,8 +210,8 @@ Règles communes
 
 | Service | Le site envoie | Make répond si `ok` | Codes d'échec propres |
 |---|---|---|---|
-| **W1** `offres` | rien | `offres: [{ id, ref, intitule, famille, contrat, lieu, heures, datePublication, resume, missions, profil, etapes, salaire, exigences: { disponibilites, francais, anglais, prerequis, libellePrerequis, lettreObligatoire } }]` | — |
-| **W2** `candidature` | `offreId, offreRef, prenom, nom, email, telephone, ville, disponibilites[], dateDebut, francais, anglais, autresLangues, prerequis, motivation, consentement, source: "Portail web", cv: { nom, type, taille, contenu }, lettre: {…} ou null` | `numeroDossier: "DLP-0011"`, `piecesManquantes: []` | `DOUBLON` (même e-mail + même offre, dossier non clôturé) · `OFFRE_FERMEE` · `FICHIER_TYPE` (pas un PDF) · `FICHIER_TROP_LOURD` (> 2 Mo) · `CONSENTEMENT` |
+| **W1** `offres` | rien | `offres: [{ id, ref, intitule, famille, contrat, lieu, heures, datePublication, resume, missions, profil, etapes, salaire, horaires, logement, exigences: { disponibilites, francais, anglais, prerequis, libellePrerequis, lettreObligatoire } }]` | — |
+| **W2** `candidature` | `offreId, offreRef, prenom, nom, email, telephone, ville, disponibilites[], dateDebut, francais, anglais, autresLangues, prerequis, mobilite, motivation, consentement, source: "Portail web", cv: { nom, type, taille, contenu }, lettre: {…} ou null` | `numeroDossier: "DLP-0011"`, `piecesManquantes: []` | `DOUBLON` (même e-mail + même offre, dossier non clôturé) · `OFFRE_FERMEE` · `FICHIER_TYPE` (pas un PDF) · `FICHIER_TROP_LOURD` (> 2 Mo) · `CONSENTEMENT` |
 | **W3** `suivi` | `numeroDossier, email` | `dossier: { numero, prenom, intitule, statut, etape, rendezVous, creneaux: [{ id, libelle, duree }], piecesManquantes }` | `INTROUVABLE` |
 | **W4** `reservation` | `numeroDossier, email, creneauId` | `rendezVous: "09/12/2026 à 10:00 – Visio"` | `INTROUVABLE` · `NON_INVITE` · `CRENEAU_PRIS` |
 | **W6** `complement` *(nouveau)* | `numeroDossier, email, cv: {…} ou null, lettre: {…} ou null` | `piecesManquantes: []`, `statut` | `INTROUVABLE` · `RIEN_A_COMPLETER` · `DELAI_DEPASSE` · `FICHIER_TYPE` · `FICHIER_TROP_LOURD` |
@@ -225,7 +230,7 @@ Ordre des étapes de W2 (important pour éviter la panne DLP-0009)
 3. Créer ou mettre à jour le Candidat (recherche par e-mail ; « Date du dernier contact » = aujourd'hui).
 4. Créer la Candidature (Statut = `Candidature envoyée`, déclarations, Source).
 5. **Déposer le CV puis la lettre** (§5).
-6. Relire la candidature, puis **copier** Présélection (règles) → Présélection et Motif (règles) → Motif de présélection ; Statut = `Dossier reçu`.
+6. Relire la candidature, puis **copier** Présélection (règles) → Présélection, Motif (règles) → Motif de présélection, Score (règles) → Score et Détail du score (règles) → Détail du score ; Statut = `Dossier reçu`.
 7. Journal : `Candidature reçue` + `Présélection calculée`.
 8. Répondre au site (`numeroDossier`), puis envoyer l'e-mail d'accusé de réception et écrire `E-mail envoyé`.
 Route d'erreur : ligne `Erreur` dans le Journal + réponse `INDISPONIBLE`. Le dossier reste en `Candidature envoyée` et apparaît dans la vue « Panne W2 ».
@@ -288,3 +293,66 @@ Le message envoyé à Make ne dépasse donc jamais ~2,8 Mo. À tester quand mêm
 | Dossier « Incomplet » pour la démo (E02) | DLP-0001 (Léa) garde sa date : limite de complément le 08/12 à 14 h 35, donc **délai dépassé** pendant ou juste après la soutenance. Un **nouveau dossier Incomplet** sera créé le **07/12 au soir** (limite 15/12) pour montrer le complément W6 | À faire le 07/12 ; S6 ne doit pas tourner sur DLP-0001 avant la démo si on veut le montrer |
 
 Point de vigilance pour le jury : la suppression après 8 jours n'est pas une décision sur le profil, c'est le nettoyage d'un dossier jamais terminé, annoncé par e-mail et dans « Vos données ». Elle se dit ainsi : « le filtre ne refuse jamais ; un dossier jamais complété est supprimé, comme annoncé au candidat ».
+
+---
+
+## 8. Score de priorité et mobilité *(v1.3, décision du 01/12)*
+
+### 8.1 Le score de priorité : un ordre de lecture, pas une note
+
+Il sert **uniquement à choisir dans quel ordre le recruteur lit les dossiers**. Il ne refuse personne, ne fait sortir aucun dossier de la file et n'est jamais montré au candidat.
+Il est calculé par une **formule Airtable visible** (aucune IA), à partir des **seules exigences de l'offre** et des déclarations du candidat.
+
+| Critère (déclaré par le candidat) | Points | Si l'offre n'exige rien sur ce point |
+|---|---|---|
+| Disponibilités exigées cochées | 4 × (exigées cochées ÷ exigées) | 4 d'office |
+| Français ≥ niveau minimum de l'offre (`Langue maternelle` compte comme C2) | 2 | 2 d'office |
+| Anglais ≥ niveau minimum de l'offre | 2 | 2 d'office |
+| Prérequis déclaré (« Prérequis rempli ») | 2 | 2 d'office |
+| **Total** | **sur 10**, arrondi à 1 décimale | |
+
+Règles :
+- **Dossier Incomplet** (CV ou lettre obligatoire manquante) : pas de score (champ vide) ; il reste hors de la file « À traiter » jusqu'au complément (W6), qui recalcule aussi le score une fois.
+- **Rien au-delà de l'exigence** : un anglais C1 ne rapporte pas plus qu'un B1 si l'offre demande B1. *On mesure l'adéquation au poste, pas le « meilleur profil ».*
+- **Jamais dans le score** : ville ou distance, âge, expérience en années, texte de motivation, autres langues, ni aucun critère sensible.
+- **Figé au dépôt**, comme la présélection : Make (W2) recopie « Score (règles) » dans « Score » et « Détail du score (règles) » dans « Détail du score ».
+- **Détail du score** en une ligne lisible, ex. `8/10 : soirées non cochées` ou `10/10 : toutes les exigences déclarées remplies`.
+
+Champs (table Candidatures) :
+| Champ | Type | Rempli par |
+|---|---|---|
+| Score (règles) | formule, nombre 0–10 (vide si Incomplet) | F |
+| Détail du score (règles) | formule, texte | F |
+| Score | nombre, 1 décimale | M (copie figée) |
+| Détail du score | texte | M (copie figée) |
+
+**Tri de la file « À traiter »** : Présélection (Prioritaire, puis À vérifier) → Score (du plus haut au plus bas) → Date de candidature (la plus ancienne d'abord).
+**Garde-fou « personne n'est oublié »** : tout dossier dont « Jours sans changement » dépasse 5 est signalé en tête de l'accueil recruteur, quel que soit son score.
+
+Phrases pour le jury :
+- « Le score range la file, il ne trie pas les gens : chaque dossier est lu par une personne. » (RGPD : pas de décision entièrement automatisée.)
+- « Ce sont des règles fixées par un humain et visibles dans Airtable, pas une IA : l'outil reste explicable. » (L'AI Act classe le tri de candidatures parmi les usages à haut risque.)
+- « Le candidat est informé de la méthode dans la page « Vos données ». » (Obligation d'informer le candidat des méthodes d'aide au recrutement, article L1221-8 du Code du travail.)
+- À valider avec un responsable RH : les exigences « Soirées » et « Week-ends » doivent être réellement imposées par le poste, car elles peuvent pénaliser indirectement des parents.
+
+### 8.2 La mobilité : une information pour l'entretien, jamais un critère
+
+Le lieu de résidence est un **critère de discrimination interdit** : la ville n'entre ni dans le filtre ni dans le score. Le vrai sujet pour le poste est la capacité à être présent aux horaires.
+
+- **Offre** : deux champs affichés avant de postuler, `Horaires affichés` et `Logement proposé` (`Oui` / `Non`). Le candidat qui habite loin le sait avant de postuler ; le chatbot répond à partir de ces champs.
+- **Formulaire** : question obligatoire « Pouvez-vous vous rendre sur le site aux horaires indiqués ? » → `Oui` · `Oui, si je trouve un logement` · `Je ne sais pas encore` (champ « Mobilité déclarée »).
+- **Recruteur** : formule « Mobilité à aborder » = `Oui` si la réponse n'est pas `Oui`. Elle affiche le repère « Mobilité à aborder en entretien » dans la fiche dossier. **Le dossier garde sa place dans la file.**
+- **Ville** : reste obligatoire, pour préparer l'entretien (transport, logement), jamais calculée.
+
+### 8.3 Où c'est mis en place
+
+| Tâche | Ce qui change |
+|---|---|
+| E02b (Claude) | Champs Offres (Horaires affichés, Logement proposé) et Candidatures (Mobilité déclarée, Mobilité à aborder, Score (règles), Détail du score (règles), Score, Détail du score) ; données de démo complétées |
+| E03b (Claude Code) | Question de mobilité dans le formulaire existant, champ `mobilite` envoyé ; horaires et logement affichés sur l'offre ; données de démo du site alignées |
+| E04 (W1) | `horaires` et `logement` renvoyés au site |
+| E05 (W2) | `mobilite` enregistrée ; Score et Détail du score recopiés (figés) |
+| E06 | Paragraphe « Comment votre dossier est lu » dans « Vos données » |
+| E08 | File triée par Présélection → Score → date ; score + détail et repère mobilité dans la fiche |
+| E13 | Le chatbot répond sur les horaires et le logement à partir de la fiche |
+

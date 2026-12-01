@@ -59,6 +59,18 @@ Chaque panne rencontrée : symptôme → diagnostic → correction. Sert pour la
 - **Correction** : recharger la page (tirer l'écran vers le bas), ou ouvrir `https://magic-talents.vercel.app/?v=3#/suivi` : le `?v=…` change l'adresse et force une page neuve.
 - **Leçon pour la soutenance** : après la dernière mise en ligne, recharger le site sur chaque appareil de démo ; ne plus pousser de modification le jour même.
 
+## 01/12 (E02b) – Un score de 6,7 s'afficherait « 7 » dans « Score (règles) »
+- **Symptôme** : après création par le connecteur, la formule « Score (règles) » est affichée en nombre entier (« Pts disponibilités (calcul) » aussi). Sur les données de démo on ne le voit pas (scores entiers), mais une offre qui exige 3 disponibilités donnerait 6,666… → affiché « 7 ».
+- **Diagnostic** : Airtable choisit lui-même le format d'affichage d'une formule (ici 0 décimale) et le connecteur ne peut pas le changer. La valeur stockée est juste (ROUND à 1 décimale) ; seul l'affichage arrondit.
+- **Correction** : à la main, champ « Score (règles) » → Modifier → Formatage → Décimal 1.0 (même chose pour « Pts disponibilités (calcul) »). Le champ figé « Score », que voit le recruteur, est déjà créé avec 1 décimale.
+- **Leçon** : vérifier l'affichage d'un calcul, pas seulement sa valeur, et tester avec un cas « non rond ».
+
+## 01/12 (E02b) – Les nouveaux champs apparaissent dans certaines vues et pas dans d'autres
+- **Symptôme** : après la création des champs du score, ils étaient affichés dans « Relances » et « Complément expiré » (avec les colonnes techniques Pts … et Exig. …), mais masqués dans « Grid view » et « A traiter ».
+- **Diagnostic** : Airtable n'applique pas la même règle à toutes les vues pour les champs ajoutés par l'API (voir aussi la panne du 01/12 « champ introuvable »).
+- **Correction** : le connecteur a réglé la liste des colonnes vue par vue : Score, Détail du score, Mobilité à aborder et Mobilité déclarée affichés en tête de « A traiter » ; colonnes techniques masquées dans « Relances » et « Complément expiré ».
+- **Leçon** : après chaque nouveau champ, relire toutes les vues de travail.
+
 ## Panne A1 (préparée pour la soutenance) – Statut inconnu dans « Mon suivi »
 - **Symptôme** : le candidat voit « Nous n'arrivons pas à afficher l'avancement de votre dossier » au lieu de la frise.
 - **Diagnostic** : ouvrir la console (F12) : `[Panne A1] Statut inconnu reçu pour DLP-0006 : « Clôturé - Non retenu »`. Le statut reçu de Make n'est pas dans la liste `STATUTS` du site : ici un tiret court « - » au lieu du tiret long « – ». Autres causes possibles : statut renommé ou ajouté dans Airtable sans mettre le site à jour.
