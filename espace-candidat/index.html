@@ -1217,7 +1217,12 @@ async function chargerDossier(numero, email, messageEnTete){
     afficherDossier(d, messageEnTete);
   } catch (err) {
     const m = messageErreur(err);
-    zone.innerHTML = alerteHtml("erreur", m.titre, m.texte);
+    // En mode démo, une candidature n'est gardée que dans le navigateur où elle a été envoyée :
+    // on le dit, pour qu'un test depuis un autre appareil (téléphone du jury) ne passe pas pour une panne.
+    const noteDemo = err.code === "INTROUVABLE" && !estLive("suivi")
+      ? `<p style="margin-top:.5rem"><em>Mode démonstration : une candidature n'est visible que sur l'appareil où elle a été envoyée. Pour essayer depuis un autre appareil : DLP-0002 et karim.haddad@example.com.</em></p>`
+      : "";
+    zone.innerHTML = alerteHtml("erreur", m.titre, m.texte, noteDemo);
   } finally {
     btn.disabled = false; btn.textContent = "Voir mon dossier";
   }

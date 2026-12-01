@@ -47,6 +47,12 @@ Chaque panne rencontrée : symptôme → diagnostic → correction. Sert pour la
 - **Diagnostic** : protection de Chrome contre le collage de code inconnu. « allow pasting » doit être tapé **seul**, suivi d'Entrée ; collé devant la commande, les deux forment une ligne de JavaScript invalide.
 - **Correction** : taper `allow pasting` puis Entrée, puis coller la commande et Entrée. À faire une fois avant la soutenance sur l'ordinateur de démo.
 
+## 01/12 (E03) – « Dossier introuvable » depuis le téléphone
+- **Symptôme** : Nadine postule depuis son ordinateur (DLP-0011), puis cherche ce dossier dans « Mon suivi » depuis son téléphone : « Dossier introuvable ».
+- **Diagnostic** : le site est en **mode démo** (pas encore branché sur Make). Une nouvelle candidature est gardée seulement dans le navigateur où elle a été envoyée ; le téléphone ne connaît que les 10 dossiers de démo. Preuve : DLP-0002 + karim.haddad@example.com s'affiche bien sur le téléphone.
+- **Correction** : ce n'est pas une panne. En mode démo seulement, une phrase s'ajoute sous « Dossier introuvable » : « une candidature n'est visible que sur l'appareil où elle a été envoyée », avec le dossier de Karim pour essayer. Une fois W2 et W3 branchés sur Make, le dossier est dans Airtable et se retrouve depuis n'importe quel appareil.
+- **Pour le jury** : « en démo, les données restent dans le navigateur ; en production, elles sont dans Airtable, derrière Make. »
+
 ## Panne A1 (préparée pour la soutenance) – Statut inconnu dans « Mon suivi »
 - **Symptôme** : le candidat voit « Nous n'arrivons pas à afficher l'avancement de votre dossier » au lieu de la frise.
 - **Diagnostic** : ouvrir la console (F12) : `[Panne A1] Statut inconnu reçu pour DLP-0006 : « Clôturé - Non retenu »`. Le statut reçu de Make n'est pas dans la liste `STATUTS` du site : ici un tiret court « - » au lieu du tiret long « – ». Autres causes possibles : statut renommé ou ajouté dans Airtable sans mettre le site à jour.
