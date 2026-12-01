@@ -12,3 +12,9 @@ Chaque panne rencontrée : symptôme → diagnostic → correction. Sert pour la
 - **Symptôme** : en ouvrant `index.html` dans un aperçu qui le charge comme `data:`, cliquer une offre ne change pas de page et le stockage de démo est refusé.
 - **Diagnostic** : ce type d'aperçu ne gère pas l'adresse `#/…` utilisée par le routeur, ni `localStorage`.
 - **Correction** : tester via un vrai serveur web (ou en ligne sur Vercel). Le site reste utilisable sans stockage (les erreurs de stockage sont attrapées par le code).
+
+## 01/12 – « DEPLOYMENT_NOT_FOUND » sur l'ancienne adresse Vercel
+- **Symptôme** : après un `git push`, Vercel indique « Deployment has completed », mais `https://magic-talents-espace-candidat-espac.vercel.app/` répond 404 « DEPLOYMENT_NOT_FOUND ».
+- **Diagnostic** : le domaine du projet avait été changé dans Vercel (Settings → Domains) pour l'adresse courte `magic-talents.vercel.app`. L'ancienne adresse n'était plus reliée à aucun déploiement. Le site, lui, était bien en ligne (onglet Deployments : « Ready », « Production »).
+- **Correction** : utiliser la nouvelle adresse https://magic-talents.vercel.app/ et la mettre à jour dans le README et CLAUDE.md. Les adresses techniques (`…-ljba67qdd.vercel.app`, `…-git-….vercel.app`) demandent une connexion Vercel : elles ne sont pas faites pour le public.
+- **Leçon** : quand on change un domaine, mettre à jour tout de suite les documents qui citent l'adresse.

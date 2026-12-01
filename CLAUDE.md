@@ -44,7 +44,7 @@ Sans URL, le site tourne en **mode démo** (données locales recopiées d'Airtab
 
 ## Où en est le projet (30/11)
 - ✅ Étape 0 cadrage, ✅ étape 1 base Airtable, étape 2 espace candidat livrée en première version.
-- ✅ 01/12 : charte Magic Talents appliquée ; mise en ligne GitHub (`nadinebernard0309-jpg/magic-talents-espace-candidat`, public, branche `main`) + Vercel (https://magic-talents-espace-candidat-espac.vercel.app/, dossier racine `espace-candidat`, redéploiement à chaque push).
+- ✅ 01/12 : charte Magic Talents appliquée ; mise en ligne GitHub (`nadinebernard0309-jpg/magic-talents-espace-candidat`, public, branche `main`) + Vercel (https://magic-talents.vercel.app/, dossier racine `espace-candidat`, redéploiement à chaque push).
 - À faire dans l'espace candidat : **dépôt du CV + lettre**, champs déclaratifs (langues, prérequis), statut « CV en cours d'étude » dans la frise, **page « Vos données »**, chatbot.
 - Ensuite : interface recruteur (Airtable), scénarios Make W1–W4, S5, S6 purge RGPD, tests utilisateurs, cahier de recette, support de soutenance.
 
