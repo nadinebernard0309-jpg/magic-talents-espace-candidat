@@ -53,6 +53,12 @@ Chaque panne rencontrée : symptôme → diagnostic → correction. Sert pour la
 - **Correction** : ce n'est pas une panne. En mode démo seulement, une phrase s'ajoute sous « Dossier introuvable » : « une candidature n'est visible que sur l'appareil où elle a été envoyée », avec le dossier de Karim pour essayer. Une fois W2 et W3 branchés sur Make, le dossier est dans Airtable et se retrouve depuis n'importe quel appareil.
 - **Pour le jury** : « en démo, les données restent dans le navigateur ; en production, elles sont dans Airtable, derrière Make. »
 
+## 01/12 (E03) – Le téléphone affiche encore l'ancienne version du site
+- **Symptôme** : après la mise en ligne de la phrase « Mode démonstration… », le téléphone affiche toujours « Dossier introuvable » sans cette phrase.
+- **Diagnostic** : la version en ligne est bonne (vérifiée en taille téléphone). Le site tient en une seule page : passer d'un écran à l'autre (`#/suivi`) ne recharge pas le fichier. Un onglet ouvert avant le déploiement garde l'ancienne version, et le navigateur peut aussi garder une copie en cache.
+- **Correction** : recharger la page (tirer l'écran vers le bas), ou ouvrir `https://magic-talents.vercel.app/?v=3#/suivi` : le `?v=…` change l'adresse et force une page neuve.
+- **Leçon pour la soutenance** : après la dernière mise en ligne, recharger le site sur chaque appareil de démo ; ne plus pousser de modification le jour même.
+
 ## Panne A1 (préparée pour la soutenance) – Statut inconnu dans « Mon suivi »
 - **Symptôme** : le candidat voit « Nous n'arrivons pas à afficher l'avancement de votre dossier » au lieu de la frise.
 - **Diagnostic** : ouvrir la console (F12) : `[Panne A1] Statut inconnu reçu pour DLP-0006 : « Clôturé - Non retenu »`. Le statut reçu de Make n'est pas dans la liste `STATUTS` du site : ici un tiret court « - » au lieu du tiret long « – ». Autres causes possibles : statut renommé ou ajouté dans Airtable sans mettre le site à jour.
