@@ -140,3 +140,14 @@ Chaque panne rencontrée : symptôme → diagnostic → correction. Sert pour la
 - **Symptôme** : DLP-0007 est bien revenu à « Dossier reçu », mais son « Dernier changement de statut » vaut 02/12 12 h 06 au lieu du 30/11, et « Jours sans changement » repart de 0.
 - **Diagnostic** : ce champ est une date automatique de dernière modification : Airtable la met à jour à chaque écriture du Statut, même pour remettre l'ancienne valeur. Elle ne se modifie pas à la main.
 - **Correction** : aucune nécessaire. La démo ne dépend pas de cette date, et DLP-0007 est trop récent pour la liste « À relancer » (> 5 jours) dans les deux cas. À savoir : chaque répétition de la démo remet ce compteur à 0.
+
+## 02/12 (E09) – S5 : aucune panne rencontrée pendant le test
+- Test CV lu puis invitation sur DLP-0007 réussi du premier coup (Journal 33 à 36, 2 e-mails dans la boîte de test). Rien à corriger.
+- **À savoir** : une exécution à vide coûte 4 opérations Make ; c'est pour cela que S5 n'est pas planifié toutes les minutes en permanence.
+
+## Panne S5 (préparée pour la soutenance) – le recruteur a cliqué, mais aucun e-mail n'arrive
+- **Symptôme** : le statut a bien changé dans la fiche (et la frise de « Mon suivi » a bougé), mais rien dans la boîte de test ni dans l'historique du Journal.
+- **Diagnostic, dans l'ordre** : 1) S5 n'a pas été lancé (« Exécuter une fois ») ou il est désactivé ; 2) clôture « Non retenu » **sans motif** : S5 attend volontairement (la fiche affiche « ⚠ Choisir le motif de refus communiqué ») ; 3) « Dernier statut notifié » a été modifié à la main et vaut déjà le nouveau statut ; 4) ligne « Erreur » « S5 Statuts – e-mail non envoyé » au Journal = connexion Gmail expirée ou sans droit d'envoi (voir les pannes E05).
+- **Correction** : lancer S5 ; choisir le motif ; remettre « Dernier statut notifié » à l'ancien statut puis relancer ; réautoriser Gmail (toutes les cases cochées).
+- **Phrase pour le jury** : « La frise du candidat lit Airtable en direct, l'e-mail dépend de Make : une panne de Make ne bloque ni le recruteur ni le candidat, elle se voit au Journal. »
+

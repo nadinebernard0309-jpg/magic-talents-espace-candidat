@@ -66,7 +66,7 @@ Le connecteur ne sait pas créer de bouton dans une Interface (limite signalée 
 **Vérifié le 02/12 à 13 h 50 : la « Visibilité » des boutons (Règles → Visibilité) demande le forfait Business (payant). Méthode B retenue (gratuite)** : les 4 boutons sont toujours visibles, en haut de la fiche, et **les 4 demandent une confirmation**, CV LU compris (texte : « Marquer le CV comme lu ? Le candidat le verra dans Mon suivi. »). *Sans visibilité, un clic par erreur pourrait faire reculer un dossier : la confirmation l'en empêche.* Dans Airtable, l'action s'appelle **« Mettre à jour l'entrée »** (entrée = ligne), et les boutons se règlent dans le panneau de droite de la fiche, rubrique **Boutons** → **+ Ajouter un bouton d'action** (le + bleu de la fiche, lui, n'ajoute que des champs).
 Phrase pour le jury : « Sur le plan gratuit, un bouton ne peut pas apparaître selon le statut : chaque décision demande donc une confirmation, et Make contrôle le motif avant d'envoyer un refus. Le forfait Business afficherait seulement le bon bouton. »
 
-**Méthode B, en détail** : les 4 boutons restent visibles. Le texte de confirmation de « Non retenu » rappelle de choisir le motif. En E09, Make n'enverra l'e-mail de refus que si le motif est rempli ; sinon il écrira une ligne « Erreur » au Journal.
+**Méthode B, en détail** : les 4 boutons restent visibles. Le texte de confirmation de « Non retenu » rappelle de choisir le motif. E09 (fait le 02/12) : Make n'envoie l'e-mail de refus que si le motif est rempli ; sans motif, S5 attend sans rien envoyer (la fiche affiche « ⚠ Choisir le motif de refus communiqué ») et l'e-mail part au passage qui suit le choix du motif.
 
 ## 4. Étapes à faire soi-même (noms des menus)
 
@@ -126,7 +126,8 @@ Aucun e-mail envoyé, aucune ligne au Journal : aucune automatisation n'écoute 
 
 ## 6. Limites à dire au jury
 
-- **Un clic sur un bouton n'écrit pas encore au Journal et n'envoie pas d'e-mail.** C'est le rôle d'E09 (Make surveille le changement de Statut, écrit « CV lu », « Invitation envoyée »… et envoie l'e-mail). D'ici là, l'historique de la fiche ne montre que les lignes écrites par W2.
+- **E09 fait (02/12)** : après un clic, le scénario Make **S5** (« Exécuter une fois ») écrit « CV lu », « Invitation envoyée », « Clôture – … » au Journal (Acteur Recruteur, ancien → nouveau statut) et envoie l'e-mail au candidat (`scenarios-make.md` §6 bis). Ce n'est pas instantané : un clic dans Make, ou une minute si S5 est planifié.
+- Champ technique ajouté le 02/12 : « Dernier statut notifié » (écrit seulement par Make) ; ne pas le placer sur la fiche.
 - Pas de filtre par recruteur pour l'instant : un seul compte sur le plan gratuit. Les pages par rôle (« Familles suivies ») viendront en E11.
 - Un dossier Incomplet sort de la file « À traiter » : il est compté dans « Dossiers incomplets ». La relance est faite par l'e-mail automatique de W2, et la suppression au bout de 8 jours par S6.
 

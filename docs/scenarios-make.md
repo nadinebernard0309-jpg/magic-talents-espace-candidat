@@ -1,6 +1,6 @@
 # Scénarios Make – Magic Talents (Projet 5)
 
-Version 3 – 02/12/2026 (E07 : S6 Purge RGPD). Version 2 – 02/12/2026 (E05 : W2 Candidature). Version 1 – 02/12/2026 (E04 : W1 Offres et W3 Suivi). Référence du contrat : `dictionnaire-donnees.md` §4 et §5.
+Version 4 – 02/12/2026 (E09 : S5 Statuts, e-mails après un clic recruteur). Version 3 – 02/12/2026 (E07 : S6 Purge RGPD). Version 2 – 02/12/2026 (E05 : W2 Candidature). Version 1 – 02/12/2026 (E04 : W1 Offres et W3 Suivi). Référence du contrat : `dictionnaire-donnees.md` §4 et §5.
 Le site ne parle **qu'à Make** ; Make est le seul à lire et écrire dans Airtable (`appCTd4S5kavBeZUu`). Aucune clé dans le site.
 
 ## 1. Où sont les choses dans Make
@@ -12,6 +12,7 @@ Le site ne parle **qu'à Make** ; Make est le seul à lire et écrire dans Airta
 | Connexion Airtable | « P5 – Airtable (base Projet 5 seulement) » **13574773**, créée par Nadine le 02/12 | Elle ne voit **que** la base Projet 5 (vérifié : 1 seule base visible) et n'a que les droits utiles. *Phrase jury : « même détourné, Make n'aurait accès à aucune autre base ».* |
 | Connexion Gmail | « Nadine's Gmail connection » **12778212** (nadinebernard0309@gmail.com), réautorisée par Nadine le 02/12 avec **toutes** les autorisations Gmail | Celle des projets précédents ; une seule connexion d'envoi pour tout le projet (W2, puis E09). |
 | Structures de données | « P5 – W1 offre (une offre) » (736359) · « P5 – W3 réponse suivi » (736370) | Make fabrique le JSON lui-même : les guillemets et retours à la ligne des textes Airtable sont échappés sans risque. |
+| Scénario à la demande | « P5 – S5 Statuts (e-mails après un clic recruteur) » (8939862), **actif, planification « à la demande »** : il ne tourne que par « Exécuter une fois » | Le clic du recruteur est montré en direct, sans attendre une minute ni payer des passages à vide. |
 | Scénarios planifiés | « P5 – S6 Purge RGPD » (8928908), chaque jour à 03 h 17, **désactivé jusqu'après la soutenance** | Pas de webhook : personne de l'extérieur ne peut déclencher une suppression. |
 | Webhooks | « P5 – W1 Offres » (4214157) · « P5 – W2 Candidature » (4217491) · « P5 – W3 Suivi » (4214158) | Un webhook par service, comme dans le contrat : une panne sur l'un ne bloque pas l'autre. |
 
@@ -182,6 +183,75 @@ Toutes les lignes « Erreur » de S6 commencent par « S6 Purge RGPD – » et n
 
 **Pour la démo** : montrer la vue « Candidats _ A purger » (1 fiche) → Make, S6, « Exécuter une fois » → vue vide → Journal « Purge RGPD ». Puis recréer le candidat de test (ou demander à Claude) pour la répétition suivante.
 
+## 6 bis. S5 « P5 – S5 Statuts (e-mails après un clic recruteur) » (scénario 8939862) — E09
+
+### 6 bis.1 Choix de la méthode (décision du 02/12)
+
+| Méthode | Pour | Contre |
+|---|---|---|
+| (a) Automatisation Airtable native « Statut change → e-mail + Journal » | Immédiate, rien à cliquer | La base est sur le plan gratuit d'Airtable (100 exécutions d'automatisation par mois) ; e-mail envoyé par Airtable (pas par la boîte Gmail de W2) ; aucun compte Gmail relié à Airtable ; une 2ᵉ « usine à e-mails » à expliquer à côté de Make |
+| (b) Scénario Make « P5 – S5 Statuts », lancé à la main ou planifié | Même outil, même Gmail, même filtre @example.com et même Journal que W2 ; Make est en offre **Core** (pas gratuite) : planification possible **toutes les minutes**, 10 000 opérations par mois | Pas instantané : 1 clic sur « Exécuter une fois », ou jusqu'à 1 minute d'attente si planifié |
+| (c) Automatisation Airtable qui appelle un webhook Make (instantané) | Immédiat **et** e-mails dans Make | Airtable n'a pas d'action « appeler un webhook » : il faut un script, et donc un maillon de plus qui peut casser pendant la démo |
+
+**Choix : (b).** *Phrase pour le jury : « tous les e-mails partent du même endroit, Make, avec la même boîte Gmail et le même Journal ; Make ne décide rien, il constate le clic du recruteur et prévient le candidat. »*
+Réglage pour la démo : « Exécuter une fois » juste après le clic (résultat en 3 secondes). *Pourquoi pas toutes les minutes en permanence : un passage à vide coûte 4 opérations, soit environ 5 800 par jour.*
+
+### 6 bis.2 Comment Make sait qu'un recruteur a cliqué
+
+Nouveau champ **« Dernier statut notifié »** (table Candidatures, texte, `fldg8YGObr8xTqxRn`), écrit **seulement par Make**.
+- Statut ≠ Dernier statut notifié → un humain a changé le statut et Make ne l'a pas encore traité.
+- Dernier statut notifié = l'**ancien statut** écrit au Journal.
+- Make note le nouveau statut **avant** d'envoyer l'e-mail : un 2ᵉ passage ne renvoie jamais le même e-mail (vérifié : 3ᵉ exécution du test = 0 envoi).
+- Initialisé le 02/12 avec le statut actuel des 10 dossiers : aucun e-mail n'est parti au premier passage.
+- Autre champ ajouté : **« Prénom candidat »** (recherche dans Candidats, `flduRWSHBeHaMsiBw`) pour « Bonjour Chloé ».
+
+### 6 bis.3 Modules
+
+| N° | Module (nom affiché dans Make) | Ce qu'il fait | Pourquoi (phrase pour le jury) |
+|---|---|---|---|
+| 1 | Réglage : boîte de test | `boiteTest` = `nadinebernard0309+p5test@gmail.com` | Une seule ligne à changer pour la boîte de démo. |
+| 2 | Chercher les dossiers dont le statut a changé | Formule : `AND({Statut}!=BLANK(), {Statut}!={Dernier statut notifié}, NOT(AND({Statut}='Clôturé – Non retenu', {Motif de refus communiqué}=BLANK())))`, 20 maximum | Un **Non retenu sans motif** n'est pas pris : aucun refus ne part tant qu'un humain n'a pas choisi le motif (la fiche affiche « ⚠ Choisir le motif de refus communiqué »). Dès que le motif est choisi, l'e-mail part au passage suivant. |
+| 3 | Préparer le message | Variables : numéro, ancien, nouveau, `demo` (adresse en @example.com ?), destinataire, prénom, intitulé, événement, objet, phrase du motif | Tout est calculé une fois, puis réutilisé : l'objet du Journal est le même que celui de l'e-mail. |
+| 4 | Statut qui demande un e-mail ? (routeur) | Route 1 : CV en cours d'étude, Entretien proposé, Clôturé – Retenu, Clôturé – Non retenu. Route 2 : les autres. | |
+| 5 | 1) Noter le statut comme traité | Dernier statut notifié = nouveau statut | Anti-doublon : écrit **avant** l'envoi. |
+| 6 | 2) Journal : la décision du recruteur | Événement `CV lu` / `Invitation envoyée` / `Clôture – Retenu` / `Clôture – Non retenu`, **Acteur = Recruteur**, Ancien statut, Nouveau statut, lien au dossier | Le Journal montre que la décision vient d'un humain. |
+| 7 | 3) E-mail au candidat | Gmail (connexion 12778212). Adresse en `@example.com` → **boîte de test**, objet préfixé « [Démo] » et phrase d'avertissement en tête | Les dossiers de démo sont fictifs : sans redirection, aucun e-mail ne serait visible devant le jury. Aucun envoi vers une adresse inexistante. |
+| 8 | 4) Journal : « E-mail envoyé » | Acteur Make (automatique), ancien et nouveau statut, objet, « envoyé au candidat » ou « à la boîte de test » | Aucune adresse e-mail écrite au Journal (minimisation). |
+| 9-10 | Route 2 : noter le statut ; Journal « Statut modifié » | Sans e-mail. Journal seulement s'il y avait un ancien statut (pas pour un dossier tout juste créé par W2). Acteur « Candidat » pour Rendez-vous confirmé, sinon « Recruteur ». | Un retour en arrière (ex. « Dossier reçu ») laisse une trace. |
+
+### 6 bis.4 Les e-mails (matrice du dictionnaire §2 et §9)
+
+| Statut | Objet | Contenu |
+|---|---|---|
+| CV en cours d'étude | Votre CV est entre les mains de l'équipe | « Une personne de l'équipe recrutement vient de lire votre CV pour le poste … » · « Vous recevrez une réponse par e-mail ; vous pouvez suivre l'avancement dans « Mon suivi ». » |
+| Entretien proposé | Invitation à un entretien – {intitulé} | « Nous souhaitons vous rencontrer pour le poste … » · « Choisissez votre créneau dans « Mon suivi »… les places sont limitées. » · **« Cette invitation n'implique pas une décision d'embauche. »** · bouton « Choisir mon créneau dans Mon suivi » → `https://magic-talents.vercel.app/#/suivi?n=DLP-XXXX` |
+| Clôturé – Retenu | Bonne nouvelle pour votre candidature | « Votre candidature au poste … est retenue. » · « L'équipe vous contacte sous peu pour la suite (contrat, date d'arrivée). » |
+| Clôturé – Non retenu (seulement avec un motif choisi) | Réponse à votre candidature – {intitulé} | « Nous ne pouvons pas donner une suite favorable à votre candidature au poste … cette fois-ci. » · **phrase liée au motif** (§9 ; rien pour « Sans motif communiqué ») · « Merci pour le temps que vous avez consacré à votre candidature. **Nos autres offres restent ouvertes à votre candidature.** » · « Vos données sont conservées 12 mois puis supprimées ; vous pouvez demander leur suppression avant. » |
+| Tous | | N° de dossier, lien vers Mon suivi, signature, bandeau « Projet pédagogique fictif – The Bridge, sans lien avec The Walt Disney Company. » |
+
+### 6 bis.5 Pannes prévues
+
+| Où | Ce qui se passe |
+|---|---|
+| Lecture des dossiers (2) | Journal « Erreur » « S5 Statuts – lecture des dossiers impossible, aucun e-mail envoyé » ; rien n'est modifié ; le prochain passage réessaie. |
+| Noter le statut (5) | Journal « Erreur » ; rien n'est envoyé ; le dossier sera repris au passage suivant. |
+| Journal (6) | Ignoré : l'e-mail part quand même. |
+| E-mail (7) | Journal « Erreur » « e-mail non envoyé pour DLP-… : … À renvoyer à la main », avec ancien et nouveau statut. Pas de nouvel essai automatique (le statut est déjà noté) : on évite 60 lignes d'erreur par heure. |
+
+### 6 bis.6 Test du 02/12 (DLP-0007, accord de Nadine dans la demande E09)
+
+| Étape | Résultat |
+|---|---|
+| Exécution à vide (aucun clic) | Succès, 0 dossier trouvé, 4 opérations |
+| Statut DLP-0007 → CV en cours d'étude (ce que fait le bouton CV LU), puis « Exécuter » | Succès, 3,0 s, 7 opérations. Journal **33** « CV lu » (Recruteur, Dossier reçu → CV en cours d'étude) et **34** « E-mail envoyé » (« [Démo] Votre CV est entre les mains de l'équipe », boîte de test) |
+| Statut → Entretien proposé (bouton INVITER), puis « Exécuter » | Succès, 2,9 s, 7 opérations. Journal **35** « Invitation envoyée » (CV en cours d'étude → Entretien proposé) et **36** « E-mail envoyé » (« [Démo] Invitation à un entretien – Employé(e) de service – Hôtellerie (F/H/NB) ») |
+| 3ᵉ exécution sans changement | 0 envoi, aucune ligne au Journal : pas de doublon |
+| Remise en état | DLP-0007 remis en « Dossier reçu » **avec** Dernier statut notifié = « Dossier reçu » (par Claude, connecteur), donc sans e-mail ni ligne Journal ; exécution de contrôle : 0 envoi. Action attendue : « → Lire le CV puis cliquer CV LU ». Lignes Journal 33 à 36 gardées (on n'efface jamais le Journal). |
+| Non testé | Retenu et Non retenu (pas de dossier de démo à clôturer avant la soutenance). Le filtre « Non retenu sans motif » est vérifié par la formule seulement. |
+
+**Pour la démo (scénario B)** : clic CV LU sur DLP-0007 → Make, S5, « Exécuter une fois » → Gmail (boîte de test) → fiche dossier, historique : « CV lu » + « E-mail envoyé ». Même chose avec INVITER sur DLP-0005. Avant chaque répétition : demander à Claude de remettre DLP-0007 et DLP-0005 dans leur état de départ (statut **et** Dernier statut notifié).
+Coût : 4 opérations par passage à vide, 7 par dossier traité.
+
 ## 7. Erreurs : ce que reçoit le site
 
 | Cas | Réponse de Make | Ce que voit le candidat |
@@ -246,3 +316,7 @@ Toutes les lignes « Erreur » de S6 commencent par « S6 Purge RGPD – » et n
 - **S6 – règle des 8 jours (dossiers Incomplets) pas encore dans S6** : prévue dans `etape1-base-airtable.md` (vue « Complément expiré », lendemain de la date limite). À ajouter avec W6 ; attention : DLP-0001 (limite 08/12, 14 h 35) ne doit pas être supprimé avant la démo.
 - **S6 – garde-fou n° 1 non provoqué en vrai** : il faudrait fausser la vue, ce qui met les données de démo en danger. Preuve donnée par l'historique d'exécution (module 3 : `plusDe12Mois = true` pour le 15/10/2025) et par la formule. Test possible après la soutenance sur une copie de la base.
 - **S6 – corbeille Airtable** : une ligne supprimée peut rester restaurable quelque temps dans Airtable (selon l'offre) ; à vérifier et à dire honnêtement au jury si la question vient.
+- **S5 – Retenu et Non retenu non testés en vrai** : à tester sur un dossier de test (ex. créé par W2 avec un alias `+e09`) puis supprimé avec l'accord de Nadine.
+- **S5 – le 08/12** : au choix, garder « Exécuter une fois » (recommandé) ou passer la planification à « toutes les minutes » de 13 h à 18 h (≈ 1 200 opérations), puis la remettre « à la demande ».
+- **S5 – W4 (E10)** : quand le candidat réserve, W4 devra écrire aussi « Dernier statut notifié » = « Rendez-vous confirmé » (sinon S5 écrirait une 2ᵉ ligne « Statut modifié »).
+- **S5 – mode « confidentiel »** désactivé (l'historique Make montre e-mail et prénom 30 jours) : à activer après la soutenance.
