@@ -123,3 +123,11 @@ Chaque panne rencontrée : symptôme → diagnostic → correction. Sert pour la
 - **Diagnostic** : à la réautorisation, l'écran Google propose des cases à cocher ; la case « Envoyer des e-mails en votre nom » n'était pas cochée. La connexion existait, mais sans le droit d'envoyer.
 - **Correction** : Nadine a réautorisé la connexion en cochant **toutes** les cases. Retest : DLP-0014 (accusé de réception) et DLP-0015 (« une pièce manque ») bien reçus, lignes Journal « E-mail envoyé ».
 - **Ce que la panne prouve** : la route d'erreur de l'e-mail a joué son rôle : le dossier du candidat est resté complet et la panne est tracée au Journal, reliée au dossier.
+
+## Panne S6 (préparée pour la soutenance) – la vue « À purger » se trompe
+- **Symptôme** : au Journal, une ligne « Erreur » : « S6 Purge RGPD – garde-fou : la vue « Candidats _ A purger » contient une fiche dont le dernier contact date de moins de 12 mois (ou est vide). Elle n'a PAS été supprimée. »
+- **Diagnostic** : la formule « À purger » (ou le filtre de la vue) a été modifiée, ou la « Date du dernier contact » est vide. Make recalcule lui-même les 12 mois (module 3) et refuse de supprimer.
+- **Correction** : remettre la formule `IF(AND({Date de purge prévue}, IS_BEFORE({Date de purge prévue}, TODAY())), "Oui", "Non")` et le filtre « À purger = Oui » ; compléter la date vide. La fiche sera traitée la nuit suivante si elle est vraiment à purger.
+- **Ce que la panne prouve** : deux garde-fous indépendants (la vue d'Airtable et le calcul de Make) ; 50 suppressions au maximum par nuit.
+- **Test du 02/12 (E07)** : aucune panne rencontrée ; purge réelle réussie du premier coup (voir `scenarios-make.md` §6.3).
+
