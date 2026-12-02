@@ -169,6 +169,17 @@ Pourquoi cet ordre (phrases pour le jury) :
 | W2 e-mails réels (accord de Nadine) | `DLP-0014` Prioritaire 10/10 → « Magic Talents – Candidature DLP-0014 bien reçue » ; `DLP-0015` sans CV → « Candidature DLP-0015 – une pièce manque » ; lignes Journal « E-mail envoyé » |
 | Nettoyage (accord de Nadine) | DLP-0011 à 0015 et les 3 candidats de test supprimés ; les lignes Journal 15 à 28 sont gardées (on n'efface jamais le Journal). Prochain dossier : **DLP-0016**. |
 
+**Tests E06 (02/12), depuis le site en ligne, webhooks branchés dans le site :**
+
+| Test | Résultat |
+|---|---|
+| W1 (page d'accueil, sans paramètre) | 3 offres, 0,8 s ; badge « Make : 3/4 services connectés » |
+| W3 DLP-0002 + karim.haddad@example.com / faux e-mail | Karim, « Entretien proposé », 3 créneaux (2,3 s) / « Dossier introuvable » (0,7 s) |
+| `?panne=1` · `?panne=w2` · `?demo=1` | Aucun appel à Make (sauf W1 en `?panne=w2`, normal) ; messages de panne et saisie conservée ; démo complète avec réservation |
+| **W2 de bout en bout** (accord de Nadine) : formulaire en 3 étapes, OFF-HOT-01, alias `+e06`, petit CV PDF | `DLP-0016` en 5,1 s, Dossier reçu, Prioritaire 10/10, `CV_DLP-0016.pdf` ; Journal 29 « Candidature reçue », 30 « Présélection calculée », 31 « E-mail envoyé » |
+| Lien « Suivre mon dossier » de l'e-mail, ouvert sur le téléphone de Nadine | N° pré-rempli, frise « Dossier reçu » : OK |
+| Nettoyage (accord de Nadine) | DLP-0016 et le candidat « Test Essai » supprimés ; Journal 29 à 31 gardé. Prochain dossier : **DLP-0017**. |
+
 ## 8. Anciens éléments du compte
 
 **Fait le 02/12 avec l'accord de Nadine** : les 4 webhooks sans scénario ont été supprimés ; les 12 anciens scénarios ont été rangés dans le dossier « Archives formation » (id 424401), sans être modifiés ni activés ; les deux « Integration Webhooks » s'appellent désormais « Decathlon – Hopper (webhook + Airtable + Gmail) » et « Exercice – Webhook + agent IA ». Connexions en double (13 Airtable, 3 Gmail) : à nettoyer après la soutenance.
