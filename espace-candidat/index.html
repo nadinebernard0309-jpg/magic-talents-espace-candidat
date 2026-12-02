@@ -264,6 +264,12 @@ form h2:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
 /* Pied de page : fond #333333, texte blanc (12,6:1) */
 footer.site{background:var(--texte);color:var(--blanc);font-size:.85rem}
 footer.site .btn-lien{color:var(--blanc)}
+footer.site .lien-pied{color:var(--blanc);font-weight:700}  /* lien « Vos données » : blanc sur #333 (12,6:1) */
+
+/* Page « Vos données » : blocs empilés, lignes pas trop longues pour rester lisibles */
+.page-texte{max-width:780px;display:flex;flex-direction:column;gap:1rem}
+.page-texte .bloc h2{margin-top:0}
+.page-texte p{margin:.4rem 0}
 footer .int{max-width:1100px;margin:0 auto;padding:1.4rem 1.2rem;display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;align-items:center}
 /* Badge du mode (démo / Make / panne) : chaque badge a son propre fond clair */
 .mode{display:inline-flex;align-items:center;gap:.4rem;padding:.25rem .65rem;font-weight:700;font-size:.8rem}
@@ -317,6 +323,7 @@ footer .int{max-width:1100px;margin:0 auto;padding:1.4rem 1.2rem;display:flex;fl
   <div class="int">
     <div>Magic Talents · portail fictif réalisé dans le cadre du Projet 5 (The Bridge), sans lien avec The Walt Disney Company. Aucune offre réelle, aucun engagement de recrutement.</div>
     <div style="display:flex;gap:.8rem;align-items:center;flex-wrap:wrap">
+      <a href="#/donnees" class="lien-pied">Vos données</a>
       <span id="mode" class="mode demo">Mode démo</span>
       <button type="button" class="btn-lien btn" id="reset-demo" hidden>Réinitialiser la démo</button>
     </div>
@@ -328,19 +335,20 @@ footer .int{max-width:1100px;margin:0 auto;padding:1.4rem 1.2rem;display:flex;fl
 
 <script>
 /* =====================================================================
-   CONFIGURATION — à compléter à l'étape 4 (Make)
-   Laisser une URL vide = ce service fonctionne en mode démo (données locales).
-   Aucune clé API ici : le site ne parle qu'aux webhooks Make.
+   CONFIGURATION — adresses des webhooks Make (branchées en E06, 02/12)
+   Une URL remplie = le site appelle Make. Une URL vide = ce service reste en mode démo.
+   Ces adresses ne sont PAS des clés secrètes : elles déclenchent un scénario, et Make
+   revérifie tout ce qu'il reçoit. Aucune clé API Airtable ici : seul Make parle à Airtable.
    ===================================================================== */
 /* Typographie : dans tous les textes, l'espace après « et avant » est une ESPACE INSÉCABLE
    (invisible dans le code). Elle empêche un guillemet de passer seul à la ligne suivante.
    En ajoutant un texte entre guillemets, la taper avec Alt+0160 (Windows) ou copier un « » existant. */
 const CONFIG = {
   WEBHOOKS: {
-    offres:      "",  // W1 – lire les offres ouvertes
-    candidature: "",  // W2 – nouvelle candidature
-    suivi:       "",  // W3 – suivi (n° dossier + e-mail)
-    reservation: ""   // W4 – réservation d'un créneau
+    offres:      "https://hook.eu1.make.com/u2bpq66n0dg8zcwfblb4ihxrn0f3tm54",  // W1 – lire les offres ouvertes (scénario 8917069)
+    candidature: "https://hook.eu1.make.com/7gx3whboouw75ywrersihn4pej7luwto",  // W2 – nouvelle candidature (scénario 8927751)
+    suivi:       "https://hook.eu1.make.com/6q8oovjk1dvkfitgc5eqqywrgdiuw1wp",  // W3 – suivi, N° de dossier + e-mail (scénario 8917216)
+    reservation: ""   // W4 – réservation d'un créneau : pas encore construit dans Make (reste en démo)
   },
   DELAI_MAX_MS: 12000,      // au-delà : message d'erreur « le service met trop de temps »
   DELAI_MAX_W2_MS: 20000,   // W2 a plus de temps : le CV (jusqu'à 2 Mo) doit être envoyé puis déposé dans Airtable
@@ -364,8 +372,9 @@ const NIVEAUX = [
 ];
 
 /* Paramètres d'URL utiles en soutenance :
-   ?demo=1  → force le mode démo même si les webhooks sont renseignés
-   ?panne=1 → simule une panne de Make (pour montrer les messages d'erreur)
+   (rien)   → le site appelle Make pour W1, W2 et W3 (fonctionnement réel)
+   ?demo=1  → force le mode démo même si les webhooks sont renseignés (aucun appel à Make)
+   ?panne=1 → simule une panne de Make (pour montrer les messages d'erreur) ; Make n'est PAS appelé
    ?panne=w2 → seule la candidature (W2) tombe en panne : on peut remplir le formulaire
                et montrer que la saisie est conservée après l'échec de l'envoi (E03c) */
 const PARAMS = new URLSearchParams(location.search);
@@ -557,25 +566,34 @@ const API = {
     if (estLive("offres")) return (await appelerMake("offres", {})).offres;
     return simulerDemo(() => DEMO_OFFRES);
   },
-  /* W2 */
+  /* W2 — renvoie { numeroDossier, piecesManquantes }, exactement comme Make. */
   async candidature(c){
-    if (estLive("candidature")) return (await appelerMake("candidature", c)).numeroDossier;
+    if (estLive("candidature")) {
+      const rep = await appelerMake("candidature", c);
+      return { numeroDossier: rep.numeroDossier, piecesManquantes: rep.piecesManquantes || [] };
+    }
     return simulerDemo(() => {
-      // En démo, on refait les mêmes contrôles que Make (étape 1 et 2 de W2).
+      // En démo, on refait les contrôles de Make, dans le même ordre (scenarios-make.md §4.1) :
+      // FICHIER_TYPE → FICHIER_TROP_LOURD → OFFRE_FERMEE → DOUBLON.
       const email = normaliserEmail(c.email);
-      if (!c.cv) throw new ErreurService("INVALIDE", "CV manquant");
-      if (c.cv.type !== "application/pdf" || !c.cv.contenu.startsWith("JVBERi"))
+      if (c.cv && (c.cv.type !== "application/pdf" || !c.cv.contenu.startsWith("JVBERi")))
         throw new ErreurService("FICHIER_TYPE", "Pas un PDF");
-      if (c.cv.taille > CONFIG.TAILLE_MAX_CV)
+      if (c.cv && c.cv.taille > CONFIG.TAILLE_MAX_CV)
         throw new ErreurService("FICHIER_TROP_LOURD", "Plus de 2 Mo");
+      if (!DEMO_OFFRES.some(o => o.id === c.offreId && o.ref === c.offreRef))
+        throw new ErreurService("OFFRE_FERMEE", "Offre inconnue ou fermée");
       if (etatDemo.dossiers.some(d => d.email === email && d.offre === c.offreId && !estCloture(d.statut)))
         throw new ErreurService("DOUBLON", "Candidature déjà en cours");
+      // Sans CV, Make ne refuse pas : il crée un dossier « Incomplet » (le CV pourra être ajouté
+      // pendant 8 jours, W6). La démo fait pareil (décision du 02/12). Le formulaire, lui, exige
+      // toujours le CV : ce cas sert à la démo W6 et à rester fidèle à Make.
+      const piecesManquantes = c.cv ? [] : ["CV"];
       const max = Math.max(...etatDemo.dossiers.map(d => parseInt(d.numero.slice(4), 10)));
       const numero = "DLP-" + String(max + 1).padStart(4, "0");
       // On ne garde pas le contenu des PDF dans le navigateur : seulement le dossier.
-      etatDemo.dossiers.push({ numero, email, prenom: c.prenom, offre: c.offreId, statut: "Dossier reçu", piecesManquantes: [] });
+      etatDemo.dossiers.push({ numero, email, prenom: c.prenom, offre: c.offreId, statut: "Dossier reçu", piecesManquantes });
       sauverEtatDemo();
-      return numero;
+      return { numeroDossier: numero, piecesManquantes };
     }, "candidature");
   },
   /* W3 */
@@ -601,6 +619,13 @@ const API = {
   async reservation(numero, email, creneauId){
     const req = { numeroDossier: normaliserNumero(numero), email: normaliserEmail(email), creneauId };
     if (estLive("reservation")) return (await appelerMake("reservation", req)).rendezVous;
+    // Le suivi lit le vrai dossier dans Airtable, mais W4 n'existe pas encore dans Make :
+    // une réservation « de démo » afficherait « C'est réservé ! » alors que rien ne change
+    // dans Airtable. On préfère le dire clairement au candidat.
+    if (estLive("suivi")) {
+      await attendre(CONFIG.LATENCE_DEMO_MS);
+      throw new ErreurService("RESERVATION_FERMEE", "W4 pas encore branché");
+    }
     return simulerDemo(() => {
       const d = etatDemo.dossiers.find(x => x.numero === req.numeroDossier && x.email === req.email);
       if (!d) throw new ErreurService("INTROUVABLE", "Dossier introuvable");
@@ -614,7 +639,15 @@ const API = {
   }
 };
 
-/* Messages d'erreur compréhensibles par un candidat */
+/* Messages d'erreur compréhensibles par un candidat.
+   Codes renvoyés par Make (vérifié en E06) :
+   - W1 offres      : INDISPONIBLE
+   - W2 candidature : INVALIDE, FICHIER_TYPE, FICHIER_TROP_LOURD, OFFRE_FERMEE, DOUBLON, INDISPONIBLE
+   - W3 suivi       : INTROUVABLE, INDISPONIBLE (TROP_ESSAIS prévu en E12)
+   Codes fabriqués par le site : DELAI (trop long), RESEAU (pas de connexion), REPONSE (réponse illisible),
+   RESERVATION_FERMEE (W4 pas encore branché).
+   INDISPONIBLE, RESEAU, REPONSE et tout code inconnu tombent dans le message final « Service
+   momentanément indisponible » : un candidat n'a pas besoin de savoir quelle pièce est en panne. */
 function messageErreur(err, contexte){
   const c = err && err.code;
   if (c === "INTROUVABLE") return { titre: "Dossier introuvable", texte: "Ce numéro de dossier et cette adresse e-mail ne correspondent à aucune candidature. Vérifiez les deux informations (elles figurent dans l'e-mail d'accusé de réception)." };
@@ -625,6 +658,7 @@ function messageErreur(err, contexte){
   if (c === "FICHIER_TROP_LOURD") return { titre: "Fichier trop lourd", texte: "Le CV ne doit pas dépasser 2 Mo. Réduisez la taille du PDF (export « taille réduite ») puis réessayez." };
   if (c === "OFFRE_FERMEE") return { titre: "Cette offre vient d'être fermée", texte: "Elle n'accepte plus de candidatures. Vos réponses sont conservées sur cette page : consultez les autres offres ouvertes." };
   if (c === "TROP_ESSAIS") return { titre: "Trop d'essais", texte: "Pour protéger les dossiers, les recherches sont limitées. Réessayez dans une heure." };
+  if (c === "RESERVATION_FERMEE") return { titre: "La réservation en ligne n'est pas encore ouverte", texte: "Votre invitation est bien enregistrée. L'équipe recrutement vous contacte par e-mail pour fixer le créneau de votre entretien." };
   if (c === "CRENEAU_PRIS") return { titre: "Ce créneau vient d'être réservé", texte: "Un autre candidat l'a choisi juste avant vous. La liste a été mise à jour : choisissez un autre créneau." };
   if (c === "DELAI") return { titre: "Le service met trop de temps à répondre", texte: "Rien n'a été perdu" + (contexte === "form" ? " : vos réponses sont conservées sur cette page" : "") + ". Réessayez dans un instant." };
   return { titre: "Service momentanément indisponible", texte: "Nous n'arrivons pas à joindre le service de recrutement" + (contexte === "form" ? ". Vos réponses sont conservées sur cette page" : "") + ". Réessayez dans quelques minutes." };
@@ -922,7 +956,9 @@ async function vuePostuler(ref){
               <span>J'accepte que mes données soient utilisées uniquement pour traiter ma candidature. Elles sont conservées 12 mois après ma dernière candidature, puis supprimées. <span class="obligatoire">*</span></span></label>
             <span class="erreur-champ" id="err-consentement"></span>
           </div>
-          <p class="note" style="margin:0 0 1rem">Nous ne demandons ni photo, ni date de naissance, ni situation familiale : seules les informations utiles au recrutement sont collectées. Des règles visibles signalent ce qui manque ; une personne de l'équipe recrutement lit chaque dossier et décide.</p>
+          <p class="note" style="margin:0 0 1rem">Nous ne demandons ni photo, ni date de naissance, ni situation familiale : seules les informations utiles au recrutement sont collectées. Des règles visibles signalent ce qui manque ; une personne de l'équipe recrutement lit chaque dossier et décide.
+            <!-- Ouvert dans un nouvel onglet : le candidat garde son formulaire rempli sous les yeux. -->
+            <a href="#/donnees" target="_blank" rel="noopener">En savoir plus : vos données et comment votre dossier est lu<span class="sr-only"> (s'ouvre dans un nouvel onglet)</span></a></p>
           </section>
 
           <!-- Boutons : « Retour » ne vérifie rien (on peut toujours revenir en arrière).
@@ -1090,9 +1126,9 @@ async function vuePostuler(ref){
       cv                                                 // plus de champ « lettre » depuis la v1.4
     };
     try {
-      const numero = await API.candidature(candidature);
+      const rep = await API.candidature(candidature);
       delete brouillons[o.ref];
-      vueConfirmation(numero, candidature, o);
+      vueConfirmation(rep.numeroDossier, candidature, o, rep.piecesManquantes);
     } catch (err) {
       const m = messageErreur(err, "form");
       const bouton = err.code === "DOUBLON" ? `<p style="margin-top:.6rem"><a class="btn btn-primaire" href="#/suivi">Aller à « Mon suivi »</a></p>` : "";
@@ -1240,7 +1276,12 @@ function validerChamp(form, nom){
 /* =====================================================================
    VUE 4 — Confirmation
    ===================================================================== */
-function vueConfirmation(numero, c, o){
+function vueConfirmation(numero, c, o, piecesManquantes){
+  // Dossier « Incomplet » (Make a répondu piecesManquantes: ["CV"]) : on le dit tout de suite.
+  const manque = Array.isArray(piecesManquantes) && piecesManquantes.length
+    ? alerteHtml("attention", "Il manque : " + piecesManquantes.join(", "),
+        "Votre candidature est enregistrée, mais elle ne pourra être étudiée qu'avec cette pièce. Sans mise à jour sous 8 jours, elle sera supprimée. L'e-mail reçu indique comment l'ajouter.")
+    : "";
   sessionSuivi = { numero, email: c.email }; // pré-remplit « Mon suivi » pendant cette visite
   afficher(`
     <section class="bloc confirm">
@@ -1250,6 +1291,7 @@ function vueConfirmation(numero, c, o){
       <p style="margin-bottom:.2rem">Votre numéro de dossier</p>
       <div class="dossier" id="num-dossier">${esc(numero)}</div>
       <p><button type="button" class="btn btn-lien" id="copier">Copier le numéro</button></p>
+      ${manque}
       ${alerteHtml("info", "Notez-le précieusement", `Avec ce numéro et votre e-mail (${c.email}), vous suivez votre dossier dans « Mon suivi ». Un e-mail d'accusé de réception vous est aussi envoyé.`)}
       <h2 style="font-size:1.1rem">La suite</h2>
       <ol>
@@ -1483,7 +1525,78 @@ function afficherDossier(d, messageEnTete){
 }
 
 /* =====================================================================
-   ROUTEUR (#/, #/offre/REF, #/postuler/REF, #/suivi)
+   VUE 6 — Vos données (RGPD, E06)
+   Page d'information, sans appel à Make. Chaque phrase doit rester VRAIE :
+   si une règle change (durée, champ, rôle), on corrige ce texte en même temps.
+   Sources : dictionnaire-donnees.md §1 (champs), §7 (Incomplet 8 jours), §8 (score, mobilité).
+   ===================================================================== */
+function vueDonnees(){
+  majMenu("");
+  afficher(`
+    <h2 class="section">Vos données</h2>
+    <p class="sous">Ce que nous collectons quand vous postulez, pourquoi, combien de temps, et comment votre dossier est lu.</p>
+    <div class="page-texte">
+      <section class="bloc" aria-labelledby="d-collecte">
+        <h2 id="d-collecte">Ce que nous demandons, et pourquoi</h2>
+        <p>Nous ne demandons que ce qui sert à étudier votre candidature (principe de minimisation).</p>
+        <ul>
+          <li><strong>Prénom, nom, e-mail</strong> : vous identifier et vous écrire. L'e-mail sert aussi, avec votre numéro de dossier, à suivre votre candidature.</li>
+          <li><strong>Téléphone</strong> : vous joindre pour organiser l'entretien.</li>
+          <li><strong>Ville</strong> (pas l'adresse) : parler trajet et logement en entretien. Elle n'entre jamais dans l'ordre de lecture des dossiers.</li>
+          <li><strong>Disponibilités, date de début, niveaux de français et d'anglais, prérequis du poste</strong> : comparer vos réponses à ce que le poste demande.</li>
+          <li><strong>Réponse sur la mobilité</strong> : préparer l'entretien. Elle ne change pas l'ordre de lecture de votre dossier.</li>
+          <li><strong>CV et message de motivation</strong> : lus par une personne de l'équipe recrutement.</li>
+        </ul>
+      </section>
+
+      <section class="bloc" aria-labelledby="d-jamais">
+        <h2 id="d-jamais">Ce que nous ne demandons jamais</h2>
+        <p>Photo, âge ou date de naissance, sexe, nationalité, origine, adresse précise, situation familiale, état de santé, religion ou convictions. Ces informations n'ont rien à voir avec votre capacité à faire le travail. Inutile aussi de les mettre sur votre CV.</p>
+      </section>
+
+      <section class="bloc" aria-labelledby="d-lecture">
+        <h2 id="d-lecture">Comment votre dossier est lu</h2>
+        <ul>
+          <li><strong>Des règles fixées par une personne.</strong> Pour chaque offre, l'équipe recrutement indique ce que le poste demande vraiment (disponibilités, niveaux de langue, prérequis). Ces exigences sont affichées sur l'offre, avant que vous postuliez.</li>
+          <li><strong>Un score qui range, sans refuser.</strong> Vos réponses sont comparées à ces exigences par un calcul simple, sur 10. Ce score sert seulement à choisir dans quel ordre l'équipe lit les dossiers. Il ne refuse personne et aucun dossier ne sort de la liste. Le calcul ne regarde jamais votre ville, votre âge, votre message de motivation ni les autres langues parlées.</li>
+          <li><strong>Aucune intelligence artificielle ne lit votre CV.</strong> Le calcul utilise uniquement les réponses que vous avez cochées dans le formulaire.</li>
+          <li><strong>La décision est toujours prise par une personne.</strong> Inviter à un entretien, retenir ou ne pas retenir une candidature : c'est toujours un membre de l'équipe recrutement qui décide, après avoir lu le dossier.</li>
+        </ul>
+        <p class="note">Vous êtes informé(e) de ces méthodes avant de postuler, comme le prévoit l'article L1221-8 du Code du travail.</p>
+      </section>
+
+      <section class="bloc" aria-labelledby="d-consentement">
+        <h2 id="d-consentement">Votre accord</h2>
+        <p>Avant d'envoyer votre candidature, vous cochez une case pour accepter que vos données servent uniquement à traiter votre candidature. Sans cet accord, la candidature n'est pas envoyée. Vous pouvez le retirer à tout moment en demandant la suppression de vos données (voir plus bas).</p>
+      </section>
+
+      <section class="bloc" aria-labelledby="d-duree">
+        <h2 id="d-duree">Combien de temps nous gardons vos données</h2>
+        <ul>
+          <li><strong>12 mois</strong> après votre dernière candidature. Sans nouvelle candidature pendant ce temps, vos données et vos fichiers sont <strong>supprimés automatiquement</strong>.</li>
+          <li><strong>Dossier incomplet</strong> (CV manquant) : vous avez <strong>8 jours</strong> pour ajouter la pièce. Sans mise à jour, la candidature est supprimée. Ce n'est pas une décision sur votre profil : c'est le nettoyage d'un dossier jamais terminé, annoncé dans l'e-mail que vous recevez.</li>
+        </ul>
+      </section>
+
+      <section class="bloc" aria-labelledby="d-droits">
+        <h2 id="d-droits">Vos droits et à qui écrire</h2>
+        <p>Vous pouvez à tout moment :</p>
+        <ul>
+          <li><strong>consulter</strong> vos données (droit d'accès) ;</li>
+          <li><strong>les corriger</strong> si elles sont fausses (droit de rectification) ;</li>
+          <li><strong>les faire supprimer</strong> (droit à l'effacement).</li>
+        </ul>
+        <p>Écrivez à l'équipe recrutement : <strong>donnees@magic-talents.example</strong>, en indiquant votre numéro de dossier. Vous recevez une réponse sous un mois. Si la réponse ne vous convient pas, vous pouvez vous adresser à la CNIL (cnil.fr).</p>
+        <p class="note">Projet pédagogique fictif : cette adresse n'existe pas. Dans un vrai portail, ce serait l'adresse du service recrutement ou du délégué à la protection des données.</p>
+      </section>
+
+      <p><a class="btn btn-primaire" href="#/">Voir les offres</a></p>
+    </div>
+  `, "Vos données");
+}
+
+/* =====================================================================
+   ROUTEUR (#/, #/offre/REF, #/postuler/REF, #/suivi, #/donnees)
    ===================================================================== */
 function router(){
   const h = location.hash.replace(/^#/, "") || "/";
@@ -1493,6 +1606,7 @@ function router(){
   if (p[0] === "offre" && p[1]) return vueDetail(p[1]);
   if (p[0] === "postuler" && p[1]) return vuePostuler(p[1]);
   if (p[0] === "suivi") return vueSuivi(q.get("n") || "");
+  if (p[0] === "donnees") return vueDonnees();
   return vueOffres();
 }
 window.addEventListener("hashchange", router);

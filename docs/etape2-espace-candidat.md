@@ -12,6 +12,7 @@ Référence des noms et des valeurs : `docs/dictionnaire-donnees.md`. **Airtable
 | `#/postuler/OFF-ACC-01` | Candidature | Voir « Formulaire » ci-dessous |
 | (après envoi) | Confirmation | N° de dossier en grand + bouton copier, prochaines étapes, lien « Suivre mon dossier » |
 | `#/suivi` | Mon suivi | N° de dossier + e-mail → frise à 5 étapes → choix de créneau **seulement si « Entretien proposé »** |
+| `#/donnees` | Vos données (E06) | Données demandées et pourquoi, ce qui n'est jamais demandé, « Comment votre dossier est lu » (règles humaines, score qui range sans refuser, aucune IA sur le CV, décision humaine, art. L1221-8), accord, 12 mois / Incomplet 8 jours, droits et à qui écrire. Lien dans le pied de page et sous la case de consentement (nouvel onglet : le formulaire reste ouvert). |
 
 ## Formulaire en 3 étapes (aligné sur W2 ; découpé en E03c)
 « Environ 5 minutes, en 3 étapes » est annoncé en haut, au-dessus d'une barre de progression à 3 segments (fait = lavande, en cours = violet, à venir = gris).
@@ -71,24 +72,25 @@ Pour la montrer au jury : ouvrir la console sur « Mon suivi » et taper `affich
 
 ## Modes (badge en pied de page)
 - **Mode démo** : une URL de webhook vide → données locales recopiées d'Airtable (offres avec leurs exigences, 10 créneaux, DLP-0001 à DLP-0010 dans leur état de départ du 01/12). Les nouvelles candidatures (DLP-0011…) et les réservations sont gardées dans le navigateur (boîte `magicTalents.demo.v2` ; le contenu des PDF n'est pas gardé). Le bouton « Réinitialiser la démo » remet tout à zéro.
-- **Connecté à Make** : coller les URLs dans `CONFIG.WEBHOOKS` en haut du script, service par service (le badge affiche « Make : 2/4 services connectés »).
+- **Connecté à Make** (par défaut depuis E06, 02/12) : W1, W2, W3 branchés dans `CONFIG.WEBHOOKS` ; W4 vide → badge « Make : 3/4 services connectés ». Tant que W4 manque, « Réserver ce créneau » répond « La réservation en ligne n'est pas encore ouverte » (code site `RESERVATION_FERMEE`) : une réservation de démo afficherait « réservé » sans rien changer dans Airtable.
+- **Démo sans CV** (E06) : comme Make, la démo crée un dossier « Incomplet » (`piecesManquantes: ["CV"]`) au lieu de refuser ; la confirmation affiche « Il manque : CV ». Le formulaire exige toujours le CV (cas réservé à la démo W6).
 - `?demo=1` force la démo (vidéo de secours) ; `?panne=1` simule une panne de Make (les offres ne s'affichent plus) ; `?panne=w2` (E03c) ne met en panne **que l'envoi de la candidature** : on remplit le formulaire et on montre que la saisie est conservée. Les deux se combinent avec la démo : `?demo=1&panne=w2`.
 
 ## Contrat des webhooks
 Version complète et à jour : **`docs/dictionnaire-donnees.md` §4** (W1 à W6). Résumé de ce que le site envoie :
 - W1 `offres` : rien ; reçoit les offres avec `heures`, `salaire`, `horaires`, `logement` et `exigences`.
-- W2 `candidature` : `offreId, offreRef, prenom, nom, email, telephone, ville, disponibilites[], mobilite, dateDebut, francais, anglais, autresLangues, prerequis, motivation, consentement, source: "Portail web", cv: {nom, type, taille, contenu}` → `numeroDossier` (plus de `lettre` depuis E03c).
+- W2 `candidature` : `offreId, offreRef, prenom, nom, email, telephone, ville, disponibilites[], mobilite, dateDebut, francais, anglais, autresLangues, prerequis, motivation, consentement, source: "Portail web", cv: {nom, type, taille, contenu}` → `numeroDossier`, `piecesManquantes` (plus de `lettre` depuis E03c).
 - W3 `suivi` : `numeroDossier, email` → `dossier: { numero, prenom, intitule, statut, etape, rendezVous, creneaux, piecesManquantes }`.
 - W4 `reservation` : `numeroDossier, email, creneauId` → `rendezVous`.
 
 ## Scénario de démo prêt
 1. Offres → Serveur → Postuler : étape 1 (Vous) → étape 2 (cases, mobilité, niveaux, case prérequis) → étape 3 (CV PDF, message) → DLP-0011 affiché.
 2. Mon suivi DLP-0011 → « Dossier reçu ».
-3. Mon suivi DLP-0002 / karim.haddad@example.com → 3 créneaux → réserver → « Rendez-vous confirmé ».
+3. Mon suivi DLP-0002 / karim.haddad@example.com → 3 créneaux → réserver → « Rendez-vous confirmé » (avec `?demo=1` tant que W4 n'est pas branché).
 4. Autres frises : DLP-0005 (CV en cours d'étude), DLP-0001 (Il manque : CV), DLP-0009 (enregistrement en cours = panne W2), DLP-0006 / DLP-0010 (décision).
 5. Erreurs : mauvais e-mail (dossier introuvable), « Continuer » sur une étape vide, fichier non PDF ou > 2 Mo, `?panne=w2` (saisie conservée), `?panne=1`, panne A1 dans la console.
 
 ## Reste à faire
-- Page « Vos données » (RGPD), complément d'un dossier incomplet (W6) dans « Mon suivi ».
+- Complément d'un dossier incomplet (W6) dans « Mon suivi ».
 - Chatbot : emplacement `#chatbot-root` réservé.
-- Branchement des webhooks Make (W1 à W4), puis test avec un vrai PDF de 2 Mo (E05).
+- Brancher W4 (réservation) quand le scénario Make existera ; tester avec un vrai PDF proche de 2 Mo.

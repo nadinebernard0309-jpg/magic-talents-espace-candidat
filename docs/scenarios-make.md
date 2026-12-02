@@ -180,5 +180,5 @@ Pourquoi cet ordre (phrases pour le jury) :
 - Si aucune offre n'est ouverte, W1 doit répondre `offres: []` ; non testé.
 - **W2 – panne du dépôt du CV non provoquée en vrai** : la route est en place (Journal + Commit + vue Panne W2) mais pas déclenchée. Test proposé (E12 ou répétition) : changer un instant le champ du module 15, envoyer une candidature, vérifier la vue Panne W2, remettre le champ.
 - **W2 – mode « confidentiel »** : désactivé pour les tests (on voit les données dans l'historique d'exécution, CV compris). À activer après la soutenance (réglages du scénario) pour ne plus garder les CV dans l'historique Make.
-- **Site, mode démo** : sans CV, la démo du site répond `INVALIDE` alors que Make accepte et crée un dossier Incomplet. Sans effet pour le candidat (le formulaire exige le CV) ; à aligner en E06 si on veut un comportement identique.
-- E06 : coller l'URL W2 dans `CONFIG.WEBHOOKS.candidature`.
+- ~~Site, mode démo sans CV~~ → **aligné en E06 (02/12)** : la démo crée un dossier « Incomplet » avec `piecesManquantes: ["CV"]`, comme Make, et vérifie aussi `OFFRE_FERMEE` dans le même ordre que Make.
+- ~~E06 : coller les URLs~~ → **fait en E06 (02/12)** : W1, W2, W3 branchés dans `CONFIG.WEBHOOKS` ; W4 reste vide. Tant que W4 n'existe pas, « Réserver ce créneau » affiche « La réservation en ligne n'est pas encore ouverte » (code site `RESERVATION_FERMEE`) au lieu d'une fausse réservation de démo.
