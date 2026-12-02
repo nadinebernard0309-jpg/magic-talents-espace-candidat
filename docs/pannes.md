@@ -83,6 +83,29 @@ Chaque panne rencontrée : symptôme → diagnostic → correction. Sert pour la
 - **Correction** : une règle `[hidden]{display:none!important}` en haut du CSS (`hidden` cache désormais toujours), et `allerEtape` ramène tout numéro hors de 1 à 3 dans les bornes.
 - **Leçon** : `hidden` + une classe qui fixe `display` = élément visible. Toujours tester la navigation au clavier seul, étape par étape.
 
+## 01/12 (E04) – W1 renvoie les offres dans un tableau de trop : `[[ … ]]`
+- **Symptôme** : premier vrai appel du webhook W1 : la réponse commence par `{"ok":true,"offres":[[{"id":…`. Le site attend une liste d'offres, il recevrait une liste qui contient une liste.
+- **Diagnostic** : le module « Aggregate to JSON » de Make fabrique **déjà** un tableau `[ … ]` avec toutes les offres. La réponse ajoutait des crochets autour : deux tableaux l'un dans l'autre.
+- **Correction** : la réponse insère le résultat tel quel : `{"ok":true,"offres":{{3.json}}}` (avec `[]` si aucune offre). Retesté : 3 offres, bonne forme.
+- **Leçon** : regarder la réponse brute d'un vrai appel avant de brancher le site.
+
+## 01/12 (E04) – W3 « Scenario failed to initialize » (erreur 500)
+- **Symptôme** : chaque appel du webhook W3 répond 500 « Scenario failed to initialize » ; l'historique Make indique « Scenario validation failed – 5 problem(s) found » et Make désactive le scénario tout seul.
+- **Diagnostic** : en retirant les modules un par un, la cause était dans la formule de recherche : `replace(…; /[^A-Za-z0-9-]/g; …)`. Make n'accepte pas cette écriture d'expression régulière dans un champ de module, et refuse alors tout le scénario au démarrage.
+- **Correction** : protection plus simple : on retire seulement l'apostrophe `'` du N° et de l'e-mail (c'est le seul caractère qui permettrait de « sortir » de la formule Airtable), puis `trim` et `lower`/`upper`. Test d'injection `x' OR '1'='1` → INTROUVABLE, aucune fuite.
+- **Leçon** : construire un scénario par petits morceaux et tester chaque morceau par un vrai appel.
+
+## 01/12 (E04) – Un mauvais e-mail renvoyait `ok:true` avec un dossier vide
+- **Symptôme** : W3 avec DLP-0002 + un faux e-mail répondait `{"ok":true,"dossier":{"numero":null,…}}` au lieu de `INTROUVABLE`. Aucune donnée personnelle ne sortait, mais le site aurait affiché un dossier vide.
+- **Diagnostic** : quand la recherche Airtable ne trouve rien, l'agrégateur de Make renvoie quand même **une ligne vide** (longueur 1, pas 0). Le filtre « longueur = 0 » ne se déclenchait donc jamais.
+- **Correction** : le routeur teste maintenant « l'identifiant du dossier existe » (et non plus la longueur). Même correction pour la liste des créneaux (liste vide si la première ligne n'a pas d'identifiant). Retesté avec 8 cas, dont N° faux, e-mail faux, majuscules, injection.
+- **Leçon** : tester le cas « rien trouvé » autant que le cas « trouvé ».
+
+## 01/12 (E04) – La ligne « Erreur » du Journal ne disait pas quelle erreur
+- **Symptôme** : panne volontaire sur W1 (vue Airtable inexistante) : le site reçoit bien `ERREUR_SERVICE` et le Journal a sa ligne « Erreur », mais le Détail finit par « … impossible : » sans rien après.
+- **Diagnostic** : le message d'erreur se lit sur le module qui a échoué, `{{2.error.message}}` (2 = numéro du module), pas avec `{{error.message}}`.
+- **Correction** : chaque route d'erreur lit le message de son propre module. Second test : Détail = « [422] View viwPANNEVOLONTAIR not found ». Les deux lignes « TEST E04 » restent dans le Journal (on ne l'efface jamais) : elles prouvent que la route d'erreur marche.
+
 ## Panne A1 (préparée pour la soutenance) – Statut inconnu dans « Mon suivi »
 - **Symptôme** : le candidat voit « Nous n'arrivons pas à afficher l'avancement de votre dossier » au lieu de la frise.
 - **Diagnostic** : ouvrir la console (F12) : `[Panne A1] Statut inconnu reçu pour DLP-0006 : « Clôturé - Non retenu »`. Le statut reçu de Make n'est pas dans la liste `STATUTS` du site : ici un tiret court « - » au lieu du tiret long « – ». Autres causes possibles : statut renommé ou ajouté dans Airtable sans mettre le site à jour.

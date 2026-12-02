@@ -42,7 +42,7 @@ Sans URL, le site tourne en **mode démo** (données locales recopiées d'Airtab
 - **Scénario B, le recruteur** : file « À traiter », clic « CV lu » (la frise du candidat bouge), invitation en un clic, le candidat réserve un créneau, e-mails des deux côtés.
 - Dossiers de démo (état de départ, détail dans `docs/etape1-base-airtable.md`) : **DLP-0007** Chloé (Dossier reçu) → clic « CV lu » · **DLP-0005** Inès (CV en cours d'étude) → clic « Inviter » · **DLP-0002** Karim (karim.haddad@example.com, Entretien proposé) → **seul dossier qui peut réserver** · **DLP-0009** Sarah (Candidature envoyée) = panne W2 · **DLP-0001** Léa (Incomplet) = délai de complément dépassé le 08/12 à 14 h 35 · un nouveau dossier Incomplet sera créé le 07/12 au soir pour la démo W6.
 
-## Où en est le projet (01/12)
+## Où en est le projet (02/12)
 - ✅ Étape 0 cadrage, ✅ étape 1 base Airtable, étape 2 espace candidat livrée en première version.
 - ✅ 01/12 : charte Magic Talents appliquée ; mise en ligne GitHub (`nadinebernard0309-jpg/magic-talents-espace-candidat`, public, branche `main`) + Vercel (https://magic-talents.vercel.app/, dossier racine `espace-candidat`, redéploiement à chaque push).
 - ✅ 01/12 E02 : base Airtable alignée sur `docs/dictionnaire-donnees.md` (Heures par semaine, Date limite de complément, formule Étape de suivi nettoyée, descriptions de tous les champs).
@@ -51,6 +51,7 @@ Sans URL, le site tourne en **mode démo** (données locales recopiées d'Airtab
 - ✅ 01/12 E03b : espace candidat — question de mobilité, horaires et logement affichés sur l'offre.
 - ✅ 01/12 E02c : base — **lettre de motivation retirée** (Incomplet = CV manquant ; « Lettre obligatoire » et « Exig. lettre (offre) » supprimés, « Lettre de motivation » masqué) ; « Motif de refus communiqué » (choisi par le recruteur) + « Motif de refus suggéré » (formule) ; champ « Moins de 24 h » + vue « Candidatures _ Dernières 24 h » (`viwL5vMat8m5rebR8`) ; FAQ : 2 questions ajoutées, 3 réponses réécrites.
 - ✅ 01/12 E03c : espace candidat — formulaire en 3 étapes (barre de progression, Retour/Continuer sans perte, un seul envoi W2), lettre retirée du formulaire et du JSON W2 (CV seul, 2 Mo) ; `?panne=w2` = panne de l'envoi seulement (saisie conservée).
+- ✅ 02/12 E04 : Make — dossier « P5 – Magic Talents », scénarios **W1 Offres** et **W3 Suivi** actifs et testés (détail : `docs/scenarios-make.md`). URLs à coller en E06 : W1 `https://hook.eu1.make.com/u2bpq66n0dg8zcwfblb4ihxrn0f3tm54` · W3 `https://hook.eu1.make.com/6q8oovjk1dvkfitgc5eqqywrgdiuw1wp`. Code de panne de tous les webhooks : `INDISPONIBLE` (décision du 02/12).
 - À faire dans l'espace candidat : **page « Vos données »**, complément W6 dans « Mon suivi », chatbot.
 - Ensuite : interface recruteur (Airtable), scénarios Make W1–W4, S5, S6 purge RGPD, tests utilisateurs, cahier de recette, support de soutenance.
 
