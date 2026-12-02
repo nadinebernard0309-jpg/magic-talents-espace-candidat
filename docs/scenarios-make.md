@@ -1,6 +1,6 @@
 # Scénarios Make – Magic Talents (Projet 5)
 
-Version 1 – 02/12/2026 (tâche E04 : W1 Offres et W3 Suivi). Référence du contrat : `dictionnaire-donnees.md` §4.
+Version 2 – 02/12/2026 (E05 : W2 Candidature). Version 1 – 02/12/2026 (E04 : W1 Offres et W3 Suivi). Référence du contrat : `dictionnaire-donnees.md` §4 et §5.
 Le site ne parle **qu'à Make** ; Make est le seul à lire et écrire dans Airtable (`appCTd4S5kavBeZUu`). Aucune clé dans le site.
 
 ## 1. Où sont les choses dans Make
@@ -9,13 +9,15 @@ Le site ne parle **qu'à Make** ; Make est le seul à lire et écrire dans Airta
 |---|---|---|
 | Compte | Organisation « My Organization », équipe « My Team », zone **eu1** | Données hébergées en Europe (RGPD). |
 | Dossier | **P5 – Magic Talents** (id 424219) | Le jury voit d'un coup d'œil les scénarios du projet, séparés des anciens exercices. |
-| Connexion Airtable | « Nadine's Airtable OAuth connection » **12744416** (expire le 04/01/2027) | Elle voit la base du projet et n'était utilisée par aucun autre scénario ; elle reste valable après la soutenance. |
+| Connexion Airtable | « P5 – Airtable (base Projet 5 seulement) » **13574773**, créée par Nadine le 02/12 | Elle ne voit **que** la base Projet 5 (vérifié : 1 seule base visible) et n'a que les droits utiles. *Phrase jury : « même détourné, Make n'aurait accès à aucune autre base ».* |
+| Connexion Gmail | « Nadine's Gmail connection » **12778212** (nadinebernard0309@gmail.com), réautorisée par Nadine le 02/12 avec **toutes** les autorisations Gmail | Celle des projets précédents ; une seule connexion d'envoi pour tout le projet (W2, puis E09). |
 | Structures de données | « P5 – W1 offre (une offre) » (736359) · « P5 – W3 réponse suivi » (736370) | Make fabrique le JSON lui-même : les guillemets et retours à la ligne des textes Airtable sont échappés sans risque. |
-| Webhooks | « P5 – W1 Offres » (4214157) · « P5 – W3 Suivi » (4214158) | Un webhook par service, comme dans le contrat : une panne sur l'un ne bloque pas l'autre. |
+| Webhooks | « P5 – W1 Offres » (4214157) · « P5 – W2 Candidature » (4217491) · « P5 – W3 Suivi » (4214158) | Un webhook par service, comme dans le contrat : une panne sur l'un ne bloque pas l'autre. |
 
 **URLs à coller dans `CONFIG.WEBHOOKS` (E06)** :
 ```js
 offres:      "https://hook.eu1.make.com/u2bpq66n0dg8zcwfblb4ihxrn0f3tm54",  // W1
+candidature: "https://hook.eu1.make.com/7gx3whboouw75ywrersihn4pej7luwto",  // W2
 suivi:       "https://hook.eu1.make.com/6q8oovjk1dvkfitgc5eqqywrgdiuw1wp",  // W3
 ```
 
@@ -24,88 +26,159 @@ suivi:       "https://hook.eu1.make.com/6q8oovjk1dvkfitgc5eqqywrgdiuw1wp",  // W
 | Point | Valeur relevée le 02/12 | Ce que ça implique |
 |---|---|---|
 | Offre | **Core** (payante, mensuelle) | Pas les limites du plan gratuit. |
-| Opérations | 10 000 / mois ; **9 780 restantes** ; remise à zéro le **06/12 à 10 h 35** | Le compteur repart à 10 000 deux jours avant la soutenance. |
-| Coût d'un appel | W1 ≈ 5 opérations ; W3 ≈ 13 (dossier trouvé) ou 4 (introuvable) | Une répétition complète de démo coûte moins de 100 opérations : aucun risque de panne de crédits. |
-| Intervalle minimal de planification | **1 minute** (et non 15 min comme en gratuit) | S5 et S6 (scénarios planifiés) peuvent tourner chaque minute pendant la démo ; « Exécuter une fois » reste le plus sûr devant le jury (dictionnaire §7 à mettre à jour). |
-| Webhooks | Déclenchement **immédiat** ; file d'attente 667 appels | Un scénario webhook actif ne consomme rien tant que personne ne l'appelle : on peut le laisser actif. |
-| Priorité d'exécution | « low » | Petit délai possible aux heures chargées ; mesuré 0,7 à 2,8 s par appel. Le site attend 12 s : marge large. |
+| Opérations | 10 000 / mois ; remise à zéro le **06/12 à 10 h 35** | Le compteur repart à 10 000 deux jours avant la soutenance. |
+| Coût d'un appel | W1 ≈ 5 opérations ; W3 ≈ 13 (trouvé) ou 4 (introuvable) ; W2 ≈ 9 (refus) à 18 (dossier créé + e-mail) | Une répétition complète de démo coûte moins de 100 opérations : aucun risque de panne de crédits. |
+| Intervalle minimal de planification | **1 minute** | S5 et S6 peuvent tourner chaque minute pendant la démo ; « Exécuter une fois » reste le plus sûr devant le jury. |
+| Webhooks | Déclenchement **immédiat** ; file d'attente 667 appels | Un scénario webhook actif ne consomme rien tant que personne ne l'appelle. |
+| Priorité d'exécution | « low » | Mesuré 0,7 à 2,8 s (W1, W3) et **3 à 4,2 s pour W2** avec CV. Le site attend 12 s (20 s pour W2) : marge large. |
 | Journal des webhooks | conservé 3 jours ; historique des exécutions 30 jours | Faire les captures d'écran pour la soutenance après le 05/12. |
 
 ## 3. W1 « P5 – W1 Offres » (scénario 8917069)
 
 - **Déclencheur** : webhook « P5 – W1 Offres », immédiat. Le site envoie `{"action":"offres"}`.
-- **Modules** (noms affichés dans Make) :
+- **Modules** :
   1. *Réception de la demande du site (W1)* – webhook.
-  2. *Lire les offres ouvertes (vue Offres ouvertes)* – Airtable « Search records », table Offres, vue `viwxoLMdSEbWxhwGm`, tri par date de publication (la plus récente d'abord), 50 maximum. *Pourquoi la vue : c'est Airtable qui décide ce qui est « ouvert » ; Make ne recopie pas la règle.*
-  3. *Mettre les offres au format du contrat* – « Aggregate to JSON » avec la structure « P5 – W1 offre ». Renomme les champs Airtable en noms du contrat (`intitule`, `famille`…). `prerequis` est toujours `true`/`false` ; `salaire` vaut `null` si la fourchette est vide.
+  2. *Lire les offres ouvertes (vue Offres ouvertes)* – Airtable « Search records », table Offres, vue `viwxoLMdSEbWxhwGm`, tri par date de publication, 50 maximum. *Pourquoi la vue : c'est Airtable qui décide ce qui est « ouvert » ; Make ne recopie pas la règle.*
+  3. *Mettre les offres au format du contrat* – « Aggregate to JSON » avec la structure « P5 – W1 offre ». `prerequis` est toujours `true`/`false` ; `salaire` vaut `null` si la fourchette est vide.
   4. *Répondre au site (liste des offres)* – « Webhook response », statut 200, en-têtes `Content-Type: application/json` et `Access-Control-Allow-Origin: *`.
-- **Réponse** : `{ "ok": true, "offres": [ { id, ref, intitule, famille, contrat, lieu, heures, datePublication, resume, missions, profil, etapes, salaire, horaires, logement, exigences: { disponibilites, francais, anglais, prerequis, libellePrerequis } } ] }`. Pas de « Lettre obligatoire » (retirée en v1.4). Champs internes jamais envoyés : Statut offre, Annonce réelle, Nb candidatures.
-- **Route d'erreur** (sur le module 2) : *Erreur : répondre INDISPONIBLE au site* → *Erreur : écrire la ligne Erreur dans le Journal* (Événement « Erreur », Acteur « Make (automatique) », Détail = message d'Airtable) → *Erreur traitée : arrêter proprement*.
+- **Réponse** : `{ "ok": true, "offres": [ { id, ref, intitule, famille, contrat, lieu, heures, datePublication, resume, missions, profil, etapes, salaire, horaires, logement, exigences: { disponibilites, francais, anglais, prerequis, libellePrerequis } } ] }`. Champs internes jamais envoyés : Statut offre, Annonce réelle, Nb candidatures.
+- **Route d'erreur** (sur le module 2) : *répondre INDISPONIBLE au site* → *écrire la ligne Erreur dans le Journal* → *arrêter proprement*.
   *Pourquoi répondre avant d'écrire : si Airtable est en panne, l'écriture du Journal échouera aussi ; le candidat reçoit quand même une réponse claire.*
 
-## 4. W3 « P5 – W3 Suivi » (scénario 8917216)
+## 4. W2 « P5 – W2 Candidature » (scénario 8927751)
+
+- **Déclencheur** : webhook « P5 – W2 Candidature », immédiat. Le site envoie le JSON du dictionnaire §1 (W2) : `offreId, offreRef, prenom, nom, email, telephone, ville, disponibilites[], dateDebut, francais, anglais, autresLangues, prerequis, mobilite, motivation, consentement, source, cv: { nom, type, taille, contenu }`.
+
+### 4.1 Principe : d'abord rassembler les faits, puis décider une seule fois
+
+| N° | Module (nom affiché dans Make) | Ce qu'il fait | Pourquoi (phrase pour le jury) |
+|---|---|---|---|
+| 1 | Réception de la candidature envoyée par le site (W2) | Webhook. | Un webhook par service. |
+| 2-3 | Chercher l'offre (ouverte, ID et référence cohérents) + Regrouper l'offre (0 ou 1) | Formule `AND(RECORD_ID()='…', {Statut offre}='Ouverte', {Référence}='…')`. | Make ne croit pas le site : il revérifie que l'offre existe, est ouverte et que l'ID correspond à la référence. |
+| 4-5 | Chercher un dossier en cours (même e-mail) + Regrouper les offres déjà demandées | Dossiers du même e-mail **non clôturés et pas restés en « Candidature envoyée »**. | Un dossier bloqué par une panne (comme DLP-0009) ne doit pas empêcher le candidat de réessayer. |
+| 6-7 | Chercher le candidat par e-mail + Regrouper le candidat (0 ou 1) | Retrouve la fiche Candidats existante. | Une personne = une fiche, même si elle postule à plusieurs offres. |
+| 8 | Contrôler la candidature (une case par règle) | Variables `email` (minuscules), `idsOk`, `identiteOk`, `emailOk`, `declarationsOk`, `dateOk`, `motivationOk`, `sourceOk`, `consentementOk`, `cvPresent`, `cvPdf`, `cvTailleOk`, `offreOuverte`, `doublon`. | Chaque règle a son nom : dans l'historique d'exécution, on voit tout de suite laquelle a bloqué. |
+| 9 | Décider : refus (avec son code) ou nouveau dossier | Un seul code, dans cet ordre : `INVALIDE` → `FICHIER_TYPE` → `FICHIER_TROP_LOURD` → `OFFRE_FERMEE` → `DOUBLON` → vide. | Une seule décision, lisible en une ligne ; le premier problème trouvé est celui qu'on annonce. |
+| 10 | Refus ou nouveau dossier ? (routeur) | Route **Refus** → 11 *Répondre le code de refus*. Route **Nouveau dossier** → la suite. | Rien n'est écrit dans Airtable tant que tout n'est pas contrôlé. |
+
+Règles de contrôle (module 8, revérifiées même si le site les fait déjà) :
+- champs obligatoires présents ; prénom et nom ≤ 60, téléphone ≤ 20, ville ≤ 80, autres langues ≤ 120, motivation 30 à 1 500 caractères ;
+- e-mail avec « @ » et « . », sans espace ni apostrophe ; ID et référence d'offre sans apostrophe (l'apostrophe est le seul caractère qui pourrait modifier une formule Airtable) ;
+- valeurs de liste **exactes** d'Airtable (mobilité, français, anglais, disponibilités) : Make ne crée jamais de nouvelle valeur (« Smart links » désactivé) ;
+- date de début au format `AAAA-MM-JJ`, aujourd'hui ou plus tard ; `source` = `Portail web` ; `consentement` = `true` (sinon `INVALIDE`, décision de Nadine du 02/12 ; le site affiche le même message que pour `CONSENTEMENT`) ;
+- CV : s'il est envoyé, `application/pdf` **et** contenu qui commence par `JVBERi` (« %PDF »), et ≤ 2 796 204 caractères (= 2 Mo). *On mesure le fichier reçu, pas la taille annoncée par le navigateur.*
+- **CV absent** : accepté → dossier « Incomplet » (complément possible 8 jours par W6). C'est ce qui permettra de créer le dossier Incomplet de démo du 07/12.
+
+### 4.2 Création du dossier : un ordre pensé pour ne jamais laisser un dossier à moitié créé
+
+| N° | Module | Ce qu'il fait |
+|---|---|---|
+| 12 | Créer ou mettre à jour le candidat (dernier contact = aujourd'hui) | « Upsert » : met à jour la fiche trouvée en 6, sinon la crée. Nom complet, prénom, nom, e-mail en minuscules, téléphone, ville, Consentement RGPD coché, **Date du dernier contact = aujourd'hui** (point de départ des 12 mois RGPD). |
+| 13 | Créer la candidature (statut « Candidature envoyée ») | Offre, candidat, déclarations, **Mobilité déclarée**, Source « Portail web ». Pas de lettre (v1.4). |
+| 14 | D'abord le CV, ensuite la suite du dossier (routeur) | Route 1 : 15 *Déposer le CV* (seulement si un CV est envoyé). Route 2 : la suite. Les routes s'exécutent dans l'ordre. |
+| 15 | Déposer le CV dans le dossier (CV_DLP-XXXX.pdf) | « Upload an attachment » avec `toBinary(contenu; base64)`. Nom du fichier sans nom ni prénom. |
+| 16 | Relire le dossier (formules de présélection et de score) | Lit les formules **après** le dépôt du CV. |
+| 17 | Figer présélection et score, passer à « Dossier reçu » | Filtre « CV bien déposé (ou aucun CV envoyé) ». Copie en une seule écriture : Présélection (règles) → Présélection, Motif (règles) → Motif de présélection, Score (règles) → Score, Détail du score (règles) → Détail du score, Statut = **Dossier reçu**. |
+| 18 | Répondre au site : numéro de dossier | `{ "ok": true, "numeroDossier": "DLP-0016", "piecesManquantes": [] }` (ou `["CV"]` si Incomplet). |
+| 19 | Journal : « Candidature reçue » | Détail : N°, offre, source, CV déposé ou absent. |
+| 20 | Journal : « Présélection calculée » | Détail : présélection, détail du score, motif. |
+| 21 | E-mail d'accusé de réception (ou « une pièce manque ») | Gmail, sauf adresses `@example.com` (filtre). |
+| 22 | Journal : « E-mail envoyé » | Détail : objet de l'e-mail. |
+
+Pourquoi cet ordre (phrases pour le jury) :
+- « Le dossier n'existe pour le recruteur qu'au statut Dossier reçu, et ce statut est écrit **en dernier**, en même temps que la présélection : soit tout est fait, soit le dossier reste visible dans la vue Panne W2. »
+- « La présélection est copiée **après** le dépôt du CV : sinon la formule verrait "CV manquant" et figerait Incomplet pour toujours. »
+- « Le site reçoit sa réponse dès que le dossier est complet ; le Journal et l'e-mail viennent après : une panne à ce moment-là ne bloque pas le candidat et ne crée pas de faux doublon. »
+
+### 4.3 Pannes prévues (routes d'erreur)
+
+| Où | Ce qui se passe | Ce que voit le candidat |
+|---|---|---|
+| Lecture Airtable (2, 4, 6), contrôles (8), candidat (12), candidature (13) | Réponse `INDISPONIBLE` + ligne Journal « Erreur » qui nomme l'étape. Avant 13 : rien n'est créé. | « Service momentanément indisponible… vos réponses sont conservées. » |
+| **Dépôt du CV (15)** | Réponse `INDISPONIBLE` + ligne Journal « Erreur » **reliée au dossier** (« dépôt du CV impossible pour DLP-… ; dossier laissé au statut Candidature envoyée ») + **Commit** : tout le scénario s'arrête. Le dossier apparaît dans la vue **« Candidatures _ Panne W2 »** (`viw5Av5zjHlRPTLGw`). Filet de sécurité : le module 17 ne passe que si le CV est bien dans le dossier. | Même message ; il peut renvoyer sa candidature (le dossier bloqué ne compte pas comme doublon). |
+| Relecture (16) ou copie de la présélection (17) | `INDISPONIBLE` + Journal « Erreur » relié au dossier ; dossier en « Candidature envoyée » → vue Panne W2. | Même message. |
+| Journal 19, 20, 22 | Ignoré (la réponse est déjà partie). | Rien : son dossier est complet. |
+| E-mail (21) | Ligne Journal « Erreur » « e-mail non envoyé pour DLP-… : … ». Le dossier reste complet. | Il a son numéro à l'écran ; l'équipe voit l'erreur au Journal. |
+
+### 4.4 E-mails (Gmail, connexion 12778212)
+
+| Cas | Objet | Contenu |
+|---|---|---|
+| Dossier complet | Magic Talents – Candidature DLP-XXXX bien reçue | « Bonjour {prénom}, nous avons bien reçu votre candidature au poste {intitulé}. » · N° de dossier · « Suivez votre dossier dans « Mon suivi » avec ce numéro et votre adresse e-mail. » |
+| Incomplet | Candidature DLP-XXXX – une pièce manque | « … est enregistrée, mais il manque : CV (PDF, 2 Mo au total). » · N° · « Ajoutez-le dans « Mon suivi » avant le {date limite de complément} ; sans mise à jour sous 8 jours, la candidature sera supprimée. » |
+| Les deux | | « **Aucune étape d'entretien n'est programmée à ce stade.** » (cours du 01/12) · lien `https://magic-talents.vercel.app/#/suivi?n=DLP-XXXX` · bandeau « Projet pédagogique fictif – The Bridge, sans lien avec The Walt Disney Company. » |
+
+- **Adresses `@example.com`** : filtre « Adresse qui peut recevoir (pas @example.com) ». Ces adresses n'existent pas : Gmail recevrait un rejet. Les dossiers de démo (Karim, Inès…) ne déclenchent donc jamais d'envoi.
+- **Comment tester un vrai envoi** : postuler avec `nadinebernard0309+p5test@gmail.com` (ou `+demo1`, `+demo2`…). Gmail ignore ce qui suit le « + » : tout arrive dans la boîte de Nadine, et chaque alias compte comme un **candidat différent** pour Make (pas de doublon entre deux alias).
+- Pour la soutenance : utiliser un alias neuf (ex. `+jury1`) pour montrer l'e-mail en direct.
+
+### 4.5 Réponses de W2
+
+| Cas | Réponse |
+|---|---|
+| Dossier créé | `{"ok":true,"numeroDossier":"DLP-0016","piecesManquantes":[]}` |
+| Dossier créé sans CV | `{"ok":true,"numeroDossier":"DLP-0017","piecesManquantes":["CV"]}` |
+| Refus | `{"ok":false,"code":"INVALIDE" \| "FICHIER_TYPE" \| "FICHIER_TROP_LOURD" \| "OFFRE_FERMEE" \| "DOUBLON","message":"…"}` |
+| Panne | `{"ok":false,"code":"INDISPONIBLE","message":"Candidature momentanément impossible"}` |
+
+`piecesManquantes` est fabriqué avec `decodeURL("%5B%22CV%22%5D")` : c'est `["CV"]` écrit autrement, car Make ne permet pas d'écrire un guillemet dans un texte de formule.
+
+## 5. W3 « P5 – W3 Suivi » (scénario 8917216)
 
 - **Déclencheur** : webhook « P5 – W3 Suivi », immédiat. Le site envoie `{"action":"suivi","numeroDossier":"DLP-0002","email":"karim.haddad@example.com"}`.
 - **Modules** :
   1. *Réception de la demande du site (W3)*.
-  2. *Chercher le dossier (N° dossier ET e-mail)* – formule Airtable :
-     `AND({N° dossier}='DLP-0002', LOWER(ARRAYJOIN({E-mail candidat}))='karim.haddad@example.com')`.
-     Make met le N° en majuscules et l'e-mail en minuscules, enlève les espaces et les apostrophes. *Les majuscules ne comptent pas ; l'apostrophe est retirée car c'est le seul caractère qui permettrait de modifier la formule (injection).*
-  3. *Regrouper le résultat (0 ou 1 dossier)* – agrégateur : donne toujours une réponse, même quand rien n'est trouvé.
-  4. *Dossier trouvé ou non ?* – routeur :
-     - route **Introuvable** (l'identifiant du dossier n'existe pas) → *Répondre INTROUVABLE (même réponse si N° ou e-mail faux)*. *Une seule réponse pour les deux cas : on ne révèle pas qu'un numéro existe.*
-     - route **Dossier trouvé** :
-       6. *Lire le prénom du candidat* (table Candidats) ;
-       7. *Lire l'offre du dossier (liste de ses créneaux)* ;
-       8. *Chercher l'entretien confirmé du dossier* + 9. *Regrouper l'entretien (0 ou 1)* ;
-       10. *Lire le créneau du rendez-vous* + 11. *Regrouper le rendez-vous (0 ou 1)* ;
-       12. *Chercher les créneaux libres de l'offre (si Peut réserver = Oui)* – formule `AND(<Peut réserver = Oui>, {Disponibilité}='Libre', <créneau de cette offre>)`, triés par date. *Si Peut réserver = Non, la formule vaut FAUX : aucun créneau n'est lu.* + 13. *Regrouper les créneaux libres (id, libellé, durée)* ;
-       14. *Fabriquer la réponse au format du contrat* (« Create JSON », structure « P5 – W3 réponse suivi ») ;
-       15. *Répondre au site (dossier trouvé)*.
-- **Réponse si trouvé** : `{ "ok": true, "dossier": { numero, prenom, intitule, statut, etape, rendezVous, creneaux: [{ id, libelle, duree }], piecesManquantes } }`.
-  `piecesManquantes` = `["CV"]` si Présélection = Incomplet, sinon `[]`. Jamais envoyés : téléphone, ville, motivation, présélection, motif, score, mobilité, note interne, recruteur.
-- **Réponse si introuvable** : `{ "ok": false, "code": "INTROUVABLE", "message": "…" }`.
-- **Routes d'erreur** : une sur **chaque module qui lit Airtable** (2, 6, 7, 8, 10, 12), identique à W1 ; le Détail du Journal dit quelle étape a échoué (« W3 Suivi – recherche des créneaux : … »).
+  2. *Chercher le dossier (N° dossier ET e-mail)* – formule `AND({N° dossier}='DLP-0002', LOWER(ARRAYJOIN({E-mail candidat}))='karim.haddad@example.com')`. Make met le N° en majuscules et l'e-mail en minuscules, enlève les espaces et les apostrophes.
+  3. *Regrouper le résultat (0 ou 1 dossier)*.
+  4. *Dossier trouvé ou non ?* – route **Introuvable** → `INTROUVABLE` (même réponse si N° ou e-mail faux) ; route **Dossier trouvé** → prénom (6), offre (7), entretien confirmé (8-9), créneau du rendez-vous (10-11), créneaux libres si Peut réserver = Oui (12-13), réponse « Create JSON » (14), réponse (15).
+- **Réponse si trouvé** : `{ "ok": true, "dossier": { numero, prenom, intitule, statut, etape, rendezVous, creneaux: [{ id, libelle, duree }], piecesManquantes } }`. Jamais envoyés : téléphone, ville, motivation, présélection, motif, score, mobilité, note interne, recruteur.
+- **Routes d'erreur** : une sur chaque module qui lit Airtable (2, 6, 7, 8, 10, 12).
 
-## 5. Erreurs : ce que reçoit le site
+## 6. Erreurs : ce que reçoit le site
 
 | Cas | Réponse de Make | Ce que voit le candidat |
 |---|---|---|
-| Airtable ne répond pas, vue ou champ renommé | `{ok:false, code:"INDISPONIBLE"}` + ligne « Erreur » au Journal | « Service momentanément indisponible… » (message par défaut de `messageErreur`) |
-| Scénario désactivé ou invalide | HTTP 500 ou « Accepted » sans JSON | Même message (le site traduit tout statut ≠ 200 ou JSON illisible) |
-| N° ou e-mail faux | `{ok:false, code:"INTROUVABLE"}` | « Dossier introuvable – vérifiez les deux informations » |
-| `?panne=1` dans l'adresse du site | Make n'est pas appelé | Message de panne simulée (inchangé) |
+| Airtable ne répond pas, vue ou champ renommé | `{ok:false, code:"INDISPONIBLE"}` + ligne « Erreur » au Journal | « Service momentanément indisponible… » |
+| Scénario désactivé, invalide ou **connexion expirée** | HTTP 500 « Scenario failed to initialize » | Même message (le site traduit tout statut ≠ 200) |
+| N° ou e-mail faux (W3) | `{ok:false, code:"INTROUVABLE"}` | « Dossier introuvable – vérifiez les deux informations » |
+| Refus W2 | `INVALIDE`, `FICHIER_TYPE`, `FICHIER_TROP_LOURD`, `OFFRE_FERMEE`, `DOUBLON` | Message propre à chaque code (`messageErreur` du site) |
+| `?panne=1` / `?panne=w2` dans l'adresse du site | Make n'est pas appelé | Message de panne simulée (inchangé) |
 | `?demo=1` | Make n'est pas appelé | Données de démo du site (inchangé) |
 
-**Décision du 02/12 (Nadine)** : le code de panne est **`INDISPONIBLE`** pour W1 à W6, comme dans le dictionnaire (§4) et le site (`?panne=1`). W1 et W3 ont été modifiés le 02/12 à 7 h 40 (ils renvoyaient `ERREUR_SERVICE` le 1er décembre). *Un seul mot partout : plus simple à expliquer.*
+**Décision du 02/12 (Nadine)** : le code de panne est **`INDISPONIBLE`** pour W1 à W6. *Un seul mot partout : plus simple à expliquer.*
 
-## 6. Tests réalisés (vrais appels depuis https://magic-talents.vercel.app)
+## 7. Tests réalisés (vrais appels depuis https://magic-talents.vercel.app)
 
 | Test | Résultat |
 |---|---|
 | W1 | 3 offres (OFF-HOT-01, OFF-RES-01, OFF-ACC-01), exigences, horaires, logement « Non », salaire `null`, 0,7 à 2,8 s |
-| W3 DLP-0002 + karim.haddad@example.com | `ok:true`, Karim, « Entretien proposé », étape 3, **3 créneaux libres** de son offre |
-| W3 DLP-0002 + mauvais e-mail | `INTROUVABLE` |
-| W3 DLP-0005 + e-mail de Karim (N° faux pour cet e-mail) | `INTROUVABLE` (même réponse) |
-| W3 e-mail en majuscules (KARIM.Haddad@Example.com) | trouvé |
-| W3 injection `x' OR '1'='1` | `INTROUVABLE` |
-| W3 DLP-0005 Inès (CV en cours d'étude) | étape 2, **aucun créneau** (Peut réserver = Non) |
-| W3 DLP-0003 Emma (Rendez-vous confirmé) | `rendezVous` « 09/12/2026 à 16:00 – Visio », aucun créneau |
-| W3 DLP-0001 Léa (Incomplet) | `piecesManquantes: ["CV"]` |
-| Panne volontaire W1 (vue inexistante), 01/12 | code de panne (alors `ERREUR_SERVICE`, aujourd'hui `INDISPONIBLE`) + ligne Journal « [422] View … not found » |
+| W3 DLP-0002 + karim.haddad@example.com | `ok:true`, Karim, « Entretien proposé », étape 3, **3 créneaux libres** |
+| W3 mauvais e-mail / N° d'un autre / injection `x' OR '1'='1` | `INTROUVABLE` |
+| W3 e-mail en majuscules | trouvé |
+| W3 DLP-0005 Inès · DLP-0003 Emma · DLP-0001 Léa | étape 2 sans créneau · rendez-vous affiché · `piecesManquantes: ["CV"]` |
+| Panne volontaire W1 (vue inexistante), 01/12 | code de panne + ligne Journal « [422] View … not found » |
+| **W2 (02/12)** message vide | `INVALIDE` |
+| W2 consentement `false` | `INVALIDE` |
+| W2 « CV » qui n'est pas un PDF | `FICHIER_TYPE` |
+| W2 offre inconnue | `OFFRE_FERMEE` |
+| **W2 cas 1 – Prioritaire** : OFF-HOT-01, week-ends cochés, e-mail en majuscules avec espace | `DLP-0011`, Dossier reçu, Prioritaire, **10/10**, CV « CV_DLP-0011.pdf », 3,4 à 4,2 s ; e-mail en minuscules dans Candidats |
+| **W2 cas 2 – À vérifier** : OFF-RES-01, soirées non cochées, prérequis non déclaré, même e-mail | `DLP-0012`, À vérifier, **6/10** « soirées non cochées ; prérequis non déclaré », Mobilité « Oui, si je trouve un logement » ; **même fiche candidat** que le cas 1 (mise à jour, pas de doublon de personne) |
+| **W2 cas 3 – Doublon** : cas 1 renvoyé | `DOUBLON`, rien créé, aucun e-mail |
+| W2 sans CV (@example.com) | `DLP-0013`, Incomplet, pas de score, `piecesManquantes: ["CV"]`, aucun e-mail (filtre @example.com) |
+| W3 sur DLP-0011 + e-mail +p5test | trouvé, étape 1 « Dossier reçu » |
+| W2 e-mails réels (accord de Nadine) | `DLP-0014` Prioritaire 10/10 → « Magic Talents – Candidature DLP-0014 bien reçue » ; `DLP-0015` sans CV → « Candidature DLP-0015 – une pièce manque » ; lignes Journal « E-mail envoyé » |
+| Nettoyage (accord de Nadine) | DLP-0011 à 0015 et les 3 candidats de test supprimés ; les lignes Journal 15 à 28 sont gardées (on n'efface jamais le Journal). Prochain dossier : **DLP-0016**. |
 
-## 7. Anciens éléments du compte
+## 8. Anciens éléments du compte
 
-**Fait le 02/12 avec l'accord de Nadine** : les 4 webhooks sans scénario ont été supprimés ; les 12 anciens scénarios ont été rangés dans le dossier « Archives formation » (id 424401), sans être modifiés ni activés ; les deux « Integration Webhooks » s'appellent désormais « Decathlon – Hopper (webhook + Airtable + Gmail) » et « Exercice – Webhook + agent IA ». Les connexions Airtable en double ne sont pas touchées (après la soutenance).
+**Fait le 02/12 avec l'accord de Nadine** : les 4 webhooks sans scénario ont été supprimés ; les 12 anciens scénarios ont été rangés dans le dossier « Archives formation » (id 424401), sans être modifiés ni activés ; les deux « Integration Webhooks » s'appellent désormais « Decathlon – Hopper (webhook + Airtable + Gmail) » et « Exercice – Webhook + agent IA ». Connexions en double (13 Airtable, 3 Gmail) : à nettoyer après la soutenance.
 
-État relevé avant le nettoyage :
+## 9. Points ouverts
 
-Webhooks sans scénario : « My gateway-webhook webhook » ×2 (4045853, 4054373), « My New Response webhook » ×2 (Tally 4052150, 4052377).
-Anciens scénarios, tous inactifs : BackCare AI, BlackCARE, BlackCare nouvelle demande, Hub Services Decathlon (Lucie), Integration Airtable, Integration Airtable Slack, Integration Google Forms/Sheets, Integration HTTP, Integration Make AI Agent, Integration Tally, Integration Webhooks ×2.
-Proposition (à valider par Nadine) : supprimer les 4 webhooks orphelins ; ranger les anciens scénarios dans un dossier « Archives formation » (ou les supprimer) ; renommer les 2 « Integration Webhooks » pour les distinguer : « Decathlon – Hopper (webhook + Airtable + Gmail) » (8415034) et « Exercice – Webhook + agent IA » (8418977). Connexions Airtable : 13 connexions en double ; à faire après la soutenance.
-
-## 8. Points ouverts
-
-- Connexion Airtable : elle voit **toutes** les bases de Nadine. Le dictionnaire (§3) prévoit « un jeton limité à la base » : créer une connexion autorisée sur la seule base Projet 5 (à faire par Nadine dans Make, 2 min) puis la remplacer dans les deux scénarios.
-- `TROP_ESSAIS` (5 essais par heure) pas encore en place dans W3 : demande un Data store Make ; prévu en E12 (revue sécurité), validé par Nadine le 02/12.
-- Si aucune offre n'est ouverte, W1 doit répondre `offres: []` ; non testé (il faudrait fermer les 3 offres).
+- ~~Connexion limitée à la base~~ → **fait le 02/12** (connexion 13574773).
+- `TROP_ESSAIS` (5 essais par heure) pas encore en place dans W3 : demande un Data store Make ; prévu en E12.
+- Si aucune offre n'est ouverte, W1 doit répondre `offres: []` ; non testé.
+- **W2 – panne du dépôt du CV non provoquée en vrai** : la route est en place (Journal + Commit + vue Panne W2) mais pas déclenchée. Test proposé (E12 ou répétition) : changer un instant le champ du module 15, envoyer une candidature, vérifier la vue Panne W2, remettre le champ.
+- **W2 – mode « confidentiel »** : désactivé pour les tests (on voit les données dans l'historique d'exécution, CV compris). À activer après la soutenance (réglages du scénario) pour ne plus garder les CV dans l'historique Make.
+- **Site, mode démo** : sans CV, la démo du site répond `INVALIDE` alors que Make accepte et crée un dossier Incomplet. Sans effet pour le candidat (le formulaire exige le CV) ; à aligner en E06 si on veut un comportement identique.
+- E06 : coller l'URL W2 dans `CONFIG.WEBHOOKS.candidature`.

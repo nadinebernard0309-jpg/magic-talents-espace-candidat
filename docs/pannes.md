@@ -111,3 +111,15 @@ Chaque panne rencontrée : symptôme → diagnostic → correction. Sert pour la
 - **Diagnostic** : ouvrir la console (F12) : `[Panne A1] Statut inconnu reçu pour DLP-0006 : « Clôturé - Non retenu »`. Le statut reçu de Make n'est pas dans la liste `STATUTS` du site : ici un tiret court « - » au lieu du tiret long « – ». Autres causes possibles : statut renommé ou ajouté dans Airtable sans mettre le site à jour.
 - **Correction** : remettre le libellé exact dans Airtable (liste de choix du champ Statut), ou ajouter le nouveau statut à `STATUTS` dans `index.html`.
 - **Prévention déjà en place** : la « boîte » de stockage de la démo est passée de `magicTalents.demo.v1` à `v2`, car la v1 gardait l'ancien statut « Dossier clôturé », qui aurait déclenché cette panne chez quelqu'un ayant déjà testé le site.
+
+## 02/12 (E05) – W2 « Scenario failed to initialize » : connexion Gmail expirée
+- **Symptôme** : tout appel du nouveau webhook W2, même un message vide, répond HTTP 500 « Scenario failed to initialize. » ; aucun module ne s'exécute.
+- **Diagnostic** : historique d'exécution Make : `AccountValidationError … Failed to verify connection 'Nadine's Gmail connection'. Invalid refresh token … Token has been expired or revoked`. Make vérifie **toutes** les connexions d'un scénario avant de démarrer : une seule connexion expirée (ici Gmail, inutilisée depuis Hopper) bloque tout, même les cas qui n'envoient pas d'e-mail.
+- **Correction** : Nadine a réautorisé une connexion Gmail dans Make. Elle a réautorisé la connexion 12778212 (pas celle de Hopper, 12778326) : W2 a été basculé sur 12778212.
+- **Leçon pour la soutenance** : la veille, ouvrir Make → Connexions et vérifier Gmail et Airtable ; « Scenario failed to initialize » = regarder d'abord les connexions.
+
+## 02/12 (E05) – W2 : dossiers créés, mais e-mail refusé « insufficient authentication scopes »
+- **Symptôme** : DLP-0011 et DLP-0012 bien créés (Dossier reçu, présélection et score figés), le site reçoit son numéro, mais aucun e-mail n'arrive. Le Journal contient une ligne « Erreur » : `W2 Candidature – e-mail non envoyé pour DLP-0011 : [403] Request had insufficient authentication scopes.`
+- **Diagnostic** : à la réautorisation, l'écran Google propose des cases à cocher ; la case « Envoyer des e-mails en votre nom » n'était pas cochée. La connexion existait, mais sans le droit d'envoyer.
+- **Correction** : Nadine a réautorisé la connexion en cochant **toutes** les cases. Retest : DLP-0014 (accusé de réception) et DLP-0015 (« une pièce manque ») bien reçus, lignes Journal « E-mail envoyé ».
+- **Ce que la panne prouve** : la route d'erreur de l'e-mail a joué son rôle : le dossier du candidat est resté complet et la panne est tracée au Journal, reliée au dossier.
