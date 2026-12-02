@@ -131,3 +131,12 @@ Chaque panne rencontrée : symptôme → diagnostic → correction. Sert pour la
 - **Ce que la panne prouve** : deux garde-fous indépendants (la vue d'Airtable et le calcul de Make) ; 50 suppressions au maximum par nuit.
 - **Test du 02/12 (E07)** : aucune panne rencontrée ; purge réelle réussie du premier coup (voir `scenarios-make.md` §6.3).
 
+## 02/12 (E08) – Le connecteur Airtable ne sait pas mettre un champ en lecture seule ni créer un bouton
+- **Symptôme** : en construisant la Fiche dossier, le connecteur refuse « editability » sur un champ déjà placé (« Field elements do not support the property editability »). Il n'a pas non plus d'élément « Bouton », ni de réglage pour les couleurs d'une liste de choix.
+- **Diagnostic** : limite de l'outil, pas de la base. Un champ ne peut recevoir son réglage lecture seule / modifiable qu'au moment où on l'ajoute.
+- **Correction** : page entière passée en lecture seule, puis les 3 champs du recruteur (Motif de refus communiqué, Note interne, Recruteur assigné) retirés et remis en « modifiable ». Boutons et couleurs : étapes à cliquer à la main (`espace-recruteur.md` §4). Limite signalée à Airtable.
+
+## 02/12 (E08) – Après le test « CV lu », la date « Dernier changement de statut » ne revient pas en arrière
+- **Symptôme** : DLP-0007 est bien revenu à « Dossier reçu », mais son « Dernier changement de statut » vaut 02/12 12 h 06 au lieu du 30/11, et « Jours sans changement » repart de 0.
+- **Diagnostic** : ce champ est une date automatique de dernière modification : Airtable la met à jour à chaque écriture du Statut, même pour remettre l'ancienne valeur. Elle ne se modifie pas à la main.
+- **Correction** : aucune nécessaire. La démo ne dépend pas de cette date, et DLP-0007 est trop récent pour la liste « À relancer » (> 5 jours) dans les deux cas. À savoir : chaque répétition de la démo remet ce compteur à 0.

@@ -56,12 +56,14 @@ Sans URL, le site tourne en **mode démo** (données locales recopiées d'Airtab
 - ✅ 02/12 E06 : espace candidat branché sur Make (W1, W2, W3 dans `CONFIG.WEBHOOKS` ; W4 vide → « La réservation en ligne n'est pas encore ouverte », réservation montrable avec `?demo=1`) ; page **« Vos données »** (`#/donnees`) ; démo sans CV = dossier Incomplet. Testé en ligne de bout en bout (DLP-0016 + e-mail réel + lien ouvert sur téléphone), puis DLP-0016 supprimé : prochain dossier réel **DLP-0017**. Commit 98708e7.
 - ✅ 02/12 E07 : Make – « P5 – S6 Purge RGPD » (8928908), chaque jour à 03 h 17, **désactivé jusqu'après la soutenance** (démo = « Exécuter une fois »). Lit la vue « Candidats _ A purger », 50 maximum, Make revérifie les 12 mois ; supprime entretiens → candidatures (CV) → candidat ; Journal « Purge RGPD » anonyme. Testé (DLP-0017 + entretien sur le créneau HOT du 11/12, redevenu Libre ; Journal 32). Candidat « Test Purge RGPD » recréé sans dossier. Prochain dossier réel : **DLP-0018**.
 - À faire ensuite dans l'espace candidat : complément W6 dans « Mon suivi », chatbot.
-- Ensuite : interface recruteur (Airtable), scénarios Make W4, S5, règle des 8 jours dans S6, tests utilisateurs, cahier de recette, support de soutenance.
+- ✅ 02/12 E08 : Interface Airtable « Magic Talents – Espace recruteur » (`pbdXI05OITDL5xI97`) créée et publiée : page **Accueil** (`pagWmf2Zi9geteI9z` : relances > 5 jours en tête, 5 compteurs, file « À traiter », liste 24 h) + **Fiche dossier** (`paggJVJy4h2PocqmA`, lecture seule sauf motif de refus, note interne, recruteur assigné ; historique du Journal). 4 boutons créés à la main par Nadine (« Mettre à jour l'entrée » + confirmation sur les 4 ; la visibilité selon le statut est payante → méthode B). Test du vrai bouton CV LU sur DLP-0007 → frise étape 2 dans Mon suivi ✓, puis remis en « Dossier reçu ». Couleurs des statuts faites par Nadine (teintes claires : les foncées et les codes hex sont payants). Ajouts du 02/12 après-midi : formule **« Action attendue »** (dit quel bouton utiliser, en tête de fiche et dans les files) et page **« Tableau de bord »** (`pagqn8SutxmXeu0AF` : à traiter, en retard, entretiens à venir, décisions, barres par statut, prochains entretiens). **E08 terminé.** 
+- Ensuite : scénarios Make W4, S5 (e-mails + Journal après chaque clic recruteur), règle des 8 jours dans S6, tests utilisateurs, cahier de recette, support de soutenance.
 
 ## Documents de référence (dans `docs/`)
 - `feuille-de-route-projet5.md` : attentes du formateur, choix techniques, étapes, planning, barème.
 - `etape1-base-airtable.md` : tables, champs, vues (avec leurs ID), données de démo.
 - `etape2-espace-candidat.md` : écrans, états, modes, contrat des webhooks.
+- `espace-recruteur.md` : Interface Airtable (pages, IDs, boutons, couleurs, test E08).
 Ces docs sont des copies du Projet claude.ai « DisneyLand _ Recrutement » au 30/11. Les tenir à jour ici quand une décision change.
 
 ## Façon de travailler
