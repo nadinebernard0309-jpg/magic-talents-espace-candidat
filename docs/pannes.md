@@ -151,3 +151,20 @@ Chaque panne rencontrée : symptôme → diagnostic → correction. Sert pour la
 - **Correction** : lancer S5 ; choisir le motif ; remettre « Dernier statut notifié » à l'ancien statut puis relancer ; réautoriser Gmail (toutes les cases cochées).
 - **Phrase pour le jury** : « La frise du candidat lit Airtable en direct, l'e-mail dépend de Make : une panne de Make ne bloque ni le recruteur ni le candidat, elle se voit au Journal. »
 
+## 02/12 (E10) – W4 : le site reçoit « Accepted » au lieu d'une réponse JSON
+- **Symptôme** : premier appel de W4 depuis le site : HTTP 200 mais le corps vaut `Accepted`, sans `ok` ni `code`. Le site afficherait une erreur « réponse illisible ».
+- **Diagnostic** : deux causes. 1) Historique Make : `Failed to map '3.value': Function 'startswith' not found!` : la fonction n'existe pas dans Make, le scénario s'arrête avant le module « Webhook response » ; Make répond alors son « Accepted » par défaut. 2) Le réglage « traitement séquentiel » (choisi pour éviter les doubles réservations) met les appels en file d'attente : là aussi, Make répond « Accepted » tout de suite, sans attendre la réponse du scénario.
+- **Correction** : `startswith` remplacé par `substring(…; 0; 3) = "rec"` ; traitement séquentiel désactivé, et double réservation évitée autrement (contre-vérification après création, `scenarios-make.md` §6 ter.2).
+- **Leçon** : « Accepted » au lieu du JSON = le scénario n'est pas arrivé jusqu'à « Webhook response » (erreur, scénario inactif ou file d'attente) : regarder l'historique d'exécution.
+
+## 02/12 (E10) – W4 : un N° et un e-mail qui ne vont pas ensemble donnent NON_INVITE au lieu de INTROUVABLE
+- **Symptôme** : DLP-0005 + l'e-mail de Karim → `NON_INVITE`. Le contrat demande `INTROUVABLE`.
+- **Diagnostic** : le code de refus était calculé dans une seule formule Make avec des `if()` imbriqués ; le test « aucun dossier trouvé » ne donnait jamais « vrai » sur le regroupement vide, la formule passait à la question suivante (« Peut réserver ? ») et répondait NON_INVITE.
+- **Correction** : un routeur avec **une route par code** et des filtres nommés (« existe / n'existe pas », comme W3, qui marchait déjà). Retest : INVALIDE, INTROUVABLE, NON_INVITE, CRENEAU_PRIS (×2) et réservation réussie, tous corrects.
+- **Leçon** : une règle = une route visible. C'est plus long à dessiner, mais une panne se voit d'un coup d'œil dans l'historique.
+
+## Panne W4 (préparée pour la soutenance) – « Ce créneau vient d'être réservé » alors qu'il paraissait libre
+- **Symptôme** : le candidat clique sur un créneau affiché, le site répond « Ce créneau vient d'être réservé ».
+- **Diagnostic, dans l'ordre** : 1) un autre dossier l'a vraiment réservé entre l'affichage et le clic (Créneaux : « Réservé ») ; 2) l'heure du créneau est passée (« Passé ») ; 3) le créneau n'appartient pas à l'offre du dossier ; 4) deux réservations au même moment : W4 a retiré la sienne (garde-fou).
+- **Correction** : aucune côté outil ; le site recharge la liste et le candidat choisit un autre créneau. Pour la démo, libérer le créneau en supprimant l'entretien de test.
+- **Phrase pour le jury** : « Make ne croit pas la liste affichée : il relit le créneau au moment du clic. »

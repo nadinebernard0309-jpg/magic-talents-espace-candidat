@@ -1,6 +1,6 @@
 # Scénarios Make – Magic Talents (Projet 5)
 
-Version 4 – 02/12/2026 (E09 : S5 Statuts, e-mails après un clic recruteur). Version 3 – 02/12/2026 (E07 : S6 Purge RGPD). Version 2 – 02/12/2026 (E05 : W2 Candidature). Version 1 – 02/12/2026 (E04 : W1 Offres et W3 Suivi). Référence du contrat : `dictionnaire-donnees.md` §4 et §5.
+Version 5 – 02/12/2026 (E10 : W4 Réservation). Version 4 – 02/12/2026 (E09 : S5 Statuts, e-mails après un clic recruteur). Version 3 – 02/12/2026 (E07 : S6 Purge RGPD). Version 2 – 02/12/2026 (E05 : W2 Candidature). Version 1 – 02/12/2026 (E04 : W1 Offres et W3 Suivi). Référence du contrat : `dictionnaire-donnees.md` §4 et §5.
 Le site ne parle **qu'à Make** ; Make est le seul à lire et écrire dans Airtable (`appCTd4S5kavBeZUu`). Aucune clé dans le site.
 
 ## 1. Où sont les choses dans Make
@@ -14,13 +14,14 @@ Le site ne parle **qu'à Make** ; Make est le seul à lire et écrire dans Airta
 | Structures de données | « P5 – W1 offre (une offre) » (736359) · « P5 – W3 réponse suivi » (736370) | Make fabrique le JSON lui-même : les guillemets et retours à la ligne des textes Airtable sont échappés sans risque. |
 | Scénario à la demande | « P5 – S5 Statuts (e-mails après un clic recruteur) » (8939862), **actif, planification « à la demande »** : il ne tourne que par « Exécuter une fois » | Le clic du recruteur est montré en direct, sans attendre une minute ni payer des passages à vide. |
 | Scénarios planifiés | « P5 – S6 Purge RGPD » (8928908), chaque jour à 03 h 17, **désactivé jusqu'après la soutenance** | Pas de webhook : personne de l'extérieur ne peut déclencher une suppression. |
-| Webhooks | « P5 – W1 Offres » (4214157) · « P5 – W2 Candidature » (4217491) · « P5 – W3 Suivi » (4214158) | Un webhook par service, comme dans le contrat : une panne sur l'un ne bloque pas l'autre. |
+| Webhooks | « P5 – W1 Offres » (4214157) · « P5 – W2 Candidature » (4217491) · « P5 – W3 Suivi » (4214158) · « P5 – W4 Réservation » (4221796) | Un webhook par service, comme dans le contrat : une panne sur l'un ne bloque pas l'autre. |
 
 **URLs à coller dans `CONFIG.WEBHOOKS` (E06)** :
 ```js
 offres:      "https://hook.eu1.make.com/u2bpq66n0dg8zcwfblb4ihxrn0f3tm54",  // W1
 candidature: "https://hook.eu1.make.com/7gx3whboouw75ywrersihn4pej7luwto",  // W2
 suivi:       "https://hook.eu1.make.com/6q8oovjk1dvkfitgc5eqqywrgdiuw1wp",  // W3
+reservation: "https://hook.eu1.make.com/2acjg5x2i7vdujtjcfaa8qbls575eadl",  // W4 (E10, à coller dans le site en E10 partie 2)
 ```
 
 ## 2. Plan Make et conséquences pour la démo
@@ -29,7 +30,7 @@ suivi:       "https://hook.eu1.make.com/6q8oovjk1dvkfitgc5eqqywrgdiuw1wp",  // W
 |---|---|---|
 | Offre | **Core** (payante, mensuelle) | Pas les limites du plan gratuit. |
 | Opérations | 10 000 / mois ; remise à zéro le **06/12 à 10 h 35** | Le compteur repart à 10 000 deux jours avant la soutenance. |
-| Coût d'un appel | W1 ≈ 5 opérations ; W3 ≈ 13 (trouvé) ou 4 (introuvable) ; W2 ≈ 9 (refus) à 18 (dossier créé + e-mail) | Une répétition complète de démo coûte moins de 100 opérations : aucun risque de panne de crédits. |
+| Coût d'un appel | W1 ≈ 5 opérations ; W3 ≈ 13 (trouvé) ou 4 (introuvable) ; W2 ≈ 9 (refus) à 18 (dossier créé + e-mail) ; W4 = 8 (refus) ou 17 (réservation + 2 e-mails) | Une répétition complète de démo coûte moins de 100 opérations : aucun risque de panne de crédits. |
 | Intervalle minimal de planification | **1 minute** | S5 et S6 peuvent tourner chaque minute pendant la démo ; « Exécuter une fois » reste le plus sûr devant le jury. |
 | Webhooks | Déclenchement **immédiat** ; file d'attente 667 appels | Un scénario webhook actif ne consomme rien tant que personne ne l'appelle. |
 | Priorité d'exécution | « low » | Mesuré 0,7 à 2,8 s (W1, W3) et **3 à 4,2 s pour W2** avec CV. Le site attend 12 s (20 s pour W2) : marge large. |
@@ -215,7 +216,7 @@ Nouveau champ **« Dernier statut notifié »** (table Candidatures, texte, `fld
 | 4 | Statut qui demande un e-mail ? (routeur) | Route 1 : CV en cours d'étude, Entretien proposé, Clôturé – Retenu, Clôturé – Non retenu. Route 2 : les autres. | |
 | 5 | 1) Noter le statut comme traité | Dernier statut notifié = nouveau statut | Anti-doublon : écrit **avant** l'envoi. |
 | 6 | 2) Journal : la décision du recruteur | Événement `CV lu` / `Invitation envoyée` / `Clôture – Retenu` / `Clôture – Non retenu`, **Acteur = Recruteur**, Ancien statut, Nouveau statut, lien au dossier | Le Journal montre que la décision vient d'un humain. |
-| 7 | 3) E-mail au candidat | Gmail (connexion 12778212). Adresse en `@example.com` → **boîte de test**, objet préfixé « [Démo] » et phrase d'avertissement en tête | Les dossiers de démo sont fictifs : sans redirection, aucun e-mail ne serait visible devant le jury. Aucun envoi vers une adresse inexistante. |
+| 7 | 3) E-mail au candidat | Gmail (connexion 12778212). Adresse en `@example.com` → **boîte de test**, objet préfixé « [Démo] » et avertissement en tête, qui donne **l'adresse du dossier à utiliser dans « Mon suivi »** (ex. chloe.garcia@example.com ; ajout du 02/12, demande de Nadine) | Les dossiers de démo sont fictifs : sans redirection, aucun e-mail ne serait visible devant le jury. Aucun envoi vers une adresse inexistante. |
 | 8 | 4) Journal : « E-mail envoyé » | Acteur Make (automatique), ancien et nouveau statut, objet, « envoyé au candidat » ou « à la boîte de test » | Aucune adresse e-mail écrite au Journal (minimisation). |
 | 9-10 | Route 2 : noter le statut ; Journal « Statut modifié » | Sans e-mail. Journal seulement s'il y avait un ancien statut (pas pour un dossier tout juste créé par W2). Acteur « Candidat » pour Rendez-vous confirmé, sinon « Recruteur ». | Un retour en arrière (ex. « Dossier reçu ») laisse une trace. |
 
@@ -247,10 +248,92 @@ Nouveau champ **« Dernier statut notifié »** (table Candidatures, texte, `fld
 | Statut → Entretien proposé (bouton INVITER), puis « Exécuter » | Succès, 2,9 s, 7 opérations. Journal **35** « Invitation envoyée » (CV en cours d'étude → Entretien proposé) et **36** « E-mail envoyé » (« [Démo] Invitation à un entretien – Employé(e) de service – Hôtellerie (F/H/NB) ») |
 | 3ᵉ exécution sans changement | 0 envoi, aucune ligne au Journal : pas de doublon |
 | Remise en état | DLP-0007 remis en « Dossier reçu » **avec** Dernier statut notifié = « Dossier reçu » (par Claude, connecteur), donc sans e-mail ni ligne Journal ; exécution de contrôle : 0 envoi. Action attendue : « → Lire le CV puis cliquer CV LU ». Lignes Journal 33 à 36 gardées (on n'efface jamais le Journal). |
-| Non testé | Retenu et Non retenu (pas de dossier de démo à clôturer avant la soutenance). Le filtre « Non retenu sans motif » est vérifié par la formule seulement. |
+| Test de Nadine (vrai bouton CV LU + « Exécuter une fois ») | OK : Journal 37 « CV lu » et 38 « E-mail envoyé », e-mail reçu. Dossier remis en état par Claude (statut + Dernier statut notifié). |
+| **Retenu et Non retenu (accord de Nadine)** | Candidat de test « Test E09 » (`nadinebernard0309+e09@gmail.com`, adresse réelle donc **pas** de redirection), 2 dossiers créés par le connecteur au statut « Rendez-vous confirmé » : **DLP-0018** (Opérateur attractions) et **DLP-0019** (Serveur / Serveuse). |
+| Clôture Retenu (DLP-0018) + Non retenu **sans motif** (DLP-0019), puis « Exécuter » | DLP-0018 : Journal 39 « Clôture – Retenu » et 40 « E-mail envoyé » (« Bonne nouvelle pour votre candidature », envoyé au candidat). **DLP-0019 : rien envoyé**, statut laissé en attente, fiche « ⚠ Choisir le motif de refus communiqué ». |
+| Motif « Disponibilités » choisi sur DLP-0019, puis « Exécuter » | Journal 41 « Clôture – Non retenu » (Rendez-vous confirmé → Clôturé – Non retenu) et 42 « E-mail envoyé » (« Réponse à votre candidature – Serveur / Serveuse (F/H/NB) ») |
+| Nettoyage (accord de Nadine) | DLP-0018, DLP-0019 et le candidat « Test E09 » supprimés ; Journal 39 à 42 gardé. **Prochain dossier réel : DLP-0020.** |
+| Avertissement avec l'adresse du dossier | Nouveau CV lu sur DLP-0007 : Journal 43-44, e-mail « [Démo] » avec la ligne « adresse du dossier : chloe.garcia@example.com ». DLP-0007 remis en « Dossier reçu » (statut + Dernier statut notifié). |
 
 **Pour la démo (scénario B)** : clic CV LU sur DLP-0007 → Make, S5, « Exécuter une fois » → Gmail (boîte de test) → fiche dossier, historique : « CV lu » + « E-mail envoyé ». Même chose avec INVITER sur DLP-0005. Avant chaque répétition : demander à Claude de remettre DLP-0007 et DLP-0005 dans leur état de départ (statut **et** Dernier statut notifié).
 Coût : 4 opérations par passage à vide, 7 par dossier traité.
+
+## 6 ter. W4 « P5 – W4 Réservation » (scénario 8940571) — E10
+
+- **Déclencheur** : webhook « P5 – W4 Réservation » (4221796), immédiat. Le site envoie `{"action":"reservation","numeroDossier":"DLP-0002","email":"karim.haddad@example.com","creneauId":"rec41WdEvHrCFl1bs"}` (fonction `API.reservation` de `index.html`, déjà écrite).
+- **URL** : `https://hook.eu1.make.com/2acjg5x2i7vdujtjcfaa8qbls575eadl`
+- **Principe** : Make **ne croit pas le site**. Le site n'affiche que des créneaux libres, mais entre l'affichage et le clic, un autre candidat a pu réserver, ou le recruteur a pu changer le statut. Make relit donc le dossier **et** le créneau dans Airtable avant d'écrire quoi que ce soit.
+
+### 6 ter.1 Modules
+
+| N° | Module (nom affiché dans Make) | Ce qu'il fait | Pourquoi (phrase pour le jury) |
+|---|---|---|---|
+| 1 | Réception de la demande du site (W4) | Webhook. | Un webhook par service. |
+| 2 | Nettoyer la demande | N° en majuscules, e-mail en minuscules, apostrophes retirées ; `formatOk` = « oui » si le N° est rempli, l'e-mail contient « @ » et le créneau est un identifiant Airtable (`rec` + 17 caractères) ; boîte de test. | L'apostrophe est le seul caractère qui pourrait modifier une formule Airtable : on l'enlève avant toute recherche. |
+| 3-4 | Chercher le dossier (N° dossier ET e-mail) + Regrouper (0 ou 1) | Même formule que W3 : `AND({N° dossier}='…', LOWER(ARRAYJOIN({E-mail candidat}))='…')`. Garde statut, **Peut réserver**, offre, prénom, nom, intitulé, e-mail, recruteur assigné. | Il faut les deux : un N° seul ne suffit pas pour réserver à la place de quelqu'un. |
+| 5-6 | Relire le créneau choisi dans Airtable + Regrouper (0 ou 1) | `RECORD_ID()='rec…'`. Garde **Disponibilité**, offre, libellé, format, durée, début, recruteur du créneau. | La disponibilité vient d'Airtable (formule « Disponibilité »), jamais du site. |
+| 7 | Préparer les e-mails | Date du rendez-vous (`10/12/2026 à 11:00`), destinataire (adresse `example.com` → boîte de test), recruteur à prévenir (assigné, sinon celui du créneau). | |
+| 18 | **Contrôles : une route par code** (routeur) | 5 routes qui s'excluent, dans cet ordre : | Chaque refus a sa route et son filtre nommé : dans l'historique, on voit tout de suite laquelle a été prise. |
+| 8 | → INVALIDE | `formatOk` = non. | |
+| 25 | → INTROUVABLE | dossier non trouvé (même réponse si le N° ou l'e-mail est faux). | On ne dit pas lequel des deux est faux. |
+| 26 | → NON_INVITE | dossier trouvé mais **Peut réserver ≠ Oui** (statut autre que « Entretien proposé »). | Seul un humain invite ; un candidat ne peut pas réserver de lui-même. |
+| 27 | → CRENEAU_PRIS | Peut réserver = Oui, mais créneau **pas « Libre »** (réservé, passé ou inconnu) **ou** pas la **même offre** que le dossier. | Un créneau d'une autre offre est refusé comme s'il était pris. |
+| 9 | → **1) Créer l'entretien « Confirmé »** | Seulement si Oui + Libre + même offre. Entretiens : Candidature, Créneau, Statut entretien = `Confirmé`. Le créneau devient aussitôt « Réservé » (formule Airtable). | Rien n'est écrit tant que tout n'est pas contrôlé. |
+| 21 | Contre-vérification | Relit le créneau : « Réservations confirmées ». | **Garde-fou anti-double réservation** (voir 6 ter.2). |
+| 24 | Créneau toujours à nous ? (routeur) | Plus d'1 réservation → 22 *annuler notre entretien* + 23 *répondre CRENEAU_PRIS*. Sinon → la suite. | |
+| 10 | **2) Statut « Rendez-vous confirmé » + Dernier statut notifié** | Une seule écriture : Statut **et** « Dernier statut notifié » = Rendez-vous confirmé. | S5 voit Statut = Dernier statut notifié : il n'écrit pas de 2ᵉ ligne « Statut modifié » et n'envoie rien (point ouvert d'E09 réglé). |
+| 11 | **3) Répondre au site** | `{"ok":true,"rendezVous":"10/12/2026 à 11:00 – Visio"}` | Le candidat a sa réponse dès que la réservation est écrite ; Journal et e-mails viennent après. |
+| 12 | 4) Journal « Créneau réservé » | **Acteur = Candidat**, Ancien statut « Entretien proposé », Nouveau « Rendez-vous confirmé », Détail avec le libellé, lien au dossier. | C'est le candidat qui a agi, pas Make ni un recruteur. |
+| 19 | Deux e-mails indépendants (routeur) | Route 1 : candidat. Route 2 : recruteur. | Si l'e-mail du candidat échoue, le recruteur est quand même prévenu. |
+| 13-14 | 5) E-mail au candidat + Journal « E-mail envoyé » | Gmail 12778212. Objet « Entretien confirmé le 10/12/2026 à 11:00 » (préfixe « [Démo] » pour une adresse `example.com`, redirigée vers `nadinebernard0309+p5test@gmail.com`). | Matrice des statuts du dictionnaire §2. |
+| 15-17 | 7) Lire le recruteur + 8) E-mail au recruteur + 9) Journal « E-mail envoyé » | Objet « Nouveau rendez-vous DLP-0002 – 10/12 à 11:00 ». Les adresses des recruteurs de démo (`@recrutement-demo.example.com`) partent aussi vers la boîte de test. | Le recruteur n'a rien à surveiller : il est prévenu. |
+
+### 6 ter.2 Deux candidats cliquent sur le même créneau à la même seconde
+
+Make traite les appels en parallèle : sans garde-fou, les deux pourraient voir « Libre » et réserver tous les deux.
+Solution : après avoir créé l'entretien, Make **relit le créneau** (module 21). S'il y a plus d'une réservation confirmée, il **supprime son propre entretien** et répond `CRENEAU_PRIS` ; le site affiche « Ce créneau vient d'être réservé… choisissez un autre créneau ».
+*Phrase pour le jury : « on écrit, puis on vérifie qu'on est seul ; si on ne l'est pas, on se retire. Au pire, les deux se retirent et le créneau reste libre, mais il n'y a jamais deux candidats sur le même créneau. »*
+*Pourquoi pas le traitement « séquentiel » de Make : essayé, il met les appels en file d'attente et le site reçoit « Accepted » au lieu de la réponse JSON (voir `pannes.md`).*
+
+### 6 ter.3 E-mails
+
+| À qui | Objet | Contenu |
+|---|---|---|
+| Candidat | Entretien confirmé le {date à heure} | « Bonjour {prénom}, votre entretien ({format}, {durée} min) pour le poste {intitulé} est confirmé le {date}. » · « Un empêchement ? Répondez à cet e-mail pour prévenir l'équipe. » · N° de dossier · lien « Voir mon rendez-vous dans Mon suivi » · bandeau « Projet pédagogique fictif… » |
+| Recruteur (assigné au dossier, sinon celui du créneau) | Nouveau rendez-vous DLP-XXXX – {JJ/MM à HH:mm} | Dossier, candidat (nom), poste, rendez-vous et durée ; « Le dossier est passé au statut Rendez-vous confirmé. » · bandeau |
+
+Adresses fictives (`example.com`) → boîte de test, objet préfixé « [Démo] » et phrase d'avertissement en tête, comme S5. Aucune adresse e-mail n'est écrite au Journal.
+
+### 6 ter.4 Pannes prévues
+
+| Où | Ce qui se passe | Ce que voit le candidat |
+|---|---|---|
+| Lecture du dossier (3) ou du créneau (5) | `INDISPONIBLE` + Journal « Erreur ». Rien n'est écrit. | « Service momentanément indisponible… » |
+| Création de l'entretien (9) | `INDISPONIBLE` + Journal « Erreur » relié au dossier. Rien n'est réservé. | Même message. |
+| Contre-vérification (21) | L'entretien créé est **supprimé**, puis `INDISPONIBLE`. | Même message ; le créneau reste libre. |
+| Changement de statut (10) | L'entretien créé est **supprimé** (le créneau redevient Libre), `INDISPONIBLE`, Journal « Erreur ». | Même message ; il peut réessayer. |
+| Journal (12, 14, 17) | Ignoré : la réservation est faite. | Rien. |
+| E-mail candidat (13) | Journal « Erreur … À renvoyer à la main » ; le recruteur est quand même prévenu. | Son rendez-vous est affiché à l'écran et dans « Mon suivi ». |
+| E-mail recruteur (16) | Journal « Erreur … À prévenir à la main ». | Rien. |
+
+*Phrase pour le jury : « soit la réservation est complète (entretien + statut), soit rien n'est réservé : W4 défait lui-même ce qu'il a commencé. »*
+
+### 6 ter.5 Test du 02/12 (vrais appels depuis https://magic-talents.vercel.app, navigateur)
+
+| Test | Envoi | Réponse |
+|---|---|---|
+| Dossier non invité | DLP-0005 + ines.diallo@example.com + créneau libre de son offre (09/12 à 09:30) | `NON_INVITE` (1,2 s) ; rien d'écrit |
+| Créneau déjà pris | DLP-0002 + `Karim.Haddad@example.com` avec espace, N° en minuscules + créneau d'Emma (09/12 à 16:00, Réservé) | `CRENEAU_PRIS` (1,1 s) ; e-mail et N° bien normalisés |
+| Créneau d'une autre offre | DLP-0002 + créneau libre de l'offre Serveur | `CRENEAU_PRIS` |
+| N° d'un dossier + e-mail d'un autre | DLP-0005 + e-mail de Karim | `INTROUVABLE` |
+| Injection | `creneauId` = `x' OR '1'='1` | `INVALIDE` |
+| **Réservation réussie** | DLP-0002 + karim.haddad@example.com + 10/12 à 11:00 – Visio (rec41WdEvHrCFl1bs) | `{"ok":true,"rendezVous":"10/12/2026 à 11:00 – Visio"}` en **2,6 s** ; exécution 6,0 s, **17 opérations** |
+| — Airtable après | | Entretien n° 4 « Confirmé » ; DLP-0002 « Rendez-vous confirmé » + Dernier statut notifié idem ; Peut réserver = Non ; Journal **45** « Créneau réservé » (Candidat), **46** et **47** « E-mail envoyé » (candidat, recruteur Claire Martin, boîte de test) ; W3 : étape 4 et rendez-vous affiché |
+| Même demande renvoyée | | `NON_INVITE` : pas de double réservation |
+| **Remise en état** (demandée dans E10) | | Entretien n° 4 supprimé (créneau du 10/12 à 11:00 redevenu Libre) ; DLP-0002 Statut **et** Dernier statut notifié = « Entretien proposé » ; contrôle W3 : étape 3, 3 créneaux libres. DLP-0005 jamais modifié. Journal 45 à 47 gardé (on n'efface jamais le Journal). Aucun dossier créé : prochain dossier réel toujours **DLP-0020**. |
+| Non testé en vrai | | La double réservation simultanée (module 21) et les routes de panne : la logique est en place, à provoquer en E12 si le temps le permet. |
+
+**Pour la démo (scénario B)** : après INVITER sur DLP-0005 (+ S5), Inès ouvre « Mon suivi » et choisit un créneau → W4. **Avant chaque répétition**, demander à Claude de remettre DLP-0002 / DLP-0005 en état (statut **et** Dernier statut notifié) et de supprimer l'entretien de test pour libérer le créneau.
 
 ## 7. Erreurs : ce que reçoit le site
 
@@ -258,7 +341,8 @@ Coût : 4 opérations par passage à vide, 7 par dossier traité.
 |---|---|---|
 | Airtable ne répond pas, vue ou champ renommé | `{ok:false, code:"INDISPONIBLE"}` + ligne « Erreur » au Journal | « Service momentanément indisponible… » |
 | Scénario désactivé, invalide ou **connexion expirée** | HTTP 500 « Scenario failed to initialize » | Même message (le site traduit tout statut ≠ 200) |
-| N° ou e-mail faux (W3) | `{ok:false, code:"INTROUVABLE"}` | « Dossier introuvable – vérifiez les deux informations » |
+| N° ou e-mail faux (W3, W4) | `{ok:false, code:"INTROUVABLE"}` | « Dossier introuvable – vérifiez les deux informations » |
+| Réservation refusée (W4) | `NON_INVITE`, `CRENEAU_PRIS`, `INVALIDE` | « Réservation impossible… » / « Ce créneau vient d'être réservé… » (`messageErreur` du site) |
 | Refus W2 | `INVALIDE`, `FICHIER_TYPE`, `FICHIER_TROP_LOURD`, `OFFRE_FERMEE`, `DOUBLON` | Message propre à chaque code (`messageErreur` du site) |
 | `?panne=1` / `?panne=w2` dans l'adresse du site | Make n'est pas appelé | Message de panne simulée (inchangé) |
 | `?demo=1` | Make n'est pas appelé | Données de démo du site (inchangé) |
@@ -310,13 +394,16 @@ Coût : 4 opérations par passage à vide, 7 par dossier traité.
 - **W2 – panne du dépôt du CV non provoquée en vrai** : la route est en place (Journal + Commit + vue Panne W2) mais pas déclenchée. Test proposé (E12 ou répétition) : changer un instant le champ du module 15, envoyer une candidature, vérifier la vue Panne W2, remettre le champ.
 - **W2 – mode « confidentiel »** : désactivé pour les tests (on voit les données dans l'historique d'exécution, CV compris). À activer après la soutenance (réglages du scénario) pour ne plus garder les CV dans l'historique Make.
 - ~~Site, mode démo sans CV~~ → **aligné en E06 (02/12)** : la démo crée un dossier « Incomplet » avec `piecesManquantes: ["CV"]`, comme Make, et vérifie aussi `OFFRE_FERMEE` dans le même ordre que Make.
-- ~~E06 : coller les URLs~~ → **fait en E06 (02/12)** : W1, W2, W3 branchés dans `CONFIG.WEBHOOKS` ; W4 reste vide. Tant que W4 n'existe pas, « Réserver ce créneau » affiche « La réservation en ligne n'est pas encore ouverte » (code site `RESERVATION_FERMEE`) au lieu d'une fausse réservation de démo.
+- ~~E06 : coller les URLs~~ → **fait en E06 (02/12)** : W1, W2, W3 branchés dans `CONFIG.WEBHOOKS` ; W4 reste vide (**W4 existe depuis E10 : URL à coller en E10 partie 2**). Tant que W4 n'existe pas, « Réserver ce créneau » affiche « La réservation en ligne n'est pas encore ouverte » (code site `RESERVATION_FERMEE`) au lieu d'une fausse réservation de démo.
 - **S6 – mode « confidentiel »** : désactivé pour garder la preuve du test. L'historique Make garde 30 jours les données lues avant suppression (nom, e-mail) : **à activer après la soutenance**, sinon la purge laisse une copie dans Make pendant un mois.
 - **S6 – activer la planification après la soutenance** (interrupteur ON dans Make) ; d'ici là, purge seulement par « Exécuter une fois ».
 - **S6 – règle des 8 jours (dossiers Incomplets) pas encore dans S6** : prévue dans `etape1-base-airtable.md` (vue « Complément expiré », lendemain de la date limite). À ajouter avec W6 ; attention : DLP-0001 (limite 08/12, 14 h 35) ne doit pas être supprimé avant la démo.
 - **S6 – garde-fou n° 1 non provoqué en vrai** : il faudrait fausser la vue, ce qui met les données de démo en danger. Preuve donnée par l'historique d'exécution (module 3 : `plusDe12Mois = true` pour le 15/10/2025) et par la formule. Test possible après la soutenance sur une copie de la base.
 - **S6 – corbeille Airtable** : une ligne supprimée peut rester restaurable quelque temps dans Airtable (selon l'offre) ; à vérifier et à dire honnêtement au jury si la question vient.
-- **S5 – Retenu et Non retenu non testés en vrai** : à tester sur un dossier de test (ex. créé par W2 avec un alias `+e09`) puis supprimé avec l'accord de Nadine.
-- **S5 – le 08/12** : au choix, garder « Exécuter une fois » (recommandé) ou passer la planification à « toutes les minutes » de 13 h à 18 h (≈ 1 200 opérations), puis la remettre « à la demande ».
-- **S5 – W4 (E10)** : quand le candidat réserve, W4 devra écrire aussi « Dernier statut notifié » = « Rendez-vous confirmé » (sinon S5 écrirait une 2ᵉ ligne « Statut modifié »).
+- ~~S5 – Retenu et Non retenu non testés~~ → **testés le 02/12** (§6 bis.6).
+- **S5 – le 08/12** : **décision de Nadine (02/12) : « Exécuter une fois »**, la planification reste « à la demande ».
+- ~~S5 – W4 (E10)~~ → **fait le 02/12** : W4 écrit Statut et « Dernier statut notifié » = « Rendez-vous confirmé » dans la même écriture.
+- **W4 – à coller dans le site (E10 partie 2)** : `reservation: "https://hook.eu1.make.com/2acjg5x2i7vdujtjcfaa8qbls575eadl"` dans `CONFIG.WEBHOOKS`, puis tester depuis « Mon suivi » (DLP-0002) et remettre l'état de départ.
+- **W4 – `TROP_ESSAIS`** (5 essais par heure et par e-mail) pas en place, comme W3 : prévu en E12.
+- **W4 – mode « confidentiel »** désactivé : à activer après la soutenance.
 - **S5 – mode « confidentiel »** désactivé (l'historique Make montre e-mail et prénom 30 jours) : à activer après la soutenance.
