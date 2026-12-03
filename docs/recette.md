@@ -58,8 +58,8 @@ On note ce qui a marché, les temps mesurés et ce qui a coincé. Les pannes von
 |---|---|
 | DLP-0007 | Statut **et** Dernier statut notifié = « Dossier reçu » ✓ (frise étape 1 vérifiée) |
 | DLP-0005 | Statut **et** Dernier statut notifié = « CV en cours d'étude » ✓ (frise étape 2 vérifiée) |
-| Entretien n° 5 (DLP-0005, 09/12 à 09:30) | Passé en **« Annulé »** (pas supprimé) : le créneau est redevenu **Libre** ✓ |
-| DLP-0020 + candidat « Test Recette » | **Gardés** : suppression à faire seulement avec l'accord de Nadine |
+| Entretien n° 5 (DLP-0005, 09/12 à 09:30) | Passé en « Annulé » (créneau redevenu **Libre**), puis **supprimé** le 03/12 à 7 h 40 avec l'accord de Nadine ✓ |
+| DLP-0020 + candidat « Test Recette » | **Supprimés** le 03/12 à 7 h 40 avec l'accord de Nadine ✓ |
 | Journal 48 à 57 | Gardé (on n'efface jamais le Journal) |
 | Prochain dossier réel | **DLP-0021** |
 
@@ -68,3 +68,10 @@ On note ce qui a marché, les temps mesurés et ce qui a coincé. Les pannes von
 1. Boîte `nadinebernard0309@gmail.com` : l'accusé de réception de DLP-0020 (adresse `+e10`) et les 4 e-mails « [Démo] » (CV lu, invitation, entretien confirmé, nouveau rendez-vous).
 2. Dans l'Interface recruteur : un vrai clic sur **CV LU** puis **INVITER** (avec la confirmation), pour chronométrer le scénario B à vitesse humaine.
 3. Sur téléphone : https://magic-talents.vercel.app affiche « Connecté à Make · 4/4 ».
+
+### Vérifications faites par Nadine (03/12, 7 h 35)
+
+- E-mails : accusé de réception de DLP-0020 et les 4 e-mails « [Démo] » **reçus et conformes** ✓
+- `git pull` sur l'ordinateur : copie locale à jour (cd81d81) ✓
+- Vrai clic **CV LU** sur DLP-0007 dans l'Interface : statut changé, S5 lancé (Journal 58 « CV lu » + 59 e-mail) ✓. **INVITER** n'apparaît pas au Journal : le statut est resté « CV en cours d'étude » (clic non confirmé ?). À rejouer sur DLP-0005, qui est le dossier prévu pour l'invitation.
+- DLP-0007 remis ensuite en « Dossier reçu » (Statut + Dernier statut notifié).
