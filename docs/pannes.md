@@ -236,3 +236,9 @@ Chaque panne rencontrée : symptôme → diagnostic → correction. Sert pour la
 - **Diagnostic** : dans `messageErreur`, la ligne générique `INVALIDE` était lue **avant** la ligne propre au complément : la première condition vraie gagne.
 - **Correction** : la ligne du complément est placée avant la ligne générique. Message : « Envoi incomplet : choisissez de nouveau votre fichier PDF, puis réessayez. »
 - **Leçon** : dans une suite de « si… alors », le cas particulier se met avant le cas général.
+
+## 03/12 (E12b) – Test `?panne=w6` : plus d'encadré « Il manque : CV » sur le téléphone
+- **Symptôme** : test de Nadine sur Android, `?demo=1&panne=w6` : DLP-0001 s'affiche sans l'encadré, avec « Pas d'action de votre part pour l'instant ».
+- **Diagnostic** : juste avant, le test 1 (`?demo=1`) avait réussi à envoyer le CV de Léa. En mode démo, cet état est **gardé dans le navigateur** : pour ce téléphone, DLP-0001 était déjà complet. Ce n'est pas une panne du site.
+- **Correction** : bouton « Réinitialiser la démo » (pied de page), puis recharger la page : l'encadré revient.
+- **Leçon pour la soutenance** : après avoir montré le complément en démo, cliquer « Réinitialiser la démo » avant de le remontrer.
