@@ -65,6 +65,7 @@ Pour la montrer au jury : ouvrir la console sur « Mon suivi » et taper `affich
 - Erreurs du service : délai dépassé, réseau, HTTP, refus. La saisie **et les fichiers choisis** sont conservés, un bouton « Réessayer » s'affiche.
 - Codes traduits en phrases : `INVALIDE`, `DOUBLON`, `OFFRE_FERMEE`, `FICHIER_TYPE`, `FICHIER_TROP_LOURD`, `CONSENTEMENT`, `INTROUVABLE`, `TROP_ESSAIS`, `NON_INVITE`, `CRENEAU_PRIS`.
 - Dossier introuvable : même message si le numéro OU l'e-mail est faux, pour ne rien révéler.
+- Limite d'essais (E12) : 5 « Dossier introuvable » d'affilée → bouton « Voir mon dossier » bloqué 1 minute (compteur en mémoire, rien stocké). Détail : `securite.md` §4.
 - Brouillon : si on quitte le formulaire puis qu'on revient, les réponses, les cases, le CV **et l'étape atteinte** sont remis.
 - Anti-robot : champ piège invisible.
 - Testé le 01/12 (E03, puis à nouveau en E03b) : mode démo, `?panne=1`, mobile 375 et 390 px (pas de défilement horizontal), navigation au clavier seul (ordre logique, contour visible).

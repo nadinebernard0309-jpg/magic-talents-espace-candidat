@@ -201,3 +201,9 @@ Chaque panne rencontrée : symptôme → diagnostic → correction. Sert pour la
 - **Diagnostic** : le formulaire ne contient pas Statut offre ; c'est la **valeur par défaut** du champ Statut offre, réglée sur « Ouverte », qui a publié l'offre dès sa création. « Étape offre » l'a signalé tout de suite.
 - **Correction** : valeur par défaut corrigée par Nadine ; offre de test supprimée avec son accord.
 - **Leçon** : une valeur par défaut s'applique à **toute** nouvelle ligne. Sur un champ qui publie, la seule valeur par défaut sûre est « rien » ou « Suspendue ».
+
+## 03/12 (E12) – Le volet d'aperçu ignorait `?demo=1`
+- **Symptôme** : pendant les tests de la limite d'essais, la page ouverte en fichier local (`file:///…/index.html?demo=1#/suivi`) affichait « Offres » et ne trouvait pas le formulaire de suivi.
+- **Diagnostic** : le volet d'aperçu affichait une **copie figée** de la page (adresse `data:`), sans paramètres d'URL ni `#/suivi` : ce n'était pas une panne du site.
+- **Correction** : test sur un petit serveur local (`http://localhost:8765/?demo=1#/suivi`) : tout fonctionne. Rien à changer dans `index.html`.
+- **Leçon** : `?demo=1`, `?panne=1` et le routeur `#/…` se testent toujours par une vraie adresse web (serveur local ou Vercel), jamais en ouvrant le fichier.

@@ -1,6 +1,6 @@
 # Dictionnaire de données — Magic Talents (Projet 5)
 
-**Version 1.6 — 03/12/2026 (E11 : droits mis en œuvre dans Airtable, §3). Version 1.5 — 01/12/2026 (droits selon le poste occupé : 4 rôles, §3 ; E02c fait dans la base : champs lettre supprimés ou masqués, motif de refus, « Moins de 24 h », §9). Version 1.4 (après le cours du 01/12 : lettre de motivation retirée, refus personnalisé sans IA, vue « 24 h », phrases des e-mails, FAQ et tests du chatbot complétés, §9 ; version 1.3 : score de priorité et mobilité, §8).** Document de référence unique pour le site (`espace-candidat/index.html`), Make (W1 à W6, S5, S6) et Airtable (`appCTd4S5kavBeZUu`).
+**Version 1.7 — 03/12/2026 (E12 : limite d'essais du candidat, §3 ; détail sécurité dans `securite.md`). Version 1.6 — 03/12/2026 (E11 : droits mis en œuvre dans Airtable, §3). Version 1.5 — 01/12/2026 (droits selon le poste occupé : 4 rôles, §3 ; E02c fait dans la base : champs lettre supprimés ou masqués, motif de refus, « Moins de 24 h », §9). Version 1.4 (après le cours du 01/12 : lettre de motivation retirée, refus personnalisé sans IA, vue « 24 h », phrases des e-mails, FAQ et tests du chatbot complétés, §9 ; version 1.3 : score de priorité et mobilité, §8).** Document de référence unique pour le site (`espace-candidat/index.html`), Make (W1 à W6, S5, S6) et Airtable (`appCTd4S5kavBeZUu`).
 Règle : **Airtable fait foi pour les noms et les valeurs.** Si le site ou Make dit autre chose, c'est le site ou Make qu'on corrige.
 Relevé fait le 01/12 dans la base (schéma réel), dans `index.html` (version du 30/11) et dans le module Airtable de Make (v3).
 Ce document ne modifie rien : les écarts sont listés en section 6, ils seront corrigés en E02 (base) et E03 (site).
@@ -177,7 +177,7 @@ L = lire · É = écrire (créer ou modifier) · — = rien.
 |---|---|---|---|---|---|---|
 | Offres | L (offres « Ouverte », champs publics) | L + É : prépare une offre (statut « Suspendue »), sans la publier | L + É : **publie, ferme et valide les exigences** | — | L + É (paramétrage) | L |
 | Candidats | É à la création ; L de **son** prénom seulement | L | L | L : nom et prénom de ses candidats en entretien | L + É | L + É (création, dernier contact, purge S6) |
-| Candidatures | É à la création ; L de **son** dossier (statut, étape, RDV) | L (CV, message, score + détail, repère mobilité) + É : Statut (CV lu, inviter, clôturer), Motif de refus communiqué, Note interne, Recruteur assigné | L + É (toutes) | L : CV et message de ses candidats en entretien, **sans score, présélection, motif ni note interne** | L + É | L + É (création, statut, présélection et score figés) |
+| Candidatures | É à la création ; L de **son** dossier (statut, étape, RDV), avec N° + e-mail et **5 essais ratés maximum** (site : pause 1 min ; Make : 5 par heure) | L (CV, message, score + détail, repère mobilité) + É : Statut (CV lu, inviter, clôturer), Motif de refus communiqué, Note interne, Recruteur assigné | L + É (toutes) | L : CV et message de ses candidats en entretien, **sans score, présélection, motif ni note interne** | L + É | L + É (création, statut, présélection et score figés) |
 | Recruteurs | — | L (lui-même) | L + É (rôles, familles) | — | L + É | L (e-mails, familles) |
 | Créneaux | L (créneaux libres de son offre, libellé) | L + É (ses créneaux) | L + É | L (ses entretiens) | L + É | L |
 | Entretiens | É via W4 (réserver) | L + É (statut entretien) | L + É | L (ses entretiens) ; compte rendu = version suivante | L + É | L + É (création W4) |
@@ -188,7 +188,7 @@ Rôles (champ « Rôle » de la table Recruteurs, liste) : `Chargé(e) de recrut
 Démo : Claire Martin et Julien Lefèvre = chargés de recrutement ; Sonia Benali = responsable recrutement ; un manager terrain fictif est à créer en E11 ; Nadine = administratrice.
 
 Pourquoi ces choix (une phrase chacun) :
-- **Candidat** : il n'a aucun compte Airtable ; tout passe par Make, qui ne renvoie que son dossier trouvé avec N° + e-mail, d'où « son seul dossier ».
+- **Candidat** : il n'a aucun compte Airtable ; tout passe par Make, qui ne renvoie que son dossier trouvé avec N° + e-mail, d'où « son seul dossier » ; la limite d'essais (E12) l'empêche de deviner le dossier d'un autre en essayant des combinaisons.
 - **Chargé(e) de recrutement** : il traite les dossiers de ses familles de métiers de bout en bout, mais ne publie pas seul une offre.
 - **Responsable recrutement** : il pilote toutes les familles et **valide les exigences de chaque offre**, ce qui garantit qu'une exigence qui compte dans le score (soirées, week-ends, langue) est vraiment imposée par le poste ; il traite aussi les demandes RGPD.
 - **Manager terrain** : il voit seulement ses entretiens et ce qu'il faut pour les mener (CV, message) ; il ne voit ni score ni présélection, pour juger la personne en entretien sans être influencé par un classement.

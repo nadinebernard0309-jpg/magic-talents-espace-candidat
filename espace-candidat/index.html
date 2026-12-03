@@ -353,7 +353,9 @@ const CONFIG = {
   DELAI_MAX_MS: 12000,      // au-delà : message d'erreur « le service met trop de temps »
   DELAI_MAX_W2_MS: 20000,   // W2 a plus de temps : le CV (jusqu'à 2 Mo) doit être envoyé puis déposé dans Airtable
   LATENCE_DEMO_MS: 700,     // simule le temps de réponse en mode démo
-  TAILLE_MAX_CV: 2 * 1024 * 1024  // 2 Mo pour le CV (décision du 01/12 ; plus de lettre depuis la v1.4)
+  TAILLE_MAX_CV: 2 * 1024 * 1024,  // 2 Mo pour le CV (décision du 01/12 ; plus de lettre depuis la v1.4)
+  ESSAIS_SUIVI_MAX: 5,             // E12 : « Mon suivi » se met en pause après 5 recherches sans résultat d'affilée…
+  ATTENTE_ESSAIS_MS: 60000         // … pendant 1 minute (le vrai verrou, 5 essais par heure, est dans Make W3/W4)
 };
 
 /* Listes de valeurs EXACTES d'Airtable (dictionnaire §1, W2). Ne pas changer un mot :
@@ -643,7 +645,7 @@ const API = {
    Codes renvoyés par Make (vérifié en E06) :
    - W1 offres      : INDISPONIBLE
    - W2 candidature : INVALIDE, FICHIER_TYPE, FICHIER_TROP_LOURD, OFFRE_FERMEE, DOUBLON, INDISPONIBLE
-   - W3 suivi       : INTROUVABLE, INDISPONIBLE (TROP_ESSAIS prévu en E12)
+   - W3 suivi       : INTROUVABLE, INDISPONIBLE, TROP_ESSAIS (compteur d'échecs dans Make, E12 ; aussi sur W4)
    - W4 réservation : INVALIDE, INTROUVABLE, NON_INVITE, CRENEAU_PRIS, INDISPONIBLE (vérifié en E10)
    Codes fabriqués par le site : DELAI (trop long), RESEAU (pas de connexion), REPONSE (réponse illisible),
    RESERVATION_FERMEE (seulement si l'URL W4 est vide).
@@ -1347,6 +1349,34 @@ const COULEURS_STATUT = {
 };
 let sessionSuivi = null; // { numero, email } gardé en mémoire uniquement (pas de stockage)
 
+/* LIMITE D'ESSAIS (E12, sécurité) — empêche de deviner un dossier en essayant des combinaisons.
+   Côté site : après 5 recherches « Dossier introuvable » d'affilée, le bouton se bloque 1 minute.
+   Le compteur reste en MÉMOIRE (aucun stockage dans le navigateur) : recharger la page le remet
+   à zéro. C'est voulu et assumé : le site n'est qu'un ralentisseur pour l'humain pressé ;
+   le vrai verrou est dans Make (W3/W4), que personne ne peut contourner depuis le navigateur.
+   Une panne de Make ne compte pas comme un échec : on ne punit pas le candidat pour notre panne. */
+const essaisSuivi = { echecs: 0, bloqueJusqua: 0 };
+let minuteurBlocage = null;
+const secondesRestantes = () => Math.max(0, Math.ceil((essaisSuivi.bloqueJusqua - Date.now()) / 1000));
+
+// Bloque le bouton « Voir mon dossier » avec un compte à rebours (seul le bouton change chaque
+// seconde : le message, lui, n'est lu qu'une fois par les lecteurs d'écran).
+function afficherBlocage(titre, texte){
+  const btn = document.getElementById("btn-suivi"), zone = document.getElementById("resultat-suivi");
+  if (!btn || !zone) return;
+  if (titre) zone.innerHTML = alerteHtml("erreur", titre, texte);
+  clearInterval(minuteurBlocage);
+  const maj = () => {
+    if (!document.body.contains(btn)) return clearInterval(minuteurBlocage); // on a quitté la page
+    const s = secondesRestantes();
+    if (s > 0) { btn.disabled = true; btn.textContent = `Patientez ${s} s`; return; }
+    clearInterval(minuteurBlocage);
+    btn.disabled = false; btn.textContent = "Voir mon dossier";
+  };
+  maj();
+  minuteurBlocage = setInterval(maj, 1000);
+}
+
 function vueSuivi(numeroPrerempli){
   majMenu("suivi");
   const n = numeroPrerempli || (sessionSuivi && sessionSuivi.numero) || "";
@@ -1378,6 +1408,7 @@ function vueSuivi(numeroPrerempli){
   const form = document.getElementById("form-suivi");
   form.addEventListener("submit", async (ev) => {
     ev.preventDefault();
+    if (secondesRestantes() > 0) return afficherBlocage(); // pause en cours (limite d'essais E12)
     const numero = form.numero.value, email = form.email.value;
     let ok = true;
     const errN = document.getElementById("err-s-numero"), errE = document.getElementById("err-s-email");
@@ -1389,7 +1420,8 @@ function vueSuivi(numeroPrerempli){
     form.numero.value = normaliserNumero(numero);
     await chargerDossier(form.numero.value, email);
   });
-  if (n && e) chargerDossier(n, e);
+  if (secondesRestantes() > 0) afficherBlocage(); // on revient sur la page pendant une pause
+  else if (n && e) chargerDossier(n, e);
 }
 
 async function chargerDossier(numero, email, messageEnTete){
@@ -1399,10 +1431,25 @@ async function chargerDossier(numero, email, messageEnTete){
   zone.innerHTML = `<div class="bloc"><div class="chargement"><span class="spinner" aria-hidden="true"></span>Recherche de votre dossier…</div></div>`;
   try {
     const d = await API.suivi(numero, email);
+    essaisSuivi.echecs = 0; // dossier trouvé : le compteur d'essais repart de zéro
     sessionSuivi = { numero: d.numero, email: normaliserEmail(email) };
     afficherDossier(d, messageEnTete);
   } catch (err) {
     const m = messageErreur(err);
+    // Limite d'essais (E12) : seuls « introuvable » et « trop d'essais » (verrou Make) comptent.
+    if (err.code === "TROP_ESSAIS") essaisSuivi.bloqueJusqua = Date.now() + CONFIG.ATTENTE_ESSAIS_MS;
+    if (err.code === "INTROUVABLE") {
+      essaisSuivi.echecs++;
+      const reste = CONFIG.ESSAIS_SUIVI_MAX - essaisSuivi.echecs;
+      if (reste <= 0) {
+        essaisSuivi.echecs = 0;
+        essaisSuivi.bloqueJusqua = Date.now() + CONFIG.ATTENTE_ESSAIS_MS;
+        m.titre = "Trop d'essais : recherche en pause 1 minute";
+        m.texte = "Pour protéger les dossiers, la recherche se bloque après " + CONFIG.ESSAIS_SUIVI_MAX + " essais sans résultat. Vérifiez votre numéro de dossier et votre e-mail dans l'accusé de réception, puis réessayez.";
+      } else if (reste <= 2) {
+        m.texte += " Encore " + reste + " essai" + (reste > 1 ? "s" : "") + " avant une pause d'une minute.";
+      }
+    }
     // En mode démo, une candidature n'est gardée que dans le navigateur où elle a été envoyée :
     // on le dit, pour qu'un test depuis un autre appareil (téléphone du jury) ne passe pas pour une panne.
     const noteDemo = err.code === "INTROUVABLE" && !estLive("suivi")
@@ -1411,6 +1458,7 @@ async function chargerDossier(numero, email, messageEnTete){
     zone.innerHTML = alerteHtml("erreur", m.titre, m.texte, noteDemo);
   } finally {
     btn.disabled = false; btn.textContent = "Voir mon dossier";
+    if (secondesRestantes() > 0) afficherBlocage(); // garde le message d'erreur, bloque le bouton
   }
 }
 

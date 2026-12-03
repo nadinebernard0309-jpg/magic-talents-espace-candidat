@@ -342,6 +342,7 @@ Adresses fictives (`example.com`) → boîte de test, objet préfixé « [Démo]
 | Airtable ne répond pas, vue ou champ renommé | `{ok:false, code:"INDISPONIBLE"}` + ligne « Erreur » au Journal | « Service momentanément indisponible… » |
 | Scénario désactivé, invalide ou **connexion expirée** | HTTP 500 « Scenario failed to initialize » | Même message (le site traduit tout statut ≠ 200) |
 | N° ou e-mail faux (W3, W4) | `{ok:false, code:"INTROUVABLE"}` | « Dossier introuvable – vérifiez les deux informations » |
+| Trop d'essais ratés (W3, W4 – à brancher, E12) | `{ok:false, code:"TROP_ESSAIS"}` | « Trop d'essais… Réessayez dans une heure » + bouton bloqué 1 min |
 | Réservation refusée (W4) | `NON_INVITE`, `CRENEAU_PRIS`, `INVALIDE` | « Réservation impossible… » / « Ce créneau vient d'être réservé… » (`messageErreur` du site) |
 | Refus W2 | `INVALIDE`, `FICHIER_TYPE`, `FICHIER_TROP_LOURD`, `OFFRE_FERMEE`, `DOUBLON` | Message propre à chaque code (`messageErreur` du site) |
 | `?panne=1` / `?panne=w2` dans l'adresse du site | Make n'est pas appelé | Message de panne simulée (inchangé) |
@@ -389,7 +390,7 @@ Adresses fictives (`example.com`) → boîte de test, objet préfixé « [Démo]
 ## 10. Points ouverts
 
 - ~~Connexion limitée à la base~~ → **fait le 02/12** (connexion 13574773).
-- `TROP_ESSAIS` (5 essais par heure) pas encore en place dans W3 : demande un Data store Make ; prévu en E12.
+- `TROP_ESSAIS` (5 essais par heure) : le site le gère déjà (E12 : pause d'1 min après 5 échecs, message « réessayez dans une heure ») ; côté Make, Data store « P5 – Essais suivi » à créer (prompt E12, `securite.md` §4).
 - Si aucune offre n'est ouverte, W1 doit répondre `offres: []` ; non testé.
 - **W2 – panne du dépôt du CV non provoquée en vrai** : la route est en place (Journal + Commit + vue Panne W2) mais pas déclenchée. Test proposé (E12 ou répétition) : changer un instant le champ du module 15, envoyer une candidature, vérifier la vue Panne W2, remettre le champ.
 - **W2 – mode « confidentiel »** : désactivé pour les tests (on voit les données dans l'historique d'exécution, CV compris). À activer après la soutenance (réglages du scénario) pour ne plus garder les CV dans l'historique Make.
@@ -404,6 +405,6 @@ Adresses fictives (`example.com`) → boîte de test, objet préfixé « [Démo]
 - **S5 – le 08/12** : **décision de Nadine (02/12) : « Exécuter une fois »**, la planification reste « à la demande ».
 - ~~S5 – W4 (E10)~~ → **fait le 02/12** : W4 écrit Statut et « Dernier statut notifié » = « Rendez-vous confirmé » dans la même écriture.
 - **W4 – à coller dans le site (E10 partie 2)** : `reservation: "https://hook.eu1.make.com/2acjg5x2i7vdujtjcfaa8qbls575eadl"` dans `CONFIG.WEBHOOKS`, puis tester depuis « Mon suivi » (DLP-0002) et remettre l'état de départ.
-- **W4 – `TROP_ESSAIS`** (5 essais par heure et par e-mail) pas en place, comme W3 : prévu en E12.
+- **W4 – `TROP_ESSAIS`** (5 essais par heure, par N° et par e-mail) : même Data store que W3, à faire (prompt E12, `securite.md` §4).
 - **W4 – mode « confidentiel »** désactivé : à activer après la soutenance.
 - **S5 – mode « confidentiel »** désactivé (l'historique Make montre e-mail et prénom 30 jours) : à activer après la soutenance.
