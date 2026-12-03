@@ -272,3 +272,20 @@ Chaque panne rencontrée : symptôme → diagnostic → correction. Sert pour la
 - **Symptôme** : 17 s pour « Comment suivre ma candidature ? » (le site attend 12 s) ; la réponse parlait du salaire et de « Fourchette : non indiquée » alors qu'aucune offre n'était ouverte.
 - **Diagnostic** : « Medium » = gpt-5-nano chez Make, petit modèle ; le message lui donnait une ligne « à citer : Fiche » vide qui l'embrouillait.
 - **Correction** : modèle Claude Haiku 4.5 ; « Aucune (le candidat n'a pas ouvert d'offre) » quand il n'y a pas de fiche ; règle « tu réponds seulement à la question posée » dans le prompt. Résultat : réponse juste en 7,9 s.
+
+## 03/12 (E14) – Les « vraies » questions pièges répondaient en mode simplifié
+- **Symptôme** : premier passage des 5 questions pièges dans le widget : réponses en 0,7 s, toutes en mode simplifié, alors que W5 était actif.
+- **Diagnostic** : juste avant, j'avais simulé un délai dépassé dans la même page (adresse W5 locale, délai de 1 ms). Changer seulement l'ancre (`#/offre/…`) ne recharge pas la page : la simulation et le « mode simplifié jusqu'au rechargement » étaient restés. Aucun appel n'était parti vers Make (aucun crédit dépensé).
+- **Correction** : recharger vraiment la page (nouvelle adresse `?v=2`) avant le test réel. Le second passage est bien en mode IA (5 OK).
+- **Leçon / phrase jury** : « Avant un test réel, je repars d'une page propre : un test de panne laisse des traces tant qu'on ne recharge pas. »
+
+## 03/12 (E14) – Mode simplifié : « Un logement est-il proposé ? » tombe sur la FAQ des statuts
+- **Symptôme** : en préparant les questions suggérées, cette question renvoyait « Que signifient les statuts de ma candidature ? ».
+- **Diagnostic** : le mot « proposé » est aussi dans les mots-clés des statuts (« entretien proposé »). Les deux lignes ont 1 mot en commun ; en cas d'égalité, la règle garde la **première** ligne de la FAQ. Même règle dans Make (route d'erreur).
+- **Correction** : les 3 questions suggérées ont été choisies et testées pour tomber juste en mode IA **et** en mode simplifié. Règle et FAQ inchangées (limite connue).
+- **Leçon / phrase jury** : « Sans IA, le chatbot compte des mots en commun, il ne comprend pas la phrase : c'est pour ça qu'il ne recopie que des réponses validées et qu'il propose toujours une personne. »
+
+## 03/12 (E14) – Le masquage de l'e-mail avalait la virgule suivante
+- **Symptôme** : « Je suis lea.b@test.fr, tel … » devenait « Je suis [e-mail masqué] tel … » (virgule disparue).
+- **Diagnostic** : l'expression acceptait n'importe quel caractère sauf l'espace après le point (`[^\s@]+`), donc aussi la virgule.
+- **Correction** : l'e-mail est reconnu avec seulement lettres, chiffres, points, tirets (`[\w.+-]+@[\w-]+(?:\.[\w-]+)+`). Vérifié : « Je suis [e-mail masqué], tel [téléphone masqué], dossier [n° de dossier masqué]. »

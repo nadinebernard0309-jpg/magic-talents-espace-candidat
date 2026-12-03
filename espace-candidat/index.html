@@ -281,6 +281,43 @@ footer .int{max-width:1100px;margin:0 auto;padding:1.4rem 1.2rem;display:flex;fl
 .mode.panne{background:var(--rouge-clair);color:var(--rouge-fonce)}
 .mode::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
 
+/* =====================================================================
+   CHATBOT (E14) — bouton flottant + panneau
+   Bouton rectangulaire violet comme tous les boutons ; seule l'icône est ronde (règle de la charte).
+   ===================================================================== */
+body{padding-bottom:4.5rem}  /* place pour le bouton flottant : il ne cache jamais le bas de la page */
+.chat-ouvrir{position:fixed;right:1rem;bottom:1rem;z-index:30;box-shadow:var(--ombre)}
+.chat-ouvrir .chat-icone{width:22px;height:22px;border-radius:50%;background:var(--blanc);color:var(--violet);display:grid;place-items:center;font-size:.8rem;font-weight:700}
+.chat-panneau{position:fixed;right:1rem;bottom:1rem;z-index:31;width:380px;max-width:calc(100vw - 2rem);height:min(600px,calc(100vh - 2rem));background:var(--blanc);border:1px solid var(--gris-clair);box-shadow:0 8px 30px rgba(51,51,51,.25);display:flex;flex-direction:column}
+.chat-entete{background:var(--violet);color:var(--blanc);padding:.7rem .9rem;display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.chat-entete h2{margin:0;font-family:var(--police-section);font-weight:800;font-size:1rem;text-transform:uppercase;letter-spacing:.5px;color:var(--blanc)}
+.chat-entete .btn{padding:.3rem .6rem;color:var(--blanc);border-color:var(--blanc);background:transparent}
+.chat-entete .btn:hover{background:var(--prune);color:var(--blanc)}
+.chat-entete :focus-visible{outline-color:var(--blanc)}
+.chat-mention{margin:0;padding:.5rem .9rem;background:var(--lavande-claire);color:var(--brun);font-size:.78rem;border-bottom:1px solid var(--gris-clair)}
+.chat-mode{margin:0;padding:.5rem .9rem;font-size:.78rem;font-weight:600}
+.chat-mode.simplifie{background:var(--ambre-clair);color:var(--ambre)}
+.chat-mode.ia{background:var(--vert-clair);color:var(--vert)}
+.chat-fil{flex:1;overflow-y:auto;padding:.8rem .9rem;display:flex;flex-direction:column;gap:.6rem}
+.chat-msg{max-width:88%;padding:.55rem .75rem;font-size:.88rem;white-space:pre-line;word-wrap:break-word}
+.chat-msg.candidat{align-self:flex-end;background:var(--violet);color:var(--blanc)}
+.chat-msg.assistant{align-self:flex-start;background:#F4F4F6;color:var(--texte);border-left:4px solid var(--lavande)}
+.chat-msg.humain{border-left-color:var(--prune);background:var(--prune-claire)}
+.chat-source{display:block;margin-top:.4rem;font-size:.75rem;color:var(--titre);white-space:normal}
+.chat-suggestions{display:flex;flex-direction:column;gap:.35rem}
+.chat-suggestions .btn{justify-content:flex-start;text-align:left;text-transform:none;letter-spacing:0;font-weight:600;padding:.45rem .7rem;font-size:.82rem}
+.chat-attente{display:flex;align-items:center;gap:.5rem;font-size:.82rem;color:var(--titre)}
+.chat-pied{border-top:1px solid var(--gris-clair);padding:.6rem .9rem;display:flex;flex-direction:column;gap:.45rem}
+.chat-saisie{display:flex;gap:.4rem}
+.chat-saisie input{flex:1;min-width:0;font:inherit;font-size:.9rem;padding:.55rem .65rem;border:1.5px solid var(--bordure-champ);border-radius:0}
+.chat-saisie input:focus{border-color:var(--violet);outline:none;box-shadow:0 0 0 3px rgba(99,65,152,.3)}
+.chat-saisie .btn,.chat-humain{padding:.55rem .8rem}
+.chat-humain{width:100%}
+.chat-aide{font-size:.72rem;color:var(--titre);margin:0}
+@media (max-width:600px){
+  .chat-panneau{right:0;bottom:0;width:100vw;max-width:100vw;height:85vh}
+}
+
 /* Responsive */
 @media (max-width:860px){
   .detail,.suivi{grid-template-columns:1fr}
@@ -333,9 +370,35 @@ footer .int{max-width:1100px;margin:0 auto;padding:1.4rem 1.2rem;display:flex;fl
   </div>
 </footer>
 
-<!-- Emplacement réservé au chatbot (étape 5) -->
-<div id="chatbot-root"></div>
+<!-- CHATBOT (E14) : bouton flottant + panneau. Le panneau n'est pas « modal » (aria-modal absent) :
+     le candidat peut continuer à lire l'offre pendant qu'il pose sa question. -->
+<div id="chatbot-root">
+  <button type="button" class="btn btn-primaire chat-ouvrir" id="chat-ouvrir" aria-expanded="false" aria-controls="chat-panneau">
+    <span class="chat-icone" aria-hidden="true">?</span> Une question ?
+  </button>
+  <section class="chat-panneau" id="chat-panneau" role="dialog" aria-labelledby="chat-titre" hidden>
+    <div class="chat-entete">
+      <h2 id="chat-titre">Assistant Magic Talents</h2>
+      <button type="button" class="btn btn-ligne" id="chat-fermer" aria-label="Fermer l'assistant (touche Échap)">Fermer</button>
+    </div>
+    <p class="chat-mention"><strong>Assistant d'information : il ne prend aucune décision sur votre candidature.</strong> Il répond avec notre FAQ et la fiche de l'offre affichée.</p>
+    <p class="chat-mode" id="chat-mode" role="status" hidden></p>
+    <!-- role="log" + aria-live : un lecteur d'écran lit chaque nouvelle réponse, sans relire tout le fil -->
+    <div class="chat-fil" id="chat-fil" role="log" aria-live="polite" aria-relevant="additions" tabindex="0" aria-label="Conversation avec l'assistant"></div>
+    <div class="chat-pied">
+      <form class="chat-saisie" id="chat-form" novalidate>
+        <label for="chat-question" class="sr-only">Votre question</label>
+        <input id="chat-question" maxlength="500" autocomplete="off" placeholder="Votre question…" aria-describedby="chat-aide">
+        <button type="submit" class="btn btn-primaire" id="chat-envoyer">Envoyer</button>
+      </form>
+      <p class="chat-aide" id="chat-aide">N'écrivez ni e-mail, ni téléphone, ni numéro de dossier : ils sont masqués avant l'envoi. Aucune conversation n'est enregistrée.</p>
+      <button type="button" class="btn btn-ligne chat-humain" id="chat-humain">Parler à une personne</button>
+    </div>
+  </section>
+</div>
 
+<!-- Règle du mode simplifié (mots-clés), partagée avec les tests Node : un seul fichier à corriger -->
+<script src="chatbot-mode-simplifie.js"></script>
 <script>
 /* =====================================================================
    CONFIGURATION — adresses des webhooks Make (branchées en E06, 02/12)
@@ -352,9 +415,10 @@ const CONFIG = {
     candidature: "https://hook.eu1.make.com/7gx3whboouw75ywrersihn4pej7luwto",  // W2 – nouvelle candidature (scénario 8927751)
     suivi:       "https://hook.eu1.make.com/6q8oovjk1dvkfitgc5eqqywrgdiuw1wp",  // W3 – suivi, N° de dossier + e-mail (scénario 8917216)
     reservation: "https://hook.eu1.make.com/2acjg5x2i7vdujtjcfaa8qbls575eadl", // W4 – réserver un créneau, N° + e-mail + créneau (scénario 8940571)
-    complement:  "https://hook.eu1.make.com/igwapa86gdpdkufem877b6awfwjht005"  // W6 – ajouter le CV d'un dossier Incomplet, N° + e-mail + CV (scénario 8952309, E12b)
-    // Le chatbot (W5) sera ajouté ici en E14.
+    complement:  "https://hook.eu1.make.com/igwapa86gdpdkufem877b6awfwjht005", // W6 – ajouter le CV d'un dossier Incomplet, N° + e-mail + CV (scénario 8952309, E12b)
+    chatbot:     "https://hook.eu1.make.com/aopotdaqnk7et3h2499u6dk4t8uwofg5"  // W5 – chatbot, IA + FAQ (scénario 8959013, E13-E14)
   },
+  DELAI_MAX_CHATBOT_MS: 15000, // W5 : l'IA répond en 5,5 à 9 s (mesuré en E13) ; au-delà de 15 s → mode simplifié (décision du 03/12)
   DELAI_MAX_MS: 12000,      // au-delà : message d'erreur « le service met trop de temps »
   DELAI_MAX_W2_MS: 20000,   // W2 et W6 ont plus de temps : le CV (jusqu'à 2 Mo) doit être envoyé puis déposé dans Airtable
   LATENCE_DEMO_MS: 700,     // simule le temps de réponse en mode démo
@@ -540,7 +604,8 @@ const attendre = (ms) => new Promise(r => setTimeout(r, ms));
 async function appelerMake(service, donnees){
   if (enPanne(service)) { await attendre(CONFIG.LATENCE_DEMO_MS); throw new ErreurService("INDISPONIBLE", "Panne simulée"); }
   const ctrl = new AbortController();
-  const delai = (service === "candidature" || service === "complement") ? CONFIG.DELAI_MAX_W2_MS : CONFIG.DELAI_MAX_MS;
+  const delai = (service === "candidature" || service === "complement") ? CONFIG.DELAI_MAX_W2_MS
+    : service === "chatbot" ? CONFIG.DELAI_MAX_CHATBOT_MS : CONFIG.DELAI_MAX_MS;
   const minuteur = setTimeout(() => ctrl.abort(), delai);
   let rep;
   try {
@@ -761,7 +826,7 @@ function majBadgeMode(){
   if (SIMULER_PANNE_W6) { el.className = "mode panne"; el.textContent = "Panne simulée · complément (W6)"; return; }
   if (nbLive === 0) { el.className = "mode demo"; el.textContent = "Mode démo · données locales"; }
   else if (nbLive < services.length) { el.className = "mode demo"; el.textContent = `Make : ${nbLive}/${services.length} services connectés`; }
-  else { el.className = "mode live"; el.textContent = `Connecté à Make · ${nbLive}/${services.length}`; } // 5/5 = W1, W2, W3, W4 et W6 branchés (le chatbot W5 viendra en E14 : ce sera alors 6/6)
+  else { el.className = "mode live"; el.textContent = `Connecté à Make · ${nbLive}/${services.length}`; } // 6/6 = W1 à W6 branchés (W5 chatbot depuis E14)
 }
 
 /* Cache des offres pour la session */
@@ -1789,6 +1854,224 @@ function vueDonnees(){
     </div>
   `, "Vos données");
 }
+
+/* =====================================================================
+   CHATBOT (E14) — le site parle à Make (W5), jamais directement à l'IA.
+   Deux façons de répondre :
+   1. « IA » : Make (W5) lit la FAQ active + la fiche de l'offre affichée et demande à l'IA.
+   2. « mode simplifié » : sans IA, la FAQ embarquée (faq-chatbot.json) et la règle des mots-clés
+      (chatbot-mode-simplifie.js, la même que dans Make). Utilisé quand :
+      - le site est en mode démo (?demo=1 ou pas d'URL W5) ;
+      - ?panne=1 (panne simulée : Make n'est pas appelé) ;
+      - W5 ne répond pas en 15 s, ou répond une erreur (INDISPONIBLE, réseau…).
+   Une fois passé en mode simplifié, on y reste jusqu'au rechargement de la page :
+   on n'impose pas 15 s d'attente à chaque question pendant une panne.
+   ===================================================================== */
+const chat = {
+  ouvert: false,
+  enAttente: false,
+  modeSimplifie: !estLive("chatbot"),  // démo → mode simplifié d'emblée
+  raisonSimplifie: !estLive("chatbot") ? "demo" : "",
+  historique: [],   // 4 derniers messages envoyés à W5 (Make n'a pas de mémoire)
+  faq: null         // FAQ embarquée, chargée au premier besoin
+};
+const QUESTIONS_SUGGEREES = [   // choisies pour tomber juste aussi en mode simplifié (testé le 03/12)
+  "Comment postuler à une offre ?",
+  "Quels sont les horaires de ce poste ?",
+  "Comment suivre ma candidature ?"
+];
+const elChat = (id) => document.getElementById(id);
+
+/* L'offre affichée à l'écran sert de contexte (page de l'offre ou formulaire de candidature). */
+function offreAffichee(){
+  const p = location.hash.replace(/^#\/?/, "").split("?")[0].split("/").map(decodeURIComponent);
+  if ((p[0] === "offre" || p[0] === "postuler") && p[1]) {
+    const o = (cacheOffres || []).find(x => x.ref === p[1] || x.id === p[1]);
+    return { ref: o ? o.ref : p[1], intitule: o ? o.intitule : "" };
+  }
+  return null;
+}
+
+/* Minimisation (RGPD) : Make ne sait pas utiliser d'expressions régulières (pannes.md, E13),
+   donc c'est le site qui masque e-mail, téléphone et N° de dossier AVANT l'envoi. */
+function masquerDonnees(texte){
+  return texte
+    .replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, "[e-mail masqué]")
+    .replace(/\bDLP-?\s?\d{1,4}\b/gi, "[n° de dossier masqué]")
+    .replace(/(?:\+33\s?|0)[1-9](?:[\s.-]?\d{2}){4}/g, "[téléphone masqué]");
+}
+
+/* Sépare le texte de la réponse et sa source. W5 ajoute « Source : … » à la fin du texte
+   ET renvoie le champ « source » : on n'affiche la source qu'une fois, sous la réponse.
+   Les ** (gras Markdown de l'IA, remarque E13) sont retirés : on affiche du texte simple. */
+function separerSource(texte, source){
+  let t = String(texte || "").replace(/\*\*/g, "");
+  const m = t.match(/\n+\s*Sources?\s*:\s*([^\n]*)\s*$/i);
+  if (m) { t = t.slice(0, m.index); source = source || m[1]; }
+  return { texte: t.trim(), source: String(source || "").trim() };
+}
+
+async function chargerFaq(){
+  if (chat.faq) return chat.faq;
+  const rep = await fetch("faq-chatbot.json", { cache: "no-cache" });
+  chat.faq = (await rep.json()).faq;
+  return chat.faq;
+}
+
+/* Réponse sans IA, avec la FAQ embarquée. Si même ce fichier manque, on renvoie vers une personne. */
+async function repondreSimplifie(question){
+  try {
+    const r = reponseSimplifiee(question, await chargerFaq());
+    const s = separerSource(r.reponse, r.source);
+    // La source est la question de FAQ recopiée : on précise « FAQ » pour que le candidat sache d'où vient la réponse.
+    return { texte: s.texte, source: s.source ? "FAQ « " + s.source + " »" : "", refus: r.refus, versHumain: r.versHumain, mode: "simplifie" };
+  } catch (e) {
+    return { texte: "Je ne peux pas répondre pour le moment. L'équipe recrutement peut vous aider : utilisez le bouton « Parler à une personne ».", source: "", refus: false, versHumain: true, mode: "simplifie" };
+  }
+}
+
+/* Passe en mode simplifié et le dit clairement au candidat (bandeau ambre en haut du panneau). */
+function passerEnSimplifie(raison){
+  chat.modeSimplifie = true;
+  chat.raisonSimplifie = raison;
+  majBandeauChat();
+}
+function majBandeauChat(){
+  const el = elChat("chat-mode");
+  el.hidden = false;
+  if (!chat.modeSimplifie) { el.className = "chat-mode ia"; el.textContent = "Réponses préparées par l'IA à partir de notre FAQ et de la fiche de l'offre."; return; }
+  el.className = "chat-mode simplifie";
+  el.textContent = chat.raisonSimplifie === "demo"
+    ? "Mode démo : réponses tirées directement de notre FAQ, par mots-clés, sans IA."
+    : "Mode simplifié : l'assistant IA ne répond pas en ce moment. Les réponses viennent directement de notre FAQ, par mots-clés : posez des questions courtes.";
+}
+
+/* Une question → une réponse { texte, source, refus, versHumain, mode }. */
+async function demanderAuChatbot(question){
+  if (chat.modeSimplifie) { await attendre(CONFIG.LATENCE_DEMO_MS); return repondreSimplifie(question); }
+  const offre = offreAffichee();
+  try {
+    const rep = await appelerMake("chatbot", {
+      question: masquerDonnees(question),
+      offreRef: offre ? offre.ref : null,
+      historique: chat.historique.slice(-4)
+    });
+    const s = separerSource(rep.reponse, rep.source);
+    // sources[] dit d'où vient chaque information : FAQ (question exacte) ou fiche de l'offre (référence)
+    const detail = (Array.isArray(rep.sources) ? rep.sources : []).map(x =>
+      x.type === "Offre" ? "fiche de l'offre " + (x.ref || "") + (x.titre ? " (" + x.titre + ")" : "")
+                         : "FAQ « " + x.titre + " »").filter(Boolean);
+    if (detail.length) s.source = detail.join(" ; ");
+    // L'IA est en panne chez Make : Make répond quand même avec sa FAQ (mode « simplifie »).
+    if (rep.mode === "simplifie") passerEnSimplifie("panne");
+    return { texte: s.texte, source: s.source, refus: !!rep.refus, versHumain: !!rep.versHumain, mode: rep.mode || "ia" };
+  } catch (err) {
+    // Question refusée par le contrôle de Make : ce n'est pas une panne, on explique.
+    if (err.code === "QUESTION_TROP_LONGUE") return { texte: "Votre question est trop longue (500 caractères au maximum). Pouvez-vous la raccourcir ?", source: "", versHumain: false, mode: "controle" };
+    if (err.code === "QUESTION_VIDE") return { texte: "Je n'ai pas reçu de question. Pouvez-vous l'écrire à nouveau ?", source: "", versHumain: false, mode: "controle" };
+    // Tout le reste (15 s dépassées, réseau, INDISPONIBLE, ?panne=1…) → mode simplifié.
+    passerEnSimplifie("panne");
+    return repondreSimplifie(question);
+  }
+}
+
+/* Affichage d'un message dans le fil. textContent (et jamais innerHTML) pour le texte reçu :
+   une réponse ne peut pas injecter de code dans la page. */
+function ajouterMessage(role, texte, options = {}){
+  const fil = elChat("chat-fil");
+  const div = document.createElement("div");
+  div.className = "chat-msg " + role + (options.humain ? " humain" : "");
+  const p = document.createElement("span");
+  p.textContent = texte;
+  div.appendChild(p);
+  if (role === "assistant" && options.source !== undefined) {
+    const s = document.createElement("span");
+    s.className = "chat-source";
+    // Sans source : un refus, ou une réponse de l'IA qui renvoie vers une personne (ex. « je suis enceinte »),
+    // s'appuie sur la règle de non-discrimination ; sinon, c'est qu'aucune réponse n'a été trouvée.
+    s.textContent = options.source ? "Source : " + options.source
+      : (options.refus || (options.mode === "ia" && options.versHumain)) ? "Source : règles de recrutement du portail (page « Vos données »)"
+      : "Source : aucune réponse trouvée dans la FAQ ni dans la fiche de l'offre";
+    div.appendChild(s);
+  }
+  if (options.versHumain) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "btn btn-lien"; b.textContent = "Parler à une personne";
+    b.addEventListener("click", parlerAUnePersonne);
+    div.appendChild(document.createElement("br")); div.appendChild(b);
+  }
+  fil.appendChild(div);
+  fil.scrollTop = fil.scrollHeight;
+  return div;
+}
+
+function afficherSuggestions(){
+  const div = document.createElement("div");
+  div.className = "chat-suggestions"; div.id = "chat-suggestions";
+  div.setAttribute("aria-label", "Questions suggérées");
+  QUESTIONS_SUGGEREES.forEach(q => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "btn btn-ligne"; b.textContent = q;
+    b.addEventListener("click", () => envoyerQuestion(q));
+    div.appendChild(b);
+  });
+  elChat("chat-fil").appendChild(div);
+}
+
+/* « Parler à une personne » : toujours visible. Le chatbot ne décide de rien, l'humain prend le relais. */
+function parlerAUnePersonne(){
+  ajouterMessage("assistant", "L'équipe recrutement vous répond par e-mail : recrutement@magic-talents.example (adresse fictive, projet pédagogique). Indiquez votre numéro de dossier si vous avez déjà postulé. Vous pouvez aussi suivre votre dossier dans « Mon suivi ».", { humain: true });
+  elChat("chat-question").focus();
+}
+
+async function envoyerQuestion(texte){
+  const question = String(texte || "").trim();
+  if (!question || chat.enAttente) return;
+  if (question.length > 500) { ajouterMessage("assistant", "Votre question est trop longue (500 caractères au maximum)."); return; }
+  const sugg = elChat("chat-suggestions"); if (sugg) sugg.remove();
+  ajouterMessage("candidat", question);
+  elChat("chat-question").value = "";
+  chat.enAttente = true;
+  elChat("chat-envoyer").disabled = true;
+  const attente = ajouterMessage("assistant", "");
+  attente.className = "chat-attente";
+  attente.innerHTML = `<span class="spinner" aria-hidden="true"></span><span>${chat.modeSimplifie ? "Recherche dans la FAQ…" : "L'assistant cherche dans la FAQ et la fiche de l'offre…"}</span>`;
+  const r = await demanderAuChatbot(question);
+  attente.remove();
+  ajouterMessage("assistant", r.texte, { source: r.mode === "controle" ? undefined : r.source, refus: r.refus, versHumain: r.versHumain, mode: r.mode });
+  // Historique pour W5 : textes masqués, 500 caractères maximum chacun (comme le contrôle de Make)
+  chat.historique.push({ role: "candidat", texte: masquerDonnees(question).slice(0, 500) }, { role: "assistant", texte: r.texte.slice(0, 500) });
+  chat.historique = chat.historique.slice(-4);
+  chat.enAttente = false;
+  elChat("chat-envoyer").disabled = false;
+  elChat("chat-question").focus();
+}
+
+function ouvrirChat(){
+  chat.ouvert = true;
+  elChat("chat-panneau").hidden = false;
+  elChat("chat-ouvrir").hidden = true;
+  elChat("chat-ouvrir").setAttribute("aria-expanded", "true");
+  if (!elChat("chat-fil").children.length) {
+    const o = offreAffichee();
+    ajouterMessage("assistant", "Bonjour ! Je réponds aux questions sur les offres et le parcours de candidature." + (o ? `\nVous consultez l'offre ${o.intitule ? o.intitule + " (" + o.ref + ")" : o.ref} : je peux vous en parler.` : ""));
+    afficherSuggestions();
+  }
+  majBandeauChat();
+  elChat("chat-question").focus();
+}
+function fermerChat(){
+  chat.ouvert = false;
+  elChat("chat-panneau").hidden = true;
+  elChat("chat-ouvrir").hidden = false;
+  elChat("chat-ouvrir").setAttribute("aria-expanded", "false");
+  elChat("chat-ouvrir").focus();   // le clavier revient sur le bouton qui a ouvert le panneau
+}
+elChat("chat-ouvrir").addEventListener("click", ouvrirChat);
+elChat("chat-fermer").addEventListener("click", fermerChat);
+elChat("chat-humain").addEventListener("click", parlerAUnePersonne);
+elChat("chat-form").addEventListener("submit", (e) => { e.preventDefault(); envoyerQuestion(elChat("chat-question").value); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && chat.ouvert) fermerChat(); });
 
 /* =====================================================================
    ROUTEUR (#/, #/offre/REF, #/postuler/REF, #/suivi, #/donnees)
