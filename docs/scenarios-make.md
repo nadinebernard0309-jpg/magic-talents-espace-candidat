@@ -482,7 +482,8 @@ Coût : W6 ≈ 5 opérations (refus) à 13 (complément + e-mail).
 - **W4 – `TROP_ESSAIS`** (5 essais par heure, par N° et par e-mail) : **fait le 03/12**, même Data store et mêmes clés que W3. Réservation réussie rejouée le 03/12 sur DLP-0002, puis remise en état (`securite.md` §4).
 - **W4 – mode « confidentiel »** désactivé : à activer après la soutenance.
 - **S5 – mode « confidentiel »** désactivé (l'historique Make montre e-mail et prénom 30 jours) : à activer après la soutenance.
-- **W6 – à brancher dans le site (E12b partie 2)** : `complement` dans `CONFIG.WEBHOOKS`, encadré de complément dans « Mon suivi ». **W3 ne renvoie pas encore la date limite** : modification proposée en E12b, non faite (voir compte rendu E12b).
+- ~~W6 – à brancher dans le site~~ → **fait en E12b partie 2 (03/12)** : `complement` dans `CONFIG.WEBHOOKS` (badge 5/5), encadré « Il manque : CV » + ENVOYER MON CV dans « Mon suivi », `?panne=w6`. **W3 renvoie bien `dateLimiteComplement`** (module 14, modifié le 03/12 à 9 h 42, testé) : la note précédente « W3 ne renvoie pas encore la date limite » était périmée.
+- **03/12 – tous les scénarios W1 à W6 et S5 trouvés désactivés** (W3 arrêté à la main vers 10 h 14) : le site affiche « Service momentanément indisponible ». À réactiver sur décision de Nadine, et à vérifier avant chaque répétition (`pannes.md`).
 - **W6 – `DELAI_DEPASSE` non testé en vrai** : méthode proposée en §6 quater.5.
 - **W6 – dossier de test DLP-0021** (« Test Complement W6 », `test.w6@example.com`) : à supprimer avec l'accord de Nadine. Prochain dossier réel : **DLP-0022**.
 - **W6 – mode « confidentiel »** désactivé (l'historique Make garde le CV 30 jours) : à activer après la soutenance.

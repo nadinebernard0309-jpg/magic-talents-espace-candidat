@@ -219,3 +219,20 @@ Chaque panne rencontrée : symptôme → diagnostic → correction. Sert pour la
 - **Diagnostic** : blueprint de 60 modules recopié à la main : une parenthèse fermante manquait à la fin. Rien n'avait été envoyé : W4 était intact et actif.
 - **Correction** : blueprint écrit d'abord dans un fichier, contrôlé avec node (JSON valide, 60 modules sur 60, nouveaux modules au bon endroit), fermetures corrigées par programme, puis envoyé. Tests W4 : TROP_ESSAIS, NON_INVITE, INVALIDE, INTROUVABLE conformes.
 - **Leçon** : un gros changement se valide hors ligne avant d'être envoyé, puis se rejoue en vrai jusqu'au bout (réservation réussie rejouée le 03/12 : conforme).
+
+## 03/12 (E12b) – Tous les scénarios Make sont désactivés : W3 répond « Accepted »
+- **Symptôme** : en préparant le test réel du complément, un appel à W3 (`DLP-0001` + e-mail de Léa) ne renvoie pas le JSON du dossier mais le simple mot « Accepted ». Sur le site, « Mon suivi » (et la liste des offres) afficheraient « Service momentanément indisponible ».
+- **Diagnostic** : dans Make, **W1, W2, W3, W4, W6 et S5 sont désactivés** (W3 arrêté à la main le 03/12 vers 10 h 14). Un webhook dont le scénario est éteint accepte la demande et la met en file d'attente (4 demandes en attente sur W3), sans jamais répondre au site. Le site ne reçoit pas de JSON → code site `REPONSE` → message « Service momentanément indisponible » : la page ne casse pas, c'est le comportement prévu.
+- **Correction** : réactiver les scénarios dans Make (interrupteur ON), sur décision de Nadine. Les demandes en file d'attente seront alors traitées (lectures W3 sans effet sur les données).
+- **Leçon / phrase jury** : « Si un scénario est éteint, le site ne casse pas : il dit que le service est indisponible. Pour diagnostiquer, je regarde d'abord dans Make si le scénario est ON et si des demandes attendent dans sa file. » À vérifier avant chaque répétition et le 08/12 avant la démo.
+
+## 03/12 (E12b) – La date limite s'affichait seule sur sa ligne
+- **Symptôme** : en test local, dans l'encadré « Il manque : CV », la date « 08/12/2026 à 14:35 » passait à la ligne, avec le point final isolé en dessous.
+- **Diagnostic** : le style des encadrés met tout texte en gras (`<strong>`) en bloc, pour les titres. La date, mise en gras au milieu de la phrase, devenait un bloc.
+- **Correction** : la date garde le gras mais reste dans la phrase (`display:inline` sur ce seul `<strong>`).
+
+## 03/12 (E12b) – Le message prévu pour un envoi incomplet ne s'affichait pas
+- **Symptôme** : en test, le code `INVALIDE` venu de W6 affichait « Vérifiez le formulaire », alors qu'il n'y a pas de formulaire à remplir dans « Mon suivi ».
+- **Diagnostic** : dans `messageErreur`, la ligne générique `INVALIDE` était lue **avant** la ligne propre au complément : la première condition vraie gagne.
+- **Correction** : la ligne du complément est placée avant la ligne générique. Message : « Envoi incomplet : choisissez de nouveau votre fichier PDF, puis réessayez. »
+- **Leçon** : dans une suite de « si… alors », le cas particulier se met avant le cas général.
