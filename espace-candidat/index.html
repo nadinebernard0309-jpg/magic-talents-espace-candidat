@@ -348,7 +348,7 @@ const CONFIG = {
     offres:      "https://hook.eu1.make.com/u2bpq66n0dg8zcwfblb4ihxrn0f3tm54",  // W1 – lire les offres ouvertes (scénario 8917069)
     candidature: "https://hook.eu1.make.com/7gx3whboouw75ywrersihn4pej7luwto",  // W2 – nouvelle candidature (scénario 8927751)
     suivi:       "https://hook.eu1.make.com/6q8oovjk1dvkfitgc5eqqywrgdiuw1wp",  // W3 – suivi, N° de dossier + e-mail (scénario 8917216)
-    reservation: ""   // W4 – réservation d'un créneau : pas encore construit dans Make (reste en démo)
+    reservation: "https://hook.eu1.make.com/2acjg5x2i7vdujtjcfaa8qbls575eadl"  // W4 – réserver un créneau, N° + e-mail + créneau (scénario 8940571)
   },
   DELAI_MAX_MS: 12000,      // au-delà : message d'erreur « le service met trop de temps »
   DELAI_MAX_W2_MS: 20000,   // W2 a plus de temps : le CV (jusqu'à 2 Mo) doit être envoyé puis déposé dans Airtable
@@ -619,9 +619,9 @@ const API = {
   async reservation(numero, email, creneauId){
     const req = { numeroDossier: normaliserNumero(numero), email: normaliserEmail(email), creneauId };
     if (estLive("reservation")) return (await appelerMake("reservation", req)).rendezVous;
-    // Le suivi lit le vrai dossier dans Airtable, mais W4 n'existe pas encore dans Make :
-    // une réservation « de démo » afficherait « C'est réservé ! » alors que rien ne change
-    // dans Airtable. On préfère le dire clairement au candidat.
+    // Filet de sécurité (W4 branché depuis le 03/12, E10) : si un jour l'URL W4 est vidée alors que
+    // le suivi lit le vrai dossier dans Airtable, une réservation « de démo » afficherait « C'est réservé ! »
+    // sans rien changer dans Airtable. On préfère alors le dire clairement au candidat.
     if (estLive("suivi")) {
       await attendre(CONFIG.LATENCE_DEMO_MS);
       throw new ErreurService("RESERVATION_FERMEE", "W4 pas encore branché");
@@ -644,8 +644,9 @@ const API = {
    - W1 offres      : INDISPONIBLE
    - W2 candidature : INVALIDE, FICHIER_TYPE, FICHIER_TROP_LOURD, OFFRE_FERMEE, DOUBLON, INDISPONIBLE
    - W3 suivi       : INTROUVABLE, INDISPONIBLE (TROP_ESSAIS prévu en E12)
+   - W4 réservation : INVALIDE, INTROUVABLE, NON_INVITE, CRENEAU_PRIS, INDISPONIBLE (vérifié en E10)
    Codes fabriqués par le site : DELAI (trop long), RESEAU (pas de connexion), REPONSE (réponse illisible),
-   RESERVATION_FERMEE (W4 pas encore branché).
+   RESERVATION_FERMEE (seulement si l'URL W4 est vide).
    INDISPONIBLE, RESEAU, REPONSE et tout code inconnu tombent dans le message final « Service
    momentanément indisponible » : un candidat n'a pas besoin de savoir quelle pièce est en panne. */
 function messageErreur(err, contexte){
@@ -696,7 +697,7 @@ function majBadgeMode(){
   if (SIMULER_PANNE_W2) { el.className = "mode panne"; el.textContent = "Panne simulée · candidature (W2)"; return; }
   if (nbLive === 0) { el.className = "mode demo"; el.textContent = "Mode démo · données locales"; }
   else if (nbLive < services.length) { el.className = "mode demo"; el.textContent = `Make : ${nbLive}/${services.length} services connectés`; }
-  else { el.className = "mode live"; el.textContent = "Connecté à Make"; }
+  else { el.className = "mode live"; el.textContent = `Connecté à Make · ${nbLive}/${services.length}`; } // 4/4 = les 4 webhooks W1 à W4 sont branchés
 }
 
 /* Cache des offres pour la session */
