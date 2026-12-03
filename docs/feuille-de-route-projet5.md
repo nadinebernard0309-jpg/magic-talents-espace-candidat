@@ -123,7 +123,7 @@ Chaque changement → ligne Journal + e-mail au candidat + frise mise à jour da
 | Lun 30/11 | Étapes 0 et 1 ✅ ; compléments de la base |
 | Mar 01/12 | Étape 2 (espace candidat) |
 | Mer 02/12 | Fin de l'étape 2 + étape 3 (interface recruteur) |
-| Jeu 03/12 | Étape 4 (Make : W1 à W4, S5) |
+| Jeu 03/12 | Étape 4 (Make : W1 à W4, S5) ✅ ; ajout du 03/12 : E12b complément W6 + E12c règle des 8 jours dans S6 |
 | Ven 04/12 | S6 purge + étape 5 (chatbot) |
 | Sam 05 – Dim 06/12 | Étapes 6 et 7 (tests utilisateurs, recette, corrections, pannes) |
 | Lun 07/12 | Étape 8 : support, répétition chronométrée |
