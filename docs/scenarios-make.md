@@ -408,6 +408,6 @@ Adresses fictives (`example.com`) → boîte de test, objet préfixé « [Démo]
 - **S5 – le 08/12** : **décision de Nadine (02/12) : « Exécuter une fois »**, la planification reste « à la demande ».
 - ~~S5 – W4 (E10)~~ → **fait le 02/12** : W4 écrit Statut et « Dernier statut notifié » = « Rendez-vous confirmé » dans la même écriture.
 - **W4 – à coller dans le site (E10 partie 2)** : `reservation: "https://hook.eu1.make.com/2acjg5x2i7vdujtjcfaa8qbls575eadl"` dans `CONFIG.WEBHOOKS`, puis tester depuis « Mon suivi » (DLP-0002) et remettre l'état de départ.
-- **W4 – `TROP_ESSAIS`** (5 essais par heure, par N° et par e-mail) : **fait le 03/12**, même Data store et mêmes clés que W3. **Réservation réussie à rejouer en E16** (partie recopiée telle quelle, non rejouée le 03/12).
+- **W4 – `TROP_ESSAIS`** (5 essais par heure, par N° et par e-mail) : **fait le 03/12**, même Data store et mêmes clés que W3. Réservation réussie rejouée le 03/12 sur DLP-0002, puis remise en état (`securite.md` §4).
 - **W4 – mode « confidentiel »** désactivé : à activer après la soutenance.
 - **S5 – mode « confidentiel »** désactivé (l'historique Make montre e-mail et prénom 30 jours) : à activer après la soutenance.

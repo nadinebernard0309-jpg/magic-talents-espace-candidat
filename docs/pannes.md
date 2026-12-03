@@ -218,4 +218,4 @@ Chaque panne rencontrée : symptôme → diagnostic → correction. Sert pour la
 - **Symptôme** : l'envoi du nouveau blueprint de W4 (compteur d'essais) est refusé par l'outil avant d'arriver à Make : « could not be parsed as JSON ».
 - **Diagnostic** : blueprint de 60 modules recopié à la main : une parenthèse fermante manquait à la fin. Rien n'avait été envoyé : W4 était intact et actif.
 - **Correction** : blueprint écrit d'abord dans un fichier, contrôlé avec node (JSON valide, 60 modules sur 60, nouveaux modules au bon endroit), fermetures corrigées par programme, puis envoyé. Tests W4 : TROP_ESSAIS, NON_INVITE, INVALIDE, INTROUVABLE conformes.
-- **Leçon** : un gros changement se valide hors ligne avant d'être envoyé ; et une réservation réussie reste à rejouer à la recette (E16), car c'est la partie qu'on n'a pas testée en vrai.
+- **Leçon** : un gros changement se valide hors ligne avant d'être envoyé, puis se rejoue en vrai jusqu'au bout (réservation réussie rejouée le 03/12 : conforme).

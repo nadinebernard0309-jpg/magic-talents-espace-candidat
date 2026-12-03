@@ -82,7 +82,7 @@ Liens : droits par rôle → `dictionnaire-donnees.md` §3 · scénarios → `sc
 | Site en ligne, Mon suivi, DLP-0002 bloqué | « Trop d'essais… Réessayez dans une heure » + « Patientez 56 s » |
 | Remise en état | 18 clés de test supprimées, magasin vide, DLP-0002 de nouveau consultable (« Entretien proposé », créneaux libres) |
 
-Non rejoué le 03/12 : une **réservation réussie** de bout en bout (elle crée un entretien et envoie 2 e-mails). Cette partie de W4 a été recopiée telle quelle ; elle est à rejouer à la prochaine recette (E16) sur DLP-0002, puis à remettre en état comme en E10.
+**Réservation réussie rejouée le 03/12 (accord de Nadine)**, depuis le site en ligne, sur DLP-0002, créneau du 10/12 à 11:00 : « C'est réservé ! » ; exécution W4 réussie (19 opérations, 6,9 s) ; Journal « Créneau réservé » (Candidat) + 2 « E-mail envoyé » (candidat et recruteur, vers la boîte de test). Remise en état : entretien passé en « Annulé », DLP-0002 Statut et Dernier statut notifié = « Entretien proposé » ; W3 relu : étape 3, 3 créneaux libres dont le 10/12 à 11:00.
 
 **Démontrer au jury** : `?demo=1`, « Mon suivi », DLP-0002 + 5 e-mails faux → pause ; puis expliquer que Make fait la même chose côté serveur.
 
