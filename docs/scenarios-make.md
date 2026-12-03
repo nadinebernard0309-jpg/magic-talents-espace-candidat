@@ -1,6 +1,6 @@
 # Scénarios Make – Magic Talents (Projet 5)
 
-Version 7 – 03/12/2026 (E12b : W6 Complément). Version 6 – 03/12/2026 (E12 : compteur d'essais TROP_ESSAIS dans W3 et W4). Version 5 – 02/12/2026 (E10 : W4 Réservation). Version 4 – 02/12/2026 (E09 : S5 Statuts, e-mails après un clic recruteur). Version 3 – 02/12/2026 (E07 : S6 Purge RGPD). Version 2 – 02/12/2026 (E05 : W2 Candidature). Version 1 – 02/12/2026 (E04 : W1 Offres et W3 Suivi). Référence du contrat : `dictionnaire-donnees.md` §4 et §5.
+Version 8 – 03/12/2026 (E12c : règle des 8 jours dans S6 + correction « vue vide »). Version 7 – 03/12/2026 (E12b : W6 Complément). Version 6 – 03/12/2026 (E12 : compteur d'essais TROP_ESSAIS dans W3 et W4). Version 5 – 02/12/2026 (E10 : W4 Réservation). Version 4 – 02/12/2026 (E09 : S5 Statuts, e-mails après un clic recruteur). Version 3 – 02/12/2026 (E07 : S6 Purge RGPD). Version 2 – 02/12/2026 (E05 : W2 Candidature). Version 1 – 02/12/2026 (E04 : W1 Offres et W3 Suivi). Référence du contrat : `dictionnaire-donnees.md` §4 et §5.
 Le site ne parle **qu'à Make** ; Make est le seul à lire et écrire dans Airtable (`appCTd4S5kavBeZUu`). Aucune clé dans le site.
 
 ## 1. Où sont les choses dans Make
@@ -14,7 +14,7 @@ Le site ne parle **qu'à Make** ; Make est le seul à lire et écrire dans Airta
 | Structures de données | « P5 – W1 offre (une offre) » (736359) · « P5 – W3 réponse suivi » (736370) | Make fabrique le JSON lui-même : les guillemets et retours à la ligne des textes Airtable sont échappés sans risque. |
 | Magasin de données (E12) | « P5 – Essais suivi » **282631** (structure « P5 – Essais suivi (compteur d'échecs) » 739830, 1 Mo) | Compte les échecs de W3, W4 et W6 par N° et par empreinte d'e-mail, à l'heure : 5 échecs → `TROP_ESSAIS`. À vider à la main avant la démo si on a fait des essais. |
 | Scénario à la demande | « P5 – S5 Statuts (e-mails après un clic recruteur) » (8939862), **actif, planification « à la demande »** : il ne tourne que par « Exécuter une fois » | Le clic du recruteur est montré en direct, sans attendre une minute ni payer des passages à vide. |
-| Scénarios planifiés | « P5 – S6 Purge RGPD » (8928908), chaque jour à 03 h 17, **désactivé jusqu'après la soutenance** | Pas de webhook : personne de l'extérieur ne peut déclencher une suppression. |
+| Scénarios planifiés | « P5 – S6 Purge RGPD » (8928908), chaque jour à 03 h 17, **désactivé jusqu'après la soutenance** ; 2 parties depuis E12c : 12 mois sans contact, puis dossiers Incomplets 8 jours après la date limite | Pas de webhook : personne de l'extérieur ne peut déclencher une suppression. |
 | Webhooks | « P5 – W1 Offres » (4214157) · « P5 – W2 Candidature » (4217491) · « P5 – W3 Suivi » (4214158) · « P5 – W4 Réservation » (4221796) · « P5 – W6 Complément » (4225592) | Un webhook par service, comme dans le contrat : une panne sur l'un ne bloque pas l'autre. |
 
 **URLs à coller dans `CONFIG.WEBHOOKS` (E06)** :
@@ -144,7 +144,8 @@ Pourquoi cet ordre (phrases pour le jury) :
 
 - **Déclencheur** : planification **chaque jour à 03 h 17** (heure de Paris). *Pourquoi : la nuit, personne n'utilise le portail, donc aucune candidature (W2) ne s'écrit pendant qu'on supprime ; 17 plutôt que 00 pour éviter l'heure où tous les comptes Make se lancent en même temps.*
 - **État au 02/12** : planification réglée mais **scénario désactivé jusqu'après la soutenance** (décision de Nadine du 02/12). *Pourquoi : activé, il supprimerait chaque nuit le candidat de test recréé pour la démo ; devant le jury, on clique « Exécuter une fois ».*
-- **Ce qu'il lit** : la vue « Candidats _ A purger » (`viwfNob1E1SsoCPL5`), filtre « À purger = Oui » (Date du dernier contact + 12 mois dépassée). *Pourquoi la vue : c'est Airtable qui porte la règle des 12 mois, visible par tout le monde.*
+- **Ce qu'il lit** : partie 1, la vue « Candidats _ A purger » (`viwfNob1E1SsoCPL5`), filtre « À purger = Oui » (Date du dernier contact + 12 mois dépassée) ; partie 2 (E12c, §6.4), la vue « Candidatures _ Complément expiré » (`viwFFPE2oAtII2EsZ`). *Pourquoi la vue : c'est Airtable qui porte la règle, visible par tout le monde ; Make la revérifie.*
+- **Structure depuis E12c** : module 1 → **aiguillage (routeur 19)** → branche 1 = partie 12 mois (modules 2 à 16, inchangés), branche 2 = partie 8 jours (modules 20 à 33). Make fait la branche 1 jusqu'au bout, puis la branche 2. *Pourquoi un aiguillage : quand une recherche ne trouve rien, Make arrête la suite ; mises bout à bout, une nuit sans candidat de 12 mois aurait empêché la purge des dossiers incomplets.*
 
 ### 6.1 Modules
 
@@ -152,7 +153,7 @@ Pourquoi cet ordre (phrases pour le jury) :
 |---|---|---|---|
 | 1 | Démarrer la purge (date du jour) | Variable `jour` (JJ/MM/AAAA, heure de Paris). | Une seule date pour toute la ligne Journal. |
 | 2 | Lire les candidats à purger (vue Candidats _ A purger, 50 maximum) | Airtable « Search records », tri du plus ancien dernier contact, **50 au maximum**. | **Garde-fou n° 2** : si la vue se trompait et renvoyait toute la base, on ne pourrait pas tout effacer d'un coup ; le reste attend le passage suivant. |
-| 3 | Garde-fou : Make recalcule « dernier contact il y a plus de 12 mois » | Variable `plusDe12Mois` = date du dernier contact + 12 mois **avant aujourd'hui** (même règle que la formule Airtable) ; `false` si la date est vide. | **Garde-fou n° 1** : Make ne croit pas la vue sur parole, il refait le calcul lui-même. |
+| 3 | Garde-fou : Make recalcule « dernier contact il y a plus de 12 mois » | Variable `plusDe12Mois` = date du dernier contact + 12 mois **avant aujourd'hui** (même règle que la formule Airtable) ; `false` si la date est vide. **Filtre ajouté le 03/12 (E12c)** : « une fiche a vraiment été trouvée » (voir `pannes.md`, fausse alerte quand la vue est vide). | **Garde-fou n° 1** : Make ne croit pas la vue sur parole, il refait le calcul lui-même. |
 | 4 | Purger ou bloquer ? (routeur) | Route **bloquer** → 5 ; route **purger** → 6 à 15. | Chaque candidat passe par une seule des deux routes. |
 | 5 | Garde-fou : signaler au Journal sans supprimer | Ligne « Erreur » : « la vue contient une fiche de moins de 12 mois… elle n'a PAS été supprimée. Fiche : rec… » (identifiant technique seulement). | Une anomalie de la vue se voit au Journal, sans perte de données. |
 | 6 | Lire ses candidatures (pour trouver ses entretiens) | Formule `OR(RECORD_ID()='rec…', …)` à partir du lien « Candidatures » de la fiche. | On suit les liens de la base, pas l'e-mail : on ne touche qu'aux dossiers de cette personne. |
@@ -186,6 +187,44 @@ Toutes les lignes « Erreur » de S6 commencent par « S6 Purge RGPD – » et n
 | Coût | Démo de S6 ≈ 6 opérations (candidat seul) à 14 (avec dossier et entretien). |
 
 **Pour la démo** : montrer la vue « Candidats _ A purger » (1 fiche) → Make, S6, « Exécuter une fois » → vue vide → Journal « Purge RGPD ». Puis recréer le candidat de test (ou demander à Claude) pour la répétition suivante.
+
+### 6.4 Partie 2 (E12c) : dossier « Incomplet » 8 jours après la date limite
+
+Règle annoncée au candidat (e-mail Incomplet, page « Vos données ») : sans CV dans les 8 jours, la candidature est supprimée. Ce n'est pas une décision sur le profil, c'est le nettoyage d'un dossier jamais terminé.
+
+| N° | Module (nom affiché dans Make) | Ce qu'il fait | Pourquoi (phrase pour le jury) |
+|---|---|---|---|
+| 1 | Démarrer la purge (date du jour, réglage de test à 0) | Ajout de la variable `decalageTestJours` = **0**. | Réglage de test seulement (voir §6.5). S'il n'est pas à 0, chaque ligne du Journal porte « [TEST : délai avancé de N jour(s)] » : impossible de l'oublier sans le voir. |
+| 20 | Partie 2 – Lire les dossiers incomplets expirés (vue Complément expiré, 50 maximum) | Vue `viwFFPE2oAtII2EsZ` : Présélection = Incomplet ET Date limite **avant aujourd'hui** (donc un dossier n'y entre que le **lendemain** de sa limite). Tri date limite croissante, 50 maximum. | Même garde-fou n° 2 que la partie 1 : jamais plus de 50 suppressions par nuit. |
+| 21 | Garde-fous : Make revérifie Incomplet, pas de CV, date limite dépassée | Filtre « un dossier a vraiment été trouvé », puis 3 variables : `preselection`, `nbCV` (nombre de fichiers CV), `delaiDepasse` (date limite < maintenant, heure de Paris, à la minute). | Make ne croit pas la vue sur parole : il refait les 3 contrôles lui-même. |
+| 22 | Purger ou bloquer ? (8 jours) | Route **bloquer** si **une seule** règle n'est pas confirmée → 23 ; route **purger** si les **trois** sont confirmées → 24. | Une seule route possible par dossier. |
+| 23 | Garde-fou : signaler au Journal sans supprimer | Ligne « Erreur » : « le dossier DLP-… est dans la vue mais Make ne confirme pas la règle (Présélection ; CV ; date limite dépassée). Il n'a PAS été supprimé. » Reliée au dossier (qui existe encore). | Une anomalie de la vue se voit au Journal, sans perte de données. |
+| 24-26 | Pour chaque entretien du dossier → **1) Supprimer l'entretien** → compter | Souvent aucun (un dossier sans CV n'est normalement pas invité). | Toujours du plus petit au plus grand, comme la partie 1. |
+| 27 | **2) Supprimer la candidature (et ses pièces jointes)** | Suppression dans Candidatures. | Les fichiers sont des pièces jointes de la ligne : ils disparaissent avec elle. |
+| 28-29 | Relire la fiche candidat + compter ses autres candidatures | Recherche par identifiant technique (lien « Candidat »), puis nombre de candidatures restantes. | On relit **après** la suppression : la base dit elle-même s'il reste un autre dossier. |
+| 30-31 | Supprimer le candidat ou le garder ? → **3) Supprimer le candidat** | Seulement si la fiche n'a **plus aucune** candidature. | Une personne qui a postulé ailleurs garde sa fiche pour son autre dossier (ses 12 mois continuent). |
+| 32 / 33 | Journal « Purge RGPD » (une ligne **par dossier**) | « Purge RGPD (dossier incomplet) du JJ/MM/AAAA : dossier DLP-… supprimé (CV jamais reçu, date limite de complément dépassée : …), avec N entretien(s) ; fiche candidat supprimée (aucune autre candidature) » ou « … conservée (N autre(s) candidature(s) en cours) ». « Aucun nom ni e-mail conservé. » Champ Candidature vide. | Le N° de dossier permet de répondre « oui, votre dossier a été supprimé le … » sans garder de donnée personnelle. |
+
+**Routes d'erreur (partie 2)** : lecture de la vue (20) → Erreur « Rien n'a été supprimé » + arrêt ; suppression d'un entretien (25) → Erreur « ni le dossier ni le candidat n'ont été supprimés » + arrêt ; suppression du dossier (27) → Erreur « le candidat n'a pas été supprimé » + arrêt ; relecture (28) ou suppression (31) du candidat → Erreur « dossier supprimé, fiche à vérifier à la main » + arrêt. Écriture du Journal (23, 32, 33) → ignorée. Toutes les lignes commencent par « S6 Purge RGPD (8 jours) – » et contiennent le N° de dossier, jamais de nom ni d'e-mail.
+
+**Ordre des contrôles** : vue (Airtable) → 3 garde-fous (Make) → suppression. *Phrase jury : « Le filtre ne refuse jamais. Un dossier jamais complété est supprimé, comme annoncé au candidat ; et Make vérifie trois fois avant d'effacer quoi que ce soit. »*
+
+### 6.5 Test du 03/12 (E12c, accord de Nadine : « test complet »)
+
+Méthode : DLP-0001 n'est jamais touché. La date limite est une formule (date de candidature + 8 jours) : on ne peut pas créer un dossier « déjà expiré ». Deux réglages temporaires, annulés à la fin : la vue « Complément expiré » montre aussi les dossiers de test (`OU N° dossier = DLP-0022 / DLP-0023`) et `decalageTestJours` passe à 9 pour l'exécution 2.
+
+| Étape | Constat |
+|---|---|
+| Préparation (12 h 26-12 h 28) | Candidat **A** « Test Huit-Jours A » (test.huitjours.a@example.com) : **DLP-0022** Incomplet sans CV + **entretien n° 8 « Annulé »** (créneau 10/12 11:00, reste Libre). Candidat **B** « Test Huit-Jours B » : **DLP-0023** Incomplet sans CV + **DLP-0024** « À vérifier » (autre candidature, hors vue). Limites : 11/12/2026 13 h 26-13 h 27. « Test Purge RGPD » : dernier contact mis à aujourd'hui pour que la partie 1 ne le supprime pas. Journal avant : dernière ligne **71**. |
+| Exécution 1 (réglage 0) | 12 h 27, **Succès**, 2,2 s, **10 opérations**, exécution `cc84dfbe2d6d40aa9e60e3ef21b42f36`. Garde-fou : lignes **73** et **74** « Erreur » (DLP-0022 et DLP-0023 : « date limite dépassée : false ») ; **rien supprimé**. A révélé la fausse alerte de la partie 1 (ligne **72**, « Fiche : » vide) → corrigée (`pannes.md`). |
+| Exécution 2 (réglage 9) | 12 h 29, **Succès**, 3,8 s, **20 opérations**, exécution `f1ff522223554f278d88ea41adc7327b` (historique jusqu'au 02/01/2027). Ligne **75** « Purge RGPD » : DLP-0022 supprimé, 1 entretien, fiche candidat supprimée. Ligne **76** : DLP-0023 supprimé, 0 entretien, fiche conservée (1 autre candidature). Plus de fausse alerte de la partie 1. |
+| Après | A, DLP-0022 et l'entretien n° 8 n'existent plus ; B et DLP-0024 présents ; **DLP-0001 intact** (Incomplet, limite 08/12 14 h 35) ; entretiens 1, 2, 6, 7 intacts. |
+| Remise en état (12 h 30-12 h 31) | Vue remise à son filtre d'origine ; « Test Purge RGPD » remis au 15/10/2025 (À purger = Oui) ; DLP-0024 puis la fiche B supprimés (accord de Nadine) ; `decalageTestJours` = 0 ; **S6 désactivé**. Il reste les 10 dossiers de démo. **Prochain dossier réel : DLP-0025.** |
+
+### 6.6 DLP-0001 et la soutenance du 08/12
+
+- **Protection** : DLP-0001 a sa limite le 08/12 à 14 h 35 ; la vue (« avant aujourd'hui ») ne le montre **qu'à partir du 09/12**. Même si S6 tournait le 08/12, Make ne le lirait pas. Et avant 14 h 35, le garde-fou de Make refuserait de toute façon. Avec **S6 désactivé** et seulement « Exécuter une fois » pendant la démo, il ne peut pas être supprimé avant la démo. Pas de protection supplémentaire nécessaire. **Ne pas modifier le filtre de la vue avant la soutenance.**
+- **À montrer le 08/12** : (1) la fiche DLP-0001 et sa limite ; (2) la vue « Complément expiré » vide : « il n'y apparaîtra que demain » ; (3) si la démo a lieu après 14 h 35, un complément sur DLP-0001 depuis « Mon suivi » → `DELAI_DEPASSE` (W6, sans rien écrire) ; (4) S6 « Exécuter une fois » : la partie 2 lit la vue, ne trouve rien, ne supprime rien ; (5) la preuve du test : exécution `f1ff5222…` dans l'historique Make et lignes 73 à 76 du Journal.
 
 ## 6 bis. S5 « P5 – S5 Statuts (e-mails après un clic recruteur) » (scénario 8939862) — E09
 
@@ -472,7 +511,9 @@ Coût : W6 ≈ 5 opérations (refus) à 13 (complément + e-mail).
 - ~~E06 : coller les URLs~~ → **fait en E06 (02/12)** : W1, W2, W3 branchés dans `CONFIG.WEBHOOKS` ; W4 reste vide (**W4 existe depuis E10 : URL à coller en E10 partie 2**). Tant que W4 n'existe pas, « Réserver ce créneau » affiche « La réservation en ligne n'est pas encore ouverte » (code site `RESERVATION_FERMEE`) au lieu d'une fausse réservation de démo.
 - **S6 – mode « confidentiel »** : désactivé pour garder la preuve du test. L'historique Make garde 30 jours les données lues avant suppression (nom, e-mail) : **à activer après la soutenance**, sinon la purge laisse une copie dans Make pendant un mois.
 - **S6 – activer la planification après la soutenance** (interrupteur ON dans Make) ; d'ici là, purge seulement par « Exécuter une fois ».
-- **S6 – règle des 8 jours (dossiers Incomplets) pas encore dans S6** : prévue dans `etape1-base-airtable.md` (vue « Complément expiré », lendemain de la date limite). **W6 existe depuis le 03/12 (E12b)** ; la purge des 8 jours est la tâche **E12c** ; attention : DLP-0001 (limite 08/12, 14 h 35) ne doit pas être supprimé avant la démo.
+- ~~S6 – règle des 8 jours pas encore dans S6~~ → **fait en E12c (03/12)** : partie 2 de S6 (§6.4), testée (§6.5). DLP-0001 protégé par la vue jusqu'au 09/12 (§6.6).
+- **S6 – après la soutenance** : DLP-0001 entrera dans la vue le 09/12 ; à la première exécution, il sera supprimé avec la fiche de Léa (aucune autre candidature). C'est le comportement voulu.
+- **S6 – `decalageTestJours`** doit rester à **0** (module 1). Vérifier avant d'activer la planification.
 - **S6 – garde-fou n° 1 non provoqué en vrai** : il faudrait fausser la vue, ce qui met les données de démo en danger. Preuve donnée par l'historique d'exécution (module 3 : `plusDe12Mois = true` pour le 15/10/2025) et par la formule. Test possible après la soutenance sur une copie de la base.
 - **S6 – corbeille Airtable** : une ligne supprimée peut rester restaurable quelque temps dans Airtable (selon l'offre) ; à vérifier et à dire honnêtement au jury si la question vient.
 - ~~S5 – Retenu et Non retenu non testés~~ → **testés le 02/12** (§6 bis.6).
@@ -485,6 +526,7 @@ Coût : W6 ≈ 5 opérations (refus) à 13 (complément + e-mail).
 - ~~W6 – à brancher dans le site~~ → **fait en E12b partie 2 (03/12)** : `complement` dans `CONFIG.WEBHOOKS` (badge 5/5), encadré « Il manque : CV » + ENVOYER MON CV dans « Mon suivi », `?panne=w6`. **W3 renvoie bien `dateLimiteComplement`** (module 14, modifié le 03/12 à 9 h 42, testé) : la note précédente « W3 ne renvoie pas encore la date limite » était périmée.
 - **03/12 – tous les scénarios W1 à W6 et S5 trouvés désactivés** (W3 arrêté à la main vers 10 h 14) : le site affiche « Service momentanément indisponible ». À réactiver sur décision de Nadine, et à vérifier avant chaque répétition (`pannes.md`).
 - **W6 – `DELAI_DEPASSE` non testé en vrai** : méthode proposée en §6 quater.5.
-- ~~W6 – dossier de test DLP-0021~~ → **déjà supprimé** (dossier et candidat « Test Complement W6 », vérifié le 03/12). Prochain dossier réel : **DLP-0022**. Test réel du complément depuis le site : **reporté au 07/12 au soir** (décision de Nadine, crédits Make).
+- ~~W6 – dossier de test DLP-0021~~ → **déjà supprimé** (dossier et candidat « Test Complement W6 », vérifié le 03/12). Prochain dossier réel : **DLP-0022** (puis **DLP-0025** après le test E12c). Test réel du complément depuis le site : **reporté au 07/12 au soir** (décision de Nadine, crédits Make).
 - **03/12 – files d'attente vidées** sur W1, W2, W3, W4, W6 (14 demandes, vides ou de test) avant que Nadine rallume les scénarios : une demande en attente s'exécute dès le passage sur ON et coûte des opérations.
 - **W6 – mode « confidentiel »** désactivé (l'historique Make garde le CV 30 jours) : à activer après la soutenance.
+- **03/12, 12 h 29 – dossier Make déplacé** : l'historique de S6 montre que le dossier « P5 – Magic Talents » (424219) a été déplacé depuis l'interface Make dans « Archives formation » (chemin « Archives formation/P5 – Magic Talents »). Sans effet sur le fonctionnement des scénarios ; à vérifier par Nadine (voulu ou glissé par erreur ?) pour que le jury trouve le dossier au premier niveau.

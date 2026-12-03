@@ -242,3 +242,10 @@ Chaque panne rencontrée : symptôme → diagnostic → correction. Sert pour la
 - **Diagnostic** : juste avant, le test 1 (`?demo=1`) avait réussi à envoyer le CV de Léa. En mode démo, cet état est **gardé dans le navigateur** : pour ce téléphone, DLP-0001 était déjà complet. Ce n'est pas une panne du site.
 - **Correction** : bouton « Réinitialiser la démo » (pied de page), puis recharger la page : l'encadré revient.
 - **Leçon pour la soutenance** : après avoir montré le complément en démo, cliquer « Réinitialiser la démo » avant de le remontrer.
+
+## 03/12 (E12c) – S6 écrit une fausse « Erreur » quand il n'y a rien à purger
+- **Symptôme** : pendant le test de la règle des 8 jours, la vue « Candidats _ A purger » était vide, mais le Journal a reçu une ligne **72** « Erreur » : « la vue contient une fiche dont le dernier contact date de moins de 12 mois… Fiche : » (sans identifiant).
+- **Diagnostic** : quand la recherche Airtable (module 2) ne trouve rien, Make laisse quand même passer un paquet vide. Le garde-fou (module 3) trouve une date vide → « moins de 12 mois » → ligne d'alerte. Le défaut existait depuis E07, mais le test du 02/12 avait une fiche à purger, donc il ne se voyait pas. En service, chaque nuit sans purge aurait écrit une fausse alerte. La nouvelle partie 8 jours avait le même risque.
+- **Correction** : un filtre « une fiche (un dossier) a vraiment été trouvé(e) » (`2.id` existe, `20.id` existe) avant chaque garde-fou. Vérifié à l'exécution 2 : plus aucune fausse ligne.
+- **Leçon / phrase jury** : « Je teste aussi le cas où il n'y a rien à faire : un garde-fou qui crie sans raison finit par ne plus être lu. »
+
