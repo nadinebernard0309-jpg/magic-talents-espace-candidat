@@ -1,0 +1,298 @@
+{
+  "_info": "Export de la table FAQ (Airtable appCTd4S5kavBeZUu, lignes « Active ») du 03/12/2026 pour le mode simplifié du chatbot, quand Make ne répond pas (?panne=1, délai dépassé, réseau). Contenu fictif, projet pédagogique The Bridge, sans lien avec The Walt Disney Company. À régénérer si la FAQ change dans Airtable (Airtable fait foi).",
+  "version": "2026-12-03",
+  "faq": [
+    {
+      "id": "recV7RfV58qXSuEIz",
+      "categorie": "Candidature",
+      "question": "Puis-je postuler à plusieurs offres ?",
+      "reponse": "Oui. Chaque candidature reçoit son propre numéro de dossier et est étudiée séparément.",
+      "source": "Fictive – projet pédagogique (fonctionnement du portail)",
+      "motsCles": [
+        "plusieurs",
+        "offres",
+        "deux postes"
+      ]
+    },
+    {
+      "id": "recmJITbxSE3NtGfF",
+      "categorie": "Candidature",
+      "question": "Comment postuler à une offre ?",
+      "reponse": "Ouvrez l'offre qui vous intéresse, cliquez sur « Postuler » et remplissez le formulaire. Vous recevez ensuite un numéro de dossier par e-mail.",
+      "source": "Fictive – projet pédagogique (fonctionnement du portail)",
+      "motsCles": [
+        "postuler",
+        "candidater",
+        "formulaire",
+        "candidature"
+      ]
+    },
+    {
+      "id": "recqjO6Lv4Z41yxn8",
+      "categorie": "Candidature",
+      "question": "Existe-t-il des journées de recrutement ?",
+      "reponse": "Oui. Disneyland Paris organise des journées de recrutement et un « Casting Tour » en France, en Italie et en Espagne pour les métiers de l'accueil, de l'hôtellerie et de la restauration. Sur ce portail de démonstration, la candidature se fait en ligne.",
+      "source": "Blog Life at Disney – Casting Tour (sept. 2025)",
+      "motsCles": [
+        "journée de recrutement",
+        "casting tour",
+        "salon",
+        "rencontrer"
+      ]
+    },
+    {
+      "id": "recRkwsR0ITb0Gy7M",
+      "categorie": "Candidature",
+      "question": "Puis-je modifier ma candidature ?",
+      "reponse": "Non, une candidature envoyée ne se modifie pas. Une seule exception : s'il manque votre CV, vous pouvez l'ajouter dans « Mon suivi » (numéro de dossier + e-mail) dans les 8 jours. Pour tout autre changement, contactez l'équipe recrutement.",
+      "source": "Fictive – projet pédagogique (fonctionnement du portail)",
+      "motsCles": [
+        "modifier",
+        "changer",
+        "corriger",
+        "erreur",
+        "mettre à jour",
+        "ajouter CV"
+      ]
+    },
+    {
+      "id": "recaspVHirKZLFhk3",
+      "categorie": "Suivi de dossier",
+      "question": "Comment suivre ma candidature ?",
+      "reponse": "Allez dans « Mon suivi » et saisissez votre numéro de dossier (format DLP-0000) et l'e-mail utilisé pour postuler.",
+      "source": "Fictive – projet pédagogique (fonctionnement du portail)",
+      "motsCles": [
+        "suivi",
+        "suivre",
+        "ma candidature",
+        "statut",
+        "dossier",
+        "où en est",
+        "mon suivi",
+        "track"
+      ]
+    },
+    {
+      "id": "recsCOt2ku7yDImXI",
+      "categorie": "Suivi de dossier",
+      "question": "J'ai perdu mon numéro de dossier",
+      "reponse": "Il figure dans l'e-mail d'accusé de réception. Si vous ne le retrouvez pas, contactez l'équipe recrutement : pour protéger vos données, l'assistant ne peut pas le communiquer.",
+      "source": "Fictive – projet pédagogique (fonctionnement du portail)",
+      "motsCles": [
+        "perdu",
+        "numéro",
+        "oublié"
+      ]
+    },
+    {
+      "id": "recxfEn4t89R5N0LZ",
+      "categorie": "Suivi de dossier",
+      "question": "Que signifient les statuts de ma candidature ?",
+      "reponse": "Votre dossier passe par 7 statuts, que vous voyez dans « Mon suivi » :\n- Candidature envoyée : votre dossier est en cours d'enregistrement.\n- Dossier reçu : votre candidature est enregistrée.\n- CV en cours d'étude : une personne de l'équipe recrutement lit votre CV.\n- Entretien proposé : choisissez un créneau dans « Mon suivi ».\n- Rendez-vous confirmé : votre entretien est fixé.\n- Clôturé – Retenu : votre candidature est retenue, l'équipe vous contacte pour la suite.\n- Clôturé – Non retenu : le processus est terminé, un e-mail vous donne la réponse.\nÀ chaque étape, vous recevez un e-mail.",
+      "source": "Fictive – projet pédagogique (fonctionnement du portail)",
+      "motsCles": [
+        "statut",
+        "signifie",
+        "étape",
+        "dossier reçu",
+        "CV en cours d'étude",
+        "entretien proposé",
+        "rendez-vous",
+        "clôturé",
+        "retenu",
+        "non retenu"
+      ]
+    },
+    {
+      "id": "recFwB16QECeAKNdB",
+      "categorie": "Suivi de dossier",
+      "question": "Est-ce que je suis recruté ?",
+      "reponse": "Seule l'équipe recrutement décide, et l'assistant ne peut pas répondre à sa place. Vous voyez où en est votre dossier dans « Mon suivi » (numéro de dossier + e-mail), et vous recevez un e-mail à chaque étape, y compris pour la décision finale.",
+      "source": "Fictive – projet pédagogique (fonctionnement du portail)",
+      "motsCles": [
+        "recruté",
+        "retenu",
+        "accepté",
+        "embauché",
+        "réponse",
+        "décision"
+      ]
+    },
+    {
+      "id": "recUna2NRJSH0MM2V",
+      "categorie": "Entretien",
+      "question": "Comment réserver un entretien ?",
+      "reponse": "Si l'équipe vous propose un entretien, un e-mail vous prévient. Dans « Mon suivi », choisissez un créneau libre parmi ceux proposés. Vous recevez une confirmation par e-mail.",
+      "source": "Fictive – projet pédagogique (fonctionnement du portail)",
+      "motsCles": [
+        "entretien",
+        "créneau",
+        "réserver",
+        "rendez-vous"
+      ]
+    },
+    {
+      "id": "recmTqy4anCYQk1R9",
+      "categorie": "Entretien",
+      "question": "Comment se déroule l'entretien ?",
+      "reponse": "L'entretien dure de 20 à 45 minutes. Pour plusieurs postes, il se déroule à distance (visio) ; sinon sur site, selon le créneau choisi. On y parle de vos expériences, de vos disponibilités et des missions du poste.",
+      "source": "Fictive – projet pédagogique (durée) + annonces publiques (entretiens à distance)",
+      "motsCles": [
+        "déroulement",
+        "se passe",
+        "entretien",
+        "durée",
+        "visio",
+        "préparer"
+      ]
+    },
+    {
+      "id": "recfXx8hsUyLeFtYa",
+      "categorie": "Entretien",
+      "question": "L'entretien peut-il se faire à distance ?",
+      "reponse": "Oui, pour plusieurs postes l'entretien se fait en visio. Le format (visio ou sur site) est indiqué sur chaque créneau proposé dans « Mon suivi ».",
+      "source": "Annonces publiques Serveur Saison 2026 (entretiens à distance)",
+      "motsCles": [
+        "distance",
+        "visio",
+        "en ligne",
+        "déplacement",
+        "sur site"
+      ]
+    },
+    {
+      "id": "rec3njgI113Y9GDON",
+      "categorie": "Offres & métiers",
+      "question": "Quel est le salaire du poste ?",
+      "reponse": "La rémunération est indiquée dans la fiche de l'offre quand elle y figure. Si la fiche ne la donne pas, l'assistant ne donne aucun montant : l'équipe recrutement pourra vous répondre pendant le processus.",
+      "source": "Règle du projet (garde-fou IA) + fiche de l'offre",
+      "motsCles": [
+        "salaire",
+        "rémunération",
+        "paye",
+        "avantages",
+        "salary",
+        "pay"
+      ]
+    },
+    {
+      "id": "recZSKpdmUiaGBvAa",
+      "categorie": "Offres & métiers",
+      "question": "Faut-il parler anglais ?",
+      "reponse": "Oui, un minimum d'anglais est demandé car la clientèle est internationale. Le niveau dépend du poste : par exemple anglais A2 et français B1 pour le service en salle, anglais B1 et français B2 pour les attractions. Le niveau exact figure dans « Profil recherché » de chaque offre.",
+      "source": "Annonces publiques Serveur (réf. 1360433BR) et Saison 2023 Attractions",
+      "motsCles": [
+        "anglais",
+        "langue",
+        "langues",
+        "niveau",
+        "français"
+      ]
+    },
+    {
+      "id": "recBqheRdGM70wJOo",
+      "categorie": "Offres & métiers",
+      "question": "Faut-il de l'expérience ou un diplôme ?",
+      "reponse": "Pas toujours. Pour l'emploi de service en hôtellerie, l'expérience est un plus mais n'est pas obligatoire. Pour le service en salle, un CAP restauration ou une première expérience d'environ 3 mois est demandé. Regardez la rubrique « Profil recherché » de l'offre.",
+      "source": "Annonces publiques Employé de service (réf. 1389404BR) et Serveur (réf. 1360433BR)",
+      "motsCles": [
+        "expérience",
+        "diplôme",
+        "CAP",
+        "débutant",
+        "premier emploi"
+      ]
+    },
+    {
+      "id": "recYpbU8wHxAsVXdL",
+      "categorie": "Offres & métiers",
+      "question": "Les postes sont-ils physiques ?",
+      "reponse": "Oui, ce sont des métiers de terrain : station debout prolongée, marche, parfois escaliers et port de charges, en intérieur comme en extérieur selon le poste. Le détail est indiqué dans chaque offre.",
+      "source": "Annonces publiques Employé de service et Opérateur attractions",
+      "motsCles": [
+        "physique",
+        "debout",
+        "charges",
+        "extérieur",
+        "pluie",
+        "froid"
+      ]
+    },
+    {
+      "id": "recaw3Gx5BuUhvKvV",
+      "categorie": "Offres & métiers",
+      "question": "Y a-t-il un logement ou des avantages ?",
+      "reponse": "La fiche de chaque offre indique si un logement est proposé avec le poste (rubrique « Ce qu'il faut savoir avant de postuler »). Pour les autres avantages (transport, mutuelle…), l'assistant ne donne rien qui ne figure pas dans la fiche : posez la question à l'équipe recrutement pendant le processus.",
+      "source": "Règle du projet (garde-fou IA) + fiche de l'offre",
+      "motsCles": [
+        "logement",
+        "hébergement",
+        "transport",
+        "avantages",
+        "mutuelle",
+        "housing",
+        "accommodation"
+      ]
+    },
+    {
+      "id": "recrRf0xkATnCDQ3C",
+      "categorie": "Offres & métiers",
+      "question": "Quels sont les horaires de travail ?",
+      "reponse": "Les parcs, hôtels et le village sont ouverts toute l'année. Les horaires sont variables : une journée peut commencer dès 6 h ou finir jusqu'à 2 h du matin, y compris les week-ends, vacances scolaires et jours fériés. Le planning précis est vu avec l'équipe.",
+      "source": "Annonces publiques (Opérateur attractions, Serveur, journées de recrutement)",
+      "motsCles": [
+        "horaires",
+        "planning",
+        "week-end",
+        "nuit",
+        "fériés",
+        "soir",
+        "hours",
+        "schedule"
+      ]
+    },
+    {
+      "id": "recxIcU00NyfXXNVc",
+      "categorie": "Offres & métiers",
+      "question": "Combien de temps dure un contrat saisonnier ?",
+      "reponse": "Cela dépend de l'offre. Sur les annonces publiques, les CDD de saison durent en général de 4 à 8 mois, avec juillet et août obligatoirement travaillés ; des CDD plus courts existent aussi pendant les vacances scolaires. La durée exacte vous sera confirmée par l'équipe recrutement.",
+      "source": "Annonce publique Saison 2026 Serveur (réf. 1327031BR)",
+      "motsCles": [
+        "saison",
+        "saisonnier",
+        "CDD",
+        "contrat",
+        "durée",
+        "été",
+        "mois"
+      ]
+    },
+    {
+      "id": "reczMoEO3JKYuX68s",
+      "categorie": "Offres & métiers",
+      "question": "Quelle est la durée de travail par semaine ?",
+      "reponse": "Les offres de ce portail sont des contrats à temps plein de 35 heures par semaine.",
+      "source": "Annonces publiques (CDI ou CDD 35 h)",
+      "motsCles": [
+        "temps plein",
+        "temps partiel",
+        "35h",
+        "heures",
+        "durée"
+      ]
+    },
+    {
+      "id": "recwAR2nwGwpMf5mp",
+      "categorie": "Données personnelles",
+      "question": "Que deviennent mes données personnelles ?",
+      "reponse": "Seules les données utiles au recrutement sont collectées (identité, contact, ville, message). Elles sont réservées à l'équipe recrutement. Vous pouvez demander leur suppression à tout moment.",
+      "source": "Fictive – projet pédagogique (RGPD)",
+      "motsCles": [
+        "données",
+        "RGPD",
+        "suppression",
+        "confidentialité"
+      ]
+    }
+  ]
+}

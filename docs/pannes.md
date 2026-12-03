@@ -249,3 +249,26 @@ Chaque panne rencontrée : symptôme → diagnostic → correction. Sert pour la
 - **Correction** : un filtre « une fiche (un dossier) a vraiment été trouvé(e) » (`2.id` existe, `20.id` existe) avant chaque garde-fou. Vérifié à l'exécution 2 : plus aucune fausse ligne.
 - **Leçon / phrase jury** : « Je teste aussi le cas où il n'y a rien à faire : un garde-fou qui crie sans raison finit par ne plus être lu. »
 
+
+## 03/12 (E13) – W5 « Scenario failed to initialize » : champ `scope` inconnu
+- **Symptôme** : premier appel du chatbot → HTTP 500 « Scenario failed to initialize » ; Make désactive le scénario (« Scenario validation failed – 15 problem(s) found »).
+- **Diagnostic** : les modules « Set variables » avaient un réglage `scope: "roundtrip"` recopié d'une autre version du module ; l'outil de validation de Make répond « Unknown field 'scope' ».
+- **Correction** : réglage retiré (W3 et W6 n'en ont pas non plus), scénario réactivé.
+- **Leçon / phrase jury** : « Quand Make refuse de démarrer, je vérifie module par module avec la validation de Make au lieu de tout réécrire. »
+
+## 03/12 (E13) – Les expressions régulières ne marchent pas dans un scénario envoyé par l'API
+- **Symptôme** : (1) une regex avec des crochets, par ex. `/[^a-z0-9]+/g`, empêche le scénario de démarrer ; (2) sans crochets, `replace(texte; /\W+/g; " ")` ne remplace rien, et insère même un espace entre chaque lettre : le mode simplifié découpait la question en lettres (« q|u|e|l|s… ») et choisissait n'importe quelle FAQ.
+- **Diagnostic** : bisection dans un petit scénario de test (supprimé ensuite) : même `/e/g` ne remplace rien. Dans un plan envoyé par l'API, Make ne lit pas `/…/g` comme une regex (les crochets sont pris pour un numéro de case de tableau, comme dans `3.array[1]`). Le masquage des e-mails et numéros de dossier par regex aurait donc abîmé chaque question envoyée à l'IA.
+- **Correction** : plus aucune regex dans W5. Le découpage en mots utilise des `replace()` simples (« ? », « , », « ' »… remplacés par `space`) et `split(…; space)`. Le **masquage des données personnelles passe dans le site** (JavaScript, E14) : la donnée ne quitte même pas le navigateur, c'est encore mieux pour le RGPD.
+- **Leçon / phrase jury** : « J'ai testé la formule sur un vrai exemple au lieu de la croire : la sortie montrait la question coupée lettre par lettre. »
+
+## 03/12 (E13) – L'IA de W5 ne démarre pas : « error … while initializing the model »
+- **Symptôme** : réponses en `mode: "simplifie"` alors que tout semblait réglé ; Journal 77 et 78 : « W5 Chatbot – IA indisponible… 400 | DataError: An error occurred on our side while initializing the model ».
+- **Diagnostic** : le modèle choisi (Claude Haiku 5.5) apparaît dans la liste de Make mais n'est pas encore utilisable par le fournisseur IA de Make.
+- **Correction** : essai de 4 modèles dans un scénario de test (supprimé ensuite) : tous répondent ; choix de **Claude Haiku 4.5** (≈ 2,4 s seul, 5,5 à 9 s avec la FAQ). La panne a prouvé en vrai que la route d'erreur (mode simplifié) fonctionne : le candidat a reçu une réponse de FAQ.
+- **Leçon / phrase jury** : « Même quand l'IA tombe, le chatbot répond avec une réponse validée de la FAQ, et la panne est écrite au Journal. »
+
+## 03/12 (E13) – Le modèle « Medium » de Hopper est trop lent et répond à côté
+- **Symptôme** : 17 s pour « Comment suivre ma candidature ? » (le site attend 12 s) ; la réponse parlait du salaire et de « Fourchette : non indiquée » alors qu'aucune offre n'était ouverte.
+- **Diagnostic** : « Medium » = gpt-5-nano chez Make, petit modèle ; le message lui donnait une ligne « à citer : Fiche » vide qui l'embrouillait.
+- **Correction** : modèle Claude Haiku 4.5 ; « Aucune (le candidat n'a pas ouvert d'offre) » quand il n'y a pas de fiche ; règle « tu réponds seulement à la question posée » dans le prompt. Résultat : réponse juste en 7,9 s.

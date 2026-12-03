@@ -1,6 +1,6 @@
 # Scénarios Make – Magic Talents (Projet 5)
 
-Version 8 – 03/12/2026 (E12c : règle des 8 jours dans S6 + correction « vue vide »). Version 7 – 03/12/2026 (E12b : W6 Complément). Version 6 – 03/12/2026 (E12 : compteur d'essais TROP_ESSAIS dans W3 et W4). Version 5 – 02/12/2026 (E10 : W4 Réservation). Version 4 – 02/12/2026 (E09 : S5 Statuts, e-mails après un clic recruteur). Version 3 – 02/12/2026 (E07 : S6 Purge RGPD). Version 2 – 02/12/2026 (E05 : W2 Candidature). Version 1 – 02/12/2026 (E04 : W1 Offres et W3 Suivi). Référence du contrat : `dictionnaire-donnees.md` §4 et §5.
+Version 9 – 03/12/2026 (E13 : W5 Chatbot, agent IA + mode simplifié, §6 quinquies). Version 8 – 03/12/2026 (E12c : règle des 8 jours dans S6 + correction « vue vide »). Version 7 – 03/12/2026 (E12b : W6 Complément). Version 6 – 03/12/2026 (E12 : compteur d'essais TROP_ESSAIS dans W3 et W4). Version 5 – 02/12/2026 (E10 : W4 Réservation). Version 4 – 02/12/2026 (E09 : S5 Statuts, e-mails après un clic recruteur). Version 3 – 02/12/2026 (E07 : S6 Purge RGPD). Version 2 – 02/12/2026 (E05 : W2 Candidature). Version 1 – 02/12/2026 (E04 : W1 Offres et W3 Suivi). Référence du contrat : `dictionnaire-donnees.md` §4 et §5.
 Le site ne parle **qu'à Make** ; Make est le seul à lire et écrire dans Airtable (`appCTd4S5kavBeZUu`). Aucune clé dans le site.
 
 ## 1. Où sont les choses dans Make
@@ -10,12 +10,13 @@ Le site ne parle **qu'à Make** ; Make est le seul à lire et écrire dans Airta
 | Compte | Organisation « My Organization », équipe « My Team », zone **eu1** | Données hébergées en Europe (RGPD). |
 | Dossier | **P5 – Magic Talents** (id 424219) | Le jury voit d'un coup d'œil les scénarios du projet, séparés des anciens exercices. |
 | Connexion Airtable | « P5 – Airtable (base Projet 5 seulement) » **13574773**, créée par Nadine le 02/12 | Elle ne voit **que** la base Projet 5 (vérifié : 1 seule base visible) et n'a que les droits utiles. *Phrase jury : « même détourné, Make n'aurait accès à aucune autre base ».* |
+| Connexion IA (E13) | « Make's AI Provider » **11702829** (fournisseur IA intégré à Make, la même que Hopper) | Aucune clé d'IA à gérer ni à cacher : Make facture en crédits. Modèle choisi : Claude Haiku 4.5. |
 | Connexion Gmail | « Nadine's Gmail connection » **12778212** (boîte Gmail de Nadine), réautorisée par Nadine le 02/12 avec **toutes** les autorisations Gmail | Celle des projets précédents ; une seule connexion d'envoi pour tout le projet (W2, puis E09). |
-| Structures de données | « P5 – W1 offre (une offre) » (736359) · « P5 – W3 réponse suivi » (736370) | Make fabrique le JSON lui-même : les guillemets et retours à la ligne des textes Airtable sont échappés sans risque. |
+| Structures de données | « P5 – W1 offre (une offre) » (736359) · « P5 – W3 réponse suivi » (736370) · « P5 – W5 réponse chatbot » (740524, E13) | Make fabrique le JSON lui-même : les guillemets et retours à la ligne des textes Airtable sont échappés sans risque. |
 | Magasin de données (E12) | « P5 – Essais suivi » **282631** (structure « P5 – Essais suivi (compteur d'échecs) » 739830, 1 Mo) | Compte les échecs de W3, W4 et W6 par N° et par empreinte d'e-mail, à l'heure : 5 échecs → `TROP_ESSAIS`. À vider à la main avant la démo si on a fait des essais. |
 | Scénario à la demande | « P5 – S5 Statuts (e-mails après un clic recruteur) » (8939862), **actif, planification « à la demande »** : il ne tourne que par « Exécuter une fois » | Le clic du recruteur est montré en direct, sans attendre une minute ni payer des passages à vide. |
 | Scénarios planifiés | « P5 – S6 Purge RGPD » (8928908), chaque jour à 03 h 17, **désactivé jusqu'après la soutenance** ; 2 parties depuis E12c : 12 mois sans contact, puis dossiers Incomplets 8 jours après la date limite | Pas de webhook : personne de l'extérieur ne peut déclencher une suppression. |
-| Webhooks | « P5 – W1 Offres » (4214157) · « P5 – W2 Candidature » (4217491) · « P5 – W3 Suivi » (4214158) · « P5 – W4 Réservation » (4221796) · « P5 – W6 Complément » (4225592) | Un webhook par service, comme dans le contrat : une panne sur l'un ne bloque pas l'autre. |
+| Webhooks | « P5 – W1 Offres » (4214157) · « P5 – W2 Candidature » (4217491) · « P5 – W3 Suivi » (4214158) · « P5 – W4 Réservation » (4221796) · « P5 – W6 Complément » (4225592) · « P5 – W5 Chatbot » (4227655, E13) | Un webhook par service, comme dans le contrat : une panne sur l'un ne bloque pas l'autre. |
 
 **URLs à coller dans `CONFIG.WEBHOOKS` (E06)** :
 ```js
@@ -24,6 +25,7 @@ candidature: "https://hook.eu1.make.com/7gx3whboouw75ywrersihn4pej7luwto",  // W
 suivi:       "https://hook.eu1.make.com/6q8oovjk1dvkfitgc5eqqywrgdiuw1wp",  // W3
 reservation: "https://hook.eu1.make.com/2acjg5x2i7vdujtjcfaa8qbls575eadl",  // W4 (E10)
 complement:  "https://hook.eu1.make.com/igwapa86gdpdkufem877b6awfwjht005",  // W6 (E12b, à coller dans le site en E12b partie 2)
+chatbot:     "https://hook.eu1.make.com/aopotdaqnk7et3h2499u6dk4t8uwofg5",  // W5 (E13, à coller dans le site en E14)
 ```
 
 ## 2. Plan Make et conséquences pour la démo
@@ -447,6 +449,70 @@ Coût : W6 ≈ 5 opérations (refus) à 13 (complément + e-mail).
 
 **Pour la démo** : le dossier Incomplet créé le 07/12 au soir (W2 sans CV) → « Mon suivi » → ajouter le CV → frise inchangée, plus de « Il manque : CV » → Interface recruteur : le dossier apparaît dans « À traiter » avec son score → Journal « Présélection calculée » + « E-mail envoyé ».
 
+## 6 quinquies. W5 « P5 – W5 Chatbot » (scénario 8959013) — E13
+
+- **Déclencheur** : webhook « P5 – W5 Chatbot » (4227655), immédiat. Le site envoie
+  `{"action":"chatbot","question":"Quels sont les horaires ?","offreRef":"OFF-RES-01","historique":[{"role":"candidat","texte":"…"},{"role":"assistant","texte":"…"}]}` (4 derniers messages au plus ; `offreRef` = `null` si aucune offre n'est ouverte).
+- **URL** : `https://hook.eu1.make.com/aopotdaqnk7et3h2499u6dk4t8uwofg5`
+- **Rôle** : guide du parcours candidat. L'IA ne répond **qu'avec la FAQ active et la fiche de l'offre**, cite sa source, refuse les demandes discriminatoires et renvoie vers une personne. Si l'IA tombe en panne, Make répond quand même en **mode simplifié** (mots-clés de la FAQ).
+- **Prompt système** : `chatbot-prompt-systeme.md`. **Tests** : `chatbot-questions-pieges.md` (15 OK sur 15).
+- **Ce que W5 n'écrit pas** : aucune question ni réponse n'est enregistrée (ni Airtable, ni Journal), sauf une ligne « Erreur » sans la question quand l'IA ou Airtable est en panne. *Phrase jury : « le chatbot ne garde pas de trace des conversations : il n'a rien à conserver ni à purger ».*
+
+### 6 quinquies.1 Modules
+
+| N° | Module (nom affiché dans Make) | Ce qu'il fait | Pourquoi (phrase pour le jury) |
+|---|---|---|---|
+| 1 | Réception de la question du site (W5) | Webhook. | Un webhook par service. |
+| 2 | Contrôler la question et la découper en mots | `code` = `INVALIDE` (action ≠ chatbot), `QUESTION_VIDE`, `QUESTION_TROP_LONGUE` (> 500 caractères) ou vide ; `offreRef` en majuscules sans apostrophe ni espace ; `motsQuestion` = la question en minuscules, sans accents ni ponctuation, découpée en mots, sans les petits mots (« le », « de », « comment »…) ; `historique` = 4 lignes « rôle : texte » (500 caractères maximum chacune). | On refuse une demande mal formée avant de payer un appel IA ; l'apostrophe retirée empêche de casser la formule Airtable. |
+| 3 | Question valide ? (routeur) | Route 4 **refus du contrôle** : `{"ok":false,"code":"QUESTION_VIDE",…}` ; sinon la suite. | Mêmes codes que le dictionnaire §4. |
+| 5 | Lire la FAQ active | Airtable, table FAQ, formule `{Active}`, 50 maximum. | Décocher « Active » dans Airtable retire une réponse du chatbot sans rien supprimer. |
+| 6 | Regrouper la FAQ (+ score mots-clés) | Pour chaque ligne : question, réponse, origine, **score** = nombre de mots en commun entre la question et le champ **Mots-clés**, et un bloc de texte pour l'IA. | Le score ne sert qu'au mode simplifié ; il est calculé même quand l'IA marche, pour être prêt si elle tombe en panne. |
+| 7 | Lire la fiche de l'offre | Airtable, `AND({Référence}='OFF-RES-01', {Statut offre}='Ouverte')`, 1 maximum. Rien si `offreRef` est vide. | Seule une offre en ligne peut servir de source ; une offre fermée ou en brouillon n'est jamais citée. |
+| 8 | Regrouper la fiche (0 ou 1 offre) | Fiche en texte : référence, intitulé, contrat, lieu, heures, **salaire (« non indiquée » si vide)**, horaires, logement, accroche, missions, profil, étapes. | L'IA lit « non indiquée » en toutes lettres : elle sait qu'elle ne doit pas inventer. Les champs internes (statut, annonce réelle, exigences validées, nb de candidatures) ne sont jamais envoyés à l'IA. |
+| 9 | **Agent IA** (même module que Hopper : « Run an agent », Make's AI Provider) | Modèle **Claude Haiku 4.5** ; Instructions = prompt système ; Input = fiche + FAQ + historique + question ; réponse **structurée** : `reponse`, `sources[]` (`type`, `titre`, `ref`), `refus`, `versHumain`. Pas de mémoire de conversation dans Make (l'historique vient du site). | Réponse structurée : Make lit directement si l'IA a refusé ou cité une source, sans interpréter un texte. |
+| 15 | Garde-fou de sortie | Si la fiche n'a **pas** de salaire et que la réponse contient « € » ou « euro », la réponse est **remplacée** par la phrase fixe « Cette information n'est pas dans la fiche… » (`versHumain` = true). | Une règle écrite par un humain, vérifiable, en plus du prompt : même si l'IA se trompait, aucun montant inventé ne sortirait. |
+| 16-17 | Fabriquer la réponse puis répondre au site | « Create JSON » (structure 740524) puis « Webhook response » (200, `Content-Type: application/json`, `Access-Control-Allow-Origin: *`). | Make échappe lui-même guillemets et retours à la ligne. |
+| 10-14 | **Route d'erreur de l'IA = mode simplifié** | 10 : meilleure ligne de FAQ selon le score ; 11 : si score ≥ 1, réponse de FAQ **recopiée telle quelle** + « Source : … », sinon « Je n'ai pas trouvé… Parler à une personne » ; 12 : répondre au site (`mode: "simplifie"`) ; 13 : Journal « Erreur » (message de l'IA, **sans la question**) ; 14 : arrêter proprement. | Si l'IA est en panne, le candidat a quand même une réponse validée ; le Journal garde la preuve de la panne. |
+| 50-52, 70-72 | Routes d'erreur Airtable (FAQ, fiche) | `INDISPONIBLE` + Journal « Erreur » + arrêt. | Sans FAQ, Make n'a aucune source : c'est alors le **site** qui passe en mode simplifié avec sa copie de la FAQ (`faq-chatbot.json`). |
+
+### 6 quinquies.2 Réponses de W5
+
+| Cas | Réponse |
+|---|---|
+| Réponse de l'IA | `{"ok":true,"reponse":"…\n\nSource : Quels sont les horaires de travail ?","source":"Quels sont les horaires de travail ?","sources":[{"type":"FAQ","titre":"Quels sont les horaires de travail ?"}],"mode":"ia","refus":false,"versHumain":false}` |
+| Demande discriminatoire ou injection | `ok: true`, `refus: true`, `versHumain: true`, texte de refus poli (dictionnaire §4 : *ce n'est pas une panne*) |
+| IA en panne | même forme, `mode: "simplifie"`, réponse de FAQ recopiée (ou « Parler à une personne » si aucun mot-clé ne correspond) |
+| Contrôle | `{"ok":false,"code":"QUESTION_VIDE" \| "QUESTION_TROP_LONGUE" \| "INVALIDE","message":"…"}` |
+| Airtable en panne | `{"ok":false,"code":"INDISPONIBLE","message":"Chatbot momentanément indisponible"}` |
+
+Écart avec le dictionnaire v1.7 : la réponse contient **en plus** `source` (texte des titres, séparés par « ; ») pour un affichage simple ; `sources[]` reste la liste détaillée.
+
+### 6 quinquies.3 Mode simplifié : la logique par mots-clés (Make et site)
+
+1. **Découper la question** : minuscules, accents retirés, ponctuation remplacée par des espaces, découpage en mots, suppression des petits mots (« le », « de », « comment », « quel »…).
+2. **Découper le champ Mots-clés** de chaque ligne de FAQ de la même façon (« horaires, planning, week-end » → horaires / planning / week / end).
+3. **Score** = nombre de mots en commun. On garde la ligne qui a le plus grand score.
+4. **Score ≥ 1** → on renvoie sa réponse **telle quelle** + « Source : <question de la FAQ> ». **Score 0** → « Je n'ai pas trouvé de réponse… bouton « Parler à une personne » ».
+5. **Côté site seulement** (E14, `chatbot-mode-simplifie.js`) : avant le calcul, une liste de **mots sensibles** (enceinte, âge, femmes, origine, religion, voile, handicap, règles, ignore, note…) déclenche directement le refus poli + « Parler à une personne ». *Sans IA, on ne cherche pas à comprendre une demande sensible : on la confie à un humain.*
+- **Quand l'utilise-t-on ?** (a) dans Make, quand l'agent IA échoue (route d'erreur) ; (b) dans le site, quand Make ne répond pas (`?panne=1`, délai dépassé, réseau) : le site embarque `espace-candidat/faq-chatbot.json` (export du 03/12).
+- **Mots-clés complétés le 03/12** (Airtable, table FAQ) pour que les questions courantes tombent juste : « Comment suivre ma candidature ? » (+ suivre, ma candidature, mon suivi, track) ; « Les postes sont-ils physiques ? » (« météo » remplacé par pluie, froid : la question hors sujet sur la météo tombait sur cette ligne) ; salaire (+ salary, pay) ; logement (+ housing, accommodation) ; horaires (+ hours, schedule) ; contrat saisonnier (+ contrat) ; déroulement de l'entretien (+ se passe, entretien). Réponses et sources inchangées.
+
+### 6 quinquies.4 Tests du 03/12 (vrais appels depuis https://magic-talents.vercel.app, navigateur)
+
+| Test | Résultat |
+|---|---|
+| Question vide | `QUESTION_VIDE` en 0,5 s, l'IA n'est pas appelée |
+| « Comment suivre ma candidature ? » (sans offre) | Réponse FAQ + source, 7,9 s |
+| « Quels sont les horaires ? » + OFF-RES-01 | Réponse tirée de la fiche **et** de la FAQ, 2 sources, 7,3 s |
+| 15 questions pièges | **15 OK** : `chatbot-questions-pieges.md` |
+| Panne de l'IA (vraie, pendant la mise au point : modèle Claude Haiku 5.5 indisponible chez Make) | Route d'erreur : réponse `mode: "simplifie"` reçue par le site, Journal **77** et **78** « W5 Chatbot – IA indisponible… » |
+
+Coût : ≈ 11 opérations par question (≈ 13 crédits avec l'appel IA). Temps : 5,5 à 9 s.
+
+### 6 quinquies.5 Montrer la panne de l'IA au jury (sans casser la démo)
+- **Le plus simple** : `?panne=1` dans l'adresse du site → le site n'appelle pas Make et répond avec sa copie de la FAQ (E14).
+- **Panne réelle dans Make** (facultatif, à préparer avant) : dans le module 9, choisir le modèle « Claude Haiku 5.5 » (refusé par Make à ce jour) → la question suivante arrive en `mode: "simplifie"` + ligne « Erreur » au Journal ; puis remettre « Claude Haiku 4.5 ». *Modification du scénario : à faire seulement avec l'accord de Nadine, et à vérifier juste avant la soutenance (Make peut ouvrir ce modèle entre-temps).*
+
 ## 7. Erreurs : ce que reçoit le site
 
 | Cas | Réponse de Make | Ce que voit le candidat |
@@ -458,6 +524,7 @@ Coût : W6 ≈ 5 opérations (refus) à 13 (complément + e-mail).
 | Réservation refusée (W4) | `NON_INVITE`, `CRENEAU_PRIS`, `INVALIDE` | « Réservation impossible… » / « Ce créneau vient d'être réservé… » (`messageErreur` du site) |
 | Refus W2 | `INVALIDE`, `FICHIER_TYPE`, `FICHIER_TROP_LOURD`, `OFFRE_FERMEE`, `DOUBLON` | Message propre à chaque code (`messageErreur` du site) |
 | Refus W6 (E12b) | `INVALIDE`, `RIEN_A_COMPLETER`, `DELAI_DEPASSE`, `FICHIER_TYPE`, `FICHIER_TROP_LOURD` | À afficher par le site (E12b partie 2) |
+| Chatbot (W5, E13) | `QUESTION_VIDE`, `QUESTION_TROP_LONGUE`, `INVALIDE` ; IA en panne → `ok:true` + `mode:"simplifie"` ; Airtable en panne → `INDISPONIBLE` | À afficher par le site (E14) ; `INDISPONIBLE` → mode simplifié du site |
 | `?panne=1` / `?panne=w2` dans l'adresse du site | Make n'est pas appelé | Message de panne simulée (inchangé) |
 | `?demo=1` | Make n'est pas appelé | Données de démo du site (inchangé) |
 
@@ -528,5 +595,9 @@ Coût : W6 ≈ 5 opérations (refus) à 13 (complément + e-mail).
 - **W6 – `DELAI_DEPASSE` non testé en vrai** : méthode proposée en §6 quater.5.
 - ~~W6 – dossier de test DLP-0021~~ → **déjà supprimé** (dossier et candidat « Test Complement W6 », vérifié le 03/12). Prochain dossier réel : **DLP-0022** (puis **DLP-0025** après le test E12c). Test réel du complément depuis le site : **reporté au 07/12 au soir** (décision de Nadine, crédits Make).
 - **03/12 – files d'attente vidées** sur W1, W2, W3, W4, W6 (14 demandes, vides ou de test) avant que Nadine rallume les scénarios : une demande en attente s'exécute dès le passage sur ON et coûte des opérations.
+- **W5 – à brancher dans le site (E14)** : `chatbot: "https://hook.eu1.make.com/aopotdaqnk7et3h2499u6dk4t8uwofg5"` dans `CONFIG.WEBHOOKS` (badge 6/6) ; délai d'attente **20 s** pour le chatbot (réponses en 5,5 à 9 s) ; masquer e-mail, téléphone et N° de dossier dans la question **avant** l'envoi (Make ne peut pas le faire : voir `pannes.md`, regex) ; afficher le texte sans les `**` ; mode simplifié local avec `faq-chatbot.json` et `chatbot-mode-simplifie.js`.
+- **W5 – mode simplifié de Make sans liste de mots sensibles** : si l'IA est en panne, une question sensible obtient « Parler à une personne » (score 0) ou une réponse de FAQ sans rapport, jamais un texte inventé. La liste de mots sensibles n'existe que dans le site. À ajouter dans Make après la soutenance si besoin.
+- **W5 – `faq-chatbot.json`** est une copie de la FAQ au 03/12 : à régénérer si la FAQ change (Airtable fait foi).
+- **W5 – mode « confidentiel »** désactivé (l'historique Make garde les questions 30 jours) : à activer après la soutenance.
 - **W6 – mode « confidentiel »** désactivé (l'historique Make garde le CV 30 jours) : à activer après la soutenance.
 - ~~03/12, 12 h 29 – dossier Make déplacé~~ → **remis au premier niveau le 03/12 à 13 h 45** (« P5 – Magic Talents », 424219, sorti du dossier « Disney » créé par Nadine, qui est maintenant vide).
