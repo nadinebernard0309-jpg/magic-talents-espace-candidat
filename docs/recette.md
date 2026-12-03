@@ -73,5 +73,7 @@ On note ce qui a marché, les temps mesurés et ce qui a coincé. Les pannes von
 
 - E-mails : accusé de réception de DLP-0020 et les 4 e-mails « [Démo] » **reçus et conformes** ✓
 - `git pull` sur l'ordinateur : copie locale à jour (cd81d81) ✓
-- Vrai clic **CV LU** sur DLP-0007 dans l'Interface : statut changé, S5 lancé (Journal 58 « CV lu » + 59 e-mail) ✓. **INVITER** n'apparaît pas au Journal : le statut est resté « CV en cours d'étude » (clic non confirmé ?). À rejouer sur DLP-0005, qui est le dossier prévu pour l'invitation.
-- DLP-0007 remis ensuite en « Dossier reçu » (Statut + Dernier statut notifié).
+- Vrai clic **CV LU** sur DLP-0007 dans l'Interface : statut changé, S5 lancé (Journal 58 « CV lu » + 59 e-mail) ✓.
+- Puis, après une remise en état à 7 h 40 : vrai clic **INVITER** sur DLP-0007 (7 h 41, Journal 60 + e-mail 61), réservation du 11/12/2026 à 10:00 – Visio dans Mon suivi (7 h 42, Journal 62 « Créneau réservé », Acteur Candidat), e-mails candidat et recruteur (63, 64). **Reçus et conformes** d'après Nadine ✓. Invitation → réservation : environ **1 min** à vitesse humaine.
+- À savoir : l'invitation est partie de « Dossier reçu » (sans passer par « CV LU »), car les 4 boutons sont toujours visibles (méthode B, la visibilité est payante). La confirmation et la colonne « Action attendue » guident le recruteur, mais ne bloquent pas.
+- Remise en état : DLP-0007 « Dossier reçu » (Statut + Dernier statut notifié), entretien n° 6 passé en « Annulé » (créneau du 11/12 à 10:00 redevenu Libre).
