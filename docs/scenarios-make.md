@@ -1,6 +1,6 @@
 # Scénarios Make – Magic Talents (Projet 5)
 
-Version 6 – 03/12/2026 (E12 : compteur d'essais TROP_ESSAIS dans W3 et W4). Version 5 – 02/12/2026 (E10 : W4 Réservation). Version 4 – 02/12/2026 (E09 : S5 Statuts, e-mails après un clic recruteur). Version 3 – 02/12/2026 (E07 : S6 Purge RGPD). Version 2 – 02/12/2026 (E05 : W2 Candidature). Version 1 – 02/12/2026 (E04 : W1 Offres et W3 Suivi). Référence du contrat : `dictionnaire-donnees.md` §4 et §5.
+Version 7 – 03/12/2026 (E12b : W6 Complément). Version 6 – 03/12/2026 (E12 : compteur d'essais TROP_ESSAIS dans W3 et W4). Version 5 – 02/12/2026 (E10 : W4 Réservation). Version 4 – 02/12/2026 (E09 : S5 Statuts, e-mails après un clic recruteur). Version 3 – 02/12/2026 (E07 : S6 Purge RGPD). Version 2 – 02/12/2026 (E05 : W2 Candidature). Version 1 – 02/12/2026 (E04 : W1 Offres et W3 Suivi). Référence du contrat : `dictionnaire-donnees.md` §4 et §5.
 Le site ne parle **qu'à Make** ; Make est le seul à lire et écrire dans Airtable (`appCTd4S5kavBeZUu`). Aucune clé dans le site.
 
 ## 1. Où sont les choses dans Make
@@ -12,17 +12,18 @@ Le site ne parle **qu'à Make** ; Make est le seul à lire et écrire dans Airta
 | Connexion Airtable | « P5 – Airtable (base Projet 5 seulement) » **13574773**, créée par Nadine le 02/12 | Elle ne voit **que** la base Projet 5 (vérifié : 1 seule base visible) et n'a que les droits utiles. *Phrase jury : « même détourné, Make n'aurait accès à aucune autre base ».* |
 | Connexion Gmail | « Nadine's Gmail connection » **12778212** (boîte Gmail de Nadine), réautorisée par Nadine le 02/12 avec **toutes** les autorisations Gmail | Celle des projets précédents ; une seule connexion d'envoi pour tout le projet (W2, puis E09). |
 | Structures de données | « P5 – W1 offre (une offre) » (736359) · « P5 – W3 réponse suivi » (736370) | Make fabrique le JSON lui-même : les guillemets et retours à la ligne des textes Airtable sont échappés sans risque. |
-| Magasin de données (E12) | « P5 – Essais suivi » **282631** (structure « P5 – Essais suivi (compteur d'échecs) » 739830, 1 Mo) | Compte les échecs de W3 et W4 par N° et par empreinte d'e-mail, à l'heure : 5 échecs → `TROP_ESSAIS`. À vider à la main avant la démo si on a fait des essais. |
+| Magasin de données (E12) | « P5 – Essais suivi » **282631** (structure « P5 – Essais suivi (compteur d'échecs) » 739830, 1 Mo) | Compte les échecs de W3, W4 et W6 par N° et par empreinte d'e-mail, à l'heure : 5 échecs → `TROP_ESSAIS`. À vider à la main avant la démo si on a fait des essais. |
 | Scénario à la demande | « P5 – S5 Statuts (e-mails après un clic recruteur) » (8939862), **actif, planification « à la demande »** : il ne tourne que par « Exécuter une fois » | Le clic du recruteur est montré en direct, sans attendre une minute ni payer des passages à vide. |
 | Scénarios planifiés | « P5 – S6 Purge RGPD » (8928908), chaque jour à 03 h 17, **désactivé jusqu'après la soutenance** | Pas de webhook : personne de l'extérieur ne peut déclencher une suppression. |
-| Webhooks | « P5 – W1 Offres » (4214157) · « P5 – W2 Candidature » (4217491) · « P5 – W3 Suivi » (4214158) · « P5 – W4 Réservation » (4221796) | Un webhook par service, comme dans le contrat : une panne sur l'un ne bloque pas l'autre. |
+| Webhooks | « P5 – W1 Offres » (4214157) · « P5 – W2 Candidature » (4217491) · « P5 – W3 Suivi » (4214158) · « P5 – W4 Réservation » (4221796) · « P5 – W6 Complément » (4225592) | Un webhook par service, comme dans le contrat : une panne sur l'un ne bloque pas l'autre. |
 
 **URLs à coller dans `CONFIG.WEBHOOKS` (E06)** :
 ```js
 offres:      "https://hook.eu1.make.com/u2bpq66n0dg8zcwfblb4ihxrn0f3tm54",  // W1
 candidature: "https://hook.eu1.make.com/7gx3whboouw75ywrersihn4pej7luwto",  // W2
 suivi:       "https://hook.eu1.make.com/6q8oovjk1dvkfitgc5eqqywrgdiuw1wp",  // W3
-reservation: "https://hook.eu1.make.com/2acjg5x2i7vdujtjcfaa8qbls575eadl",  // W4 (E10, à coller dans le site en E10 partie 2)
+reservation: "https://hook.eu1.make.com/2acjg5x2i7vdujtjcfaa8qbls575eadl",  // W4 (E10)
+complement:  "https://hook.eu1.make.com/igwapa86gdpdkufem877b6awfwjht005",  // W6 (E12b, à coller dans le site en E12b partie 2)
 ```
 
 ## 2. Plan Make et conséquences pour la démo
@@ -338,16 +339,86 @@ Adresses fictives (`example.com`) → boîte de test, objet préfixé « [Démo]
 
 **Pour la démo (scénario B)** : après INVITER sur DLP-0005 (+ S5), Inès ouvre « Mon suivi » et choisit un créneau → W4. **Avant chaque répétition**, demander à Claude de remettre DLP-0002 / DLP-0005 en état (statut **et** Dernier statut notifié) et de supprimer l'entretien de test pour libérer le créneau.
 
+## 6 quater. W6 « P5 – W6 Complément » (scénario 8952309) — E12b
+
+- **Déclencheur** : webhook « P5 – W6 Complément » (4225592), immédiat. Le site envoie `{"action":"complement","numeroDossier":"DLP-0021","email":"…","cv":{nom,type,taille,contenu}}` (CV au même format que W2 : PDF en base64).
+- **URL** : `https://hook.eu1.make.com/igwapa86gdpdkufem877b6awfwjht005`
+- **Rôle** : un dossier « Incomplet » (CV manquant) peut recevoir son CV dans les 8 jours. Make le dépose, recalcule **une seule fois** la présélection et le score, et le dossier entre dans la file « À traiter ».
+- **Principe** : comme W2 et W4, Make **ne croit pas le site** : il relit le dossier dans Airtable et refait tous les contrôles avant d'écrire.
+
+### 6 quater.1 Modules
+
+| N° | Module (nom affiché dans Make) | Ce qu'il fait | Pourquoi (phrase pour le jury) |
+|---|---|---|---|
+| 1 | Réception du complément envoyé par le site (W6) | Webhook. | Un webhook par service. |
+| 2 | Nettoyer la demande et contrôler les champs | N° en majuscules, e-mail en minuscules, apostrophes retirées ; `champsOk` (action = `complement`, N° rempli, e-mail avec « @ » et « . », CV présent) ; `cvPdf` (type `application/pdf` **et** contenu qui commence par `JVBERi`) ; `cvTailleOk` (≤ 2 796 204 caractères = 2 Mo) ; clés du compteur `cleN` / `cleE` (mêmes que W3 et W4) ; boîte de test. | Mêmes règles que W2 : un seul contrôle du fichier pour tout le projet. |
+| 3 → 4 | Champs complets ? → **INVALIDE** | Champ manquant ou mal formé. | Rien n'est lu dans Airtable pour une demande mal formée. |
+| 5-6 | Compteur : échecs de ce N° / de cet e-mail dans l'heure | Data store « P5 – Essais suivi » (282631), **partagé avec W3 et W4**. En cas de panne du compteur : on laisse chercher. | On ne peut pas contourner la limite de « Mon suivi » en passant par le complément. |
+| 7 → 8 | Trop d'essais ? → **TROP_ESSAIS** | 5 échecs ou plus dans l'heure (N° ou e-mail). Airtable n'est pas interrogé. | Protège contre celui qui essaie des numéros au hasard. |
+| 9-10 | Chercher le dossier (N° dossier ET e-mail) + Regrouper (0 ou 1) | Même formule que W3. Garde présélection, date limite, statut, prénom, intitulé, e-mail. | Il faut les deux : un N° seul ne suffit pas pour déposer un fichier dans le dossier de quelqu'un. |
+| 11 | Décider : refus (avec son code) ou dépôt du CV | Un seul code, dans cet ordre : `INTROUVABLE` → `RIEN_A_COMPLETER` (présélection ≠ « Incomplet ») → `DELAI_DEPASSE` (« Date limite de complément » passée) → `FICHIER_TYPE` → `FICHIER_TROP_LOURD` → vide. Calcule aussi `demo` (adresse en `@example.com`) et le destinataire de l'e-mail. | Une seule décision, lisible en une ligne ; le premier problème trouvé est celui qu'on annonce. |
+| 12 | Contrôles : une route par issue (routeur) | Route **INTROUVABLE** (13) puis 14-15 *Compteur : +1 échec* ; route **autres refus** (16) ; route **tout est bon** (17 à 23). | Seul « introuvable » compte comme un essai raté : un fichier refusé n'est pas une tentative de deviner un dossier. |
+| 17 | 1) Déposer le CV dans le dossier (CV_DLP-XXXX.pdf) | « Upload an attachment » avec `toBinary(contenu; base64)`, **même méthode que W2**. | Nom du fichier sans nom ni prénom. |
+| 18 | 2) Relire le dossier | Lit les formules « (règles) » **après** le dépôt du CV. | Sinon la formule verrait encore « CV manquant ». |
+| 19 | 3) Recopier UNE fois présélection, motif, score et détail | Présélection (règles) → Présélection, Motif (règles) → Motif de présélection, Score (règles) → Score, Détail du score (règles) → Détail du score. **Le statut ne change pas** (il reste « Dossier reçu »). | Seule exception à la règle des valeurs figées : le dossier n'était pas complet. Une 2ᵉ demande reçoit `RIEN_A_COMPLETER`, donc la recopie ne peut pas se refaire. |
+| 20 | 4) Répondre au site | `{"ok":true,"numeroDossier":"DLP-0021","statut":"Dossier reçu"}` | Le candidat a sa réponse dès que le dossier est complet ; Journal et e-mail viennent après. |
+| 21 | 5) Journal « Présélection calculée » | Acteur « Make (automatique) », lien au dossier, Détail : « DLP-0021 – complément reçu (CV déposé par le candidat) – Prioritaire – 10/10 : … » + motif. | Le recruteur voit dans l'historique que le dossier a été complété et recalculé. |
+| 22 | 6) E-mail au candidat « votre dossier est complet » | Gmail (12778212). Objet « Magic Talents – Votre dossier DLP-XXXX est complet ». « Nous avons bien reçu votre CV… complet » · « Une personne de l'équipe va l'étudier » · « Aucune étape d'entretien n'est programmée à ce stade. » · lien `https://magic-talents.vercel.app/#/suivi?n=DLP-XXXX` · bandeau fictif. Adresse `@example.com` → **boîte de test**, objet préfixé « [Démo] » et avertissement avec l'adresse du dossier (comme S5 et W4). | Même boîte, même règle de démo que les autres e-mails. |
+| 23 | 7) Journal « E-mail envoyé » | Objet + « boîte de test » ou « envoyé au candidat ». Aucune adresse écrite au Journal. | Minimisation. |
+
+### 6 quater.2 Réponses de W6
+
+| Cas | Réponse |
+|---|---|
+| Complément accepté | `{"ok":true,"numeroDossier":"DLP-0021","statut":"Dossier reçu"}` |
+| Refus | `{"ok":false,"code":"INVALIDE" \| "TROP_ESSAIS" \| "INTROUVABLE" \| "RIEN_A_COMPLETER" \| "DELAI_DEPASSE" \| "FICHIER_TYPE" \| "FICHIER_TROP_LOURD","message":"…"}` |
+| Panne | `{"ok":false,"code":"INDISPONIBLE","message":"Complément momentanément impossible"}` |
+
+### 6 quater.3 Pannes prévues (routes d'erreur)
+
+| Où | Ce qui se passe | Ce que voit le candidat |
+|---|---|---|
+| Recherche du dossier (9) | `INDISPONIBLE` + Journal « Erreur ». Rien n'est écrit. | « Service momentanément indisponible… » |
+| Dépôt du CV (17) | `INDISPONIBLE` + Journal « Erreur » relié au dossier (« le dossier reste Incomplet : le candidat peut réessayer »). | Même message ; il peut réessayer. |
+| Relecture (18) ou recopie (19) | `INDISPONIBLE` + Journal « Erreur » relié au dossier : « CV déposé mais présélection à recopier à la main ». | Même message. **Limite assumée** : s'il réessaie avant la correction, un 2ᵉ CV peut s'ajouter (le dossier est encore marqué Incomplet). |
+| Journal (21, 23) | Ignoré : la réponse est partie. | Rien. |
+| E-mail (22) | Journal « Erreur … À renvoyer à la main ; le dossier est bien complet ». | Son dossier est complet à l'écran et dans « Mon suivi ». |
+
+### 6 quater.4 Tests du 03/12 (vrais appels depuis https://magic-talents.vercel.app, navigateur)
+
+| Test | Envoi | Réponse |
+|---|---|---|
+| Préparation | W2 sans CV : OFF-HOT-01, « Test Complement W6 », `test.w6@example.com` | `{"ok":true,"numeroDossier":"DLP-0021","piecesManquantes":["CV"]}` (3,8 s) ; Journal 68 « Candidature reçue », 69 « Présélection calculée » (Incomplet) |
+| Mauvais e-mail | DLP-0021 + `autre@example.com` + PDF | `INTROUVABLE` (1,6 s) ; compteur +1 |
+| Fichier non PDF | `dlp-0021` en minuscules + e-mail avec majuscules et espace + « CV » Word | `FICHIER_TYPE` (0,8 s) : N° et e-mail bien normalisés |
+| CV absent | DLP-0021 sans `cv` | `INVALIDE` (0,5 s) |
+| Dossier déjà complet | DLP-0002 (Karim) + PDF | `RIEN_A_COMPLETER` (1,0 s) ; **rien écrit**, DLP-0002 non modifié |
+| **Complément réussi** | DLP-0021 + `test.w6@example.com` + petit PDF | `{"ok":true,"numeroDossier":"DLP-0021","statut":"Dossier reçu"}` en **3,3 s** |
+| — Airtable après | | `CV_DLP-0021.pdf` déposé ; Présélection **Prioritaire**, Score **10**, Détail « 10/10 : toutes les exigences déclarées remplies », Motif « Toutes les exigences… » ; Statut toujours « Dossier reçu » ; Action attendue « → Lire le CV puis cliquer CV LU » (entre dans la file) ; Journal **70** « Présélection calculée » et **71** « E-mail envoyé » (« [Démo] … DLP-0021 est complet », boîte de test) |
+| Deuxième envoi | même demande | `RIEN_A_COMPLETER` (0,9 s) : pas de 2ᵉ CV, pas de 2ᵉ recalcul |
+| W3 après complément | DLP-0021 | étape 1, `piecesManquantes: []` |
+| `DELAI_DEPASSE` | | **Non testé en vrai** : aucun dossier Incomplet n'a sa date limite passée (DLP-0001 : 08/12 à 14 h 35, à ne pas toucher). Voir 6 quater.5. |
+
+Coût : W6 ≈ 5 opérations (refus) à 13 (complément + e-mail).
+
+### 6 quater.5 Comment tester `DELAI_DEPASSE` sans toucher à DLP-0001
+
+- **Option A (proposée, rien n'est modifié dans Airtable)** : sur un dossier Incomplet de test, remplacer un instant `now` par `addDays(now; 9)` dans la variable `code` du module 11 (« on fait comme si on était 9 jours plus tard »), envoyer un complément → `DELAI_DEPASSE`, puis remettre `now`. À faire avec l'accord de Nadine (modification temporaire du scénario).
+- **Option B (preuve naturelle)** : le 08/12 **après 14 h 35**, envoyer un complément pour DLP-0001 (adresse de Léa) : W6 répond `DELAI_DEPASSE` **sans rien écrire** (le refus est décidé avant le dépôt). DLP-0001 n'est donc pas modifié. Attention : si la soutenance a lieu avant 14 h 35, la limite n'est pas encore passée.
+
+**Pour la démo** : le dossier Incomplet créé le 07/12 au soir (W2 sans CV) → « Mon suivi » → ajouter le CV → frise inchangée, plus de « Il manque : CV » → Interface recruteur : le dossier apparaît dans « À traiter » avec son score → Journal « Présélection calculée » + « E-mail envoyé ».
+
 ## 7. Erreurs : ce que reçoit le site
 
 | Cas | Réponse de Make | Ce que voit le candidat |
 |---|---|---|
 | Airtable ne répond pas, vue ou champ renommé | `{ok:false, code:"INDISPONIBLE"}` + ligne « Erreur » au Journal | « Service momentanément indisponible… » |
 | Scénario désactivé, invalide ou **connexion expirée** | HTTP 500 « Scenario failed to initialize » | Même message (le site traduit tout statut ≠ 200) |
-| N° ou e-mail faux (W3, W4) | `{ok:false, code:"INTROUVABLE"}` | « Dossier introuvable – vérifiez les deux informations » |
-| Trop d'essais ratés (W3, W4 : 5 échecs dans l'heure, par N° ou par e-mail – E12) | `{ok:false, code:"TROP_ESSAIS"}` | « Trop d'essais… Réessayez dans une heure » + bouton bloqué 1 min |
+| N° ou e-mail faux (W3, W4, W6) | `{ok:false, code:"INTROUVABLE"}` | « Dossier introuvable – vérifiez les deux informations » |
+| Trop d'essais ratés (W3, W4, W6 : 5 échecs dans l'heure, par N° ou par e-mail – E12) | `{ok:false, code:"TROP_ESSAIS"}` | « Trop d'essais… Réessayez dans une heure » + bouton bloqué 1 min |
 | Réservation refusée (W4) | `NON_INVITE`, `CRENEAU_PRIS`, `INVALIDE` | « Réservation impossible… » / « Ce créneau vient d'être réservé… » (`messageErreur` du site) |
 | Refus W2 | `INVALIDE`, `FICHIER_TYPE`, `FICHIER_TROP_LOURD`, `OFFRE_FERMEE`, `DOUBLON` | Message propre à chaque code (`messageErreur` du site) |
+| Refus W6 (E12b) | `INVALIDE`, `RIEN_A_COMPLETER`, `DELAI_DEPASSE`, `FICHIER_TYPE`, `FICHIER_TROP_LOURD` | À afficher par le site (E12b partie 2) |
 | `?panne=1` / `?panne=w2` dans l'adresse du site | Make n'est pas appelé | Message de panne simulée (inchangé) |
 | `?demo=1` | Make n'est pas appelé | Données de démo du site (inchangé) |
 
@@ -401,7 +472,7 @@ Adresses fictives (`example.com`) → boîte de test, objet préfixé « [Démo]
 - ~~E06 : coller les URLs~~ → **fait en E06 (02/12)** : W1, W2, W3 branchés dans `CONFIG.WEBHOOKS` ; W4 reste vide (**W4 existe depuis E10 : URL à coller en E10 partie 2**). Tant que W4 n'existe pas, « Réserver ce créneau » affiche « La réservation en ligne n'est pas encore ouverte » (code site `RESERVATION_FERMEE`) au lieu d'une fausse réservation de démo.
 - **S6 – mode « confidentiel »** : désactivé pour garder la preuve du test. L'historique Make garde 30 jours les données lues avant suppression (nom, e-mail) : **à activer après la soutenance**, sinon la purge laisse une copie dans Make pendant un mois.
 - **S6 – activer la planification après la soutenance** (interrupteur ON dans Make) ; d'ici là, purge seulement par « Exécuter une fois ».
-- **S6 – règle des 8 jours (dossiers Incomplets) pas encore dans S6** : prévue dans `etape1-base-airtable.md` (vue « Complément expiré », lendemain de la date limite). À ajouter avec W6 ; attention : DLP-0001 (limite 08/12, 14 h 35) ne doit pas être supprimé avant la démo.
+- **S6 – règle des 8 jours (dossiers Incomplets) pas encore dans S6** : prévue dans `etape1-base-airtable.md` (vue « Complément expiré », lendemain de la date limite). **W6 existe depuis le 03/12 (E12b)** ; la purge des 8 jours est la tâche **E12c** ; attention : DLP-0001 (limite 08/12, 14 h 35) ne doit pas être supprimé avant la démo.
 - **S6 – garde-fou n° 1 non provoqué en vrai** : il faudrait fausser la vue, ce qui met les données de démo en danger. Preuve donnée par l'historique d'exécution (module 3 : `plusDe12Mois = true` pour le 15/10/2025) et par la formule. Test possible après la soutenance sur une copie de la base.
 - **S6 – corbeille Airtable** : une ligne supprimée peut rester restaurable quelque temps dans Airtable (selon l'offre) ; à vérifier et à dire honnêtement au jury si la question vient.
 - ~~S5 – Retenu et Non retenu non testés~~ → **testés le 02/12** (§6 bis.6).
@@ -411,3 +482,7 @@ Adresses fictives (`example.com`) → boîte de test, objet préfixé « [Démo]
 - **W4 – `TROP_ESSAIS`** (5 essais par heure, par N° et par e-mail) : **fait le 03/12**, même Data store et mêmes clés que W3. Réservation réussie rejouée le 03/12 sur DLP-0002, puis remise en état (`securite.md` §4).
 - **W4 – mode « confidentiel »** désactivé : à activer après la soutenance.
 - **S5 – mode « confidentiel »** désactivé (l'historique Make montre e-mail et prénom 30 jours) : à activer après la soutenance.
+- **W6 – à brancher dans le site (E12b partie 2)** : `complement` dans `CONFIG.WEBHOOKS`, encadré de complément dans « Mon suivi ». **W3 ne renvoie pas encore la date limite** : modification proposée en E12b, non faite (voir compte rendu E12b).
+- **W6 – `DELAI_DEPASSE` non testé en vrai** : méthode proposée en §6 quater.5.
+- **W6 – dossier de test DLP-0021** (« Test Complement W6 », `test.w6@example.com`) : à supprimer avec l'accord de Nadine. Prochain dossier réel : **DLP-0022**.
+- **W6 – mode « confidentiel »** désactivé (l'historique Make garde le CV 30 jours) : à activer après la soutenance.
