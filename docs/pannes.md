@@ -168,3 +168,8 @@ Chaque panne rencontrée : symptôme → diagnostic → correction. Sert pour la
 - **Diagnostic, dans l'ordre** : 1) un autre dossier l'a vraiment réservé entre l'affichage et le clic (Créneaux : « Réservé ») ; 2) l'heure du créneau est passée (« Passé ») ; 3) le créneau n'appartient pas à l'offre du dossier ; 4) deux réservations au même moment : W4 a retiré la sienne (garde-fou).
 - **Correction** : aucune côté outil ; le site recharge la liste et le candidat choisit un autre créneau. Pour la démo, libérer le créneau en supprimant l'entretien de test.
 - **Phrase pour le jury** : « Make ne croit pas la liste affichée : il relit le créneau au moment du clic. »
+
+## 03/12 (E10 partie 2) – Recette en réel : aucune panne de l'outil
+- **Constat** : scénario A (W1, W2, W3) et scénario B (CV lu, invitation, S5, W4) réussis du premier coup après le branchement de W4 (détail et temps : `recette.md`).
+- **À savoir (pas une panne)** : un nom contenant un chiffre (« Recette E10 ») est refusé à l'étape 1 du formulaire : « Lettres, espaces, apostrophes et tirets uniquement. » C'est la règle voulue. Si un membre du jury teste avec un pseudo, lui dire de taper un vrai nom.
+- **Remise en état** : l'entretien de test a été passé en « Annulé » au lieu d'être supprimé : le créneau redevient « Libre » tout de suite (seuls les entretiens « Confirmé » bloquent un créneau), et rien d'irréversible n'est fait.
