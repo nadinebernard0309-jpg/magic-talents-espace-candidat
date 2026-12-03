@@ -14,7 +14,7 @@ On note ce qui a marché, les temps mesurés et ce qui a coincé. Les pannes von
 | Étape | Résultat | Temps |
 |---|---|---|
 | Offre « Employé(e) de service – Hôtellerie » (W1) | Offre affichée | 0,6 s |
-| Formulaire en 3 étapes : Test Recette, `nadinebernard0309+e10@gmail.com`, Meaux, semaine seulement, CV PDF | Passage d'une étape à l'autre sans perte | – |
+| Formulaire en 3 étapes : Test Recette, boîte de test de Nadine (alias « +e10 »), Meaux, semaine seulement, CV PDF | Passage d'une étape à l'autre sans perte | – |
 | Envoi (W2) | **DLP-0020** affiché à l'écran | **4,5 s** |
 | Airtable | Dossier « Dossier reçu », CV déposé, présélection **« À vérifier – 6/10 : week-ends non cochés »** (le filtre signale, il ne refuse pas) | – |
 | Journal | 48 « Candidature reçue », 49 « Présélection calculée », 50 « E-mail envoyé » (« Candidature DLP-0020 bien reçue ») | – |
@@ -65,7 +65,7 @@ On note ce qui a marché, les temps mesurés et ce qui a coincé. Les pannes von
 
 ### À vérifier par Nadine
 
-1. Boîte `nadinebernard0309@gmail.com` : l'accusé de réception de DLP-0020 (adresse `+e10`) et les 4 e-mails « [Démo] » (CV lu, invitation, entretien confirmé, nouveau rendez-vous).
+1. Boîte Gmail de Nadine : l'accusé de réception de DLP-0020 (adresse `+e10`) et les 4 e-mails « [Démo] » (CV lu, invitation, entretien confirmé, nouveau rendez-vous).
 2. Dans l'Interface recruteur : un vrai clic sur **CV LU** puis **INVITER** (avec la confirmation), pour chronométrer le scénario B à vitesse humaine.
 3. Sur téléphone : https://magic-talents.vercel.app affiche « Connecté à Make · 4/4 ».
 

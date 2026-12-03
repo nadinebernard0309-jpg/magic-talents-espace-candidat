@@ -13,7 +13,7 @@ Liens : droits par rôle → `dictionnaire-donnees.md` §3 · scénarios → `sc
 |---|---|---|
 | Clés et jetons : Airtable (`pat…`, `key…`), OpenAI/Anthropic (`sk-…`), Google (`AIza…`), GitHub (`ghp_…`), Slack, Vercel, « Bearer », clés privées, `api_key=`, `password=`, `token=` | Les 12 fichiers suivis **et les 36 commits** de l'historique (`git log --all -p`) | **Aucun** |
 | Fichiers dangereux ayant existé un jour (`.env`, `credentials.json`…) | Liste de tous les fichiers de l'historique | Aucun : seulement `index.html`, les `docs/*.md`, `README.md`, `CLAUDE.md`, `.gitignore` |
-| Données personnelles | Historique complet | Candidats et recruteurs = **fictifs** (`@example.com`, `@recrutement-demo.example.com`). Seule donnée réelle : **l'adresse Gmail de Nadine** (et ses alias `+p5test`, `+e09`, `+e10`) dans `CLAUDE.md`, `README.md`, `recette.md`, `scenarios-make.md` → voir §7 « Point ouvert » |
+| Données personnelles | Historique complet | Candidats et recruteurs = **fictifs** (`@example.com`, `@recrutement-demo.example.com`). Seule donnée réelle : **l'adresse Gmail de Nadine** (et ses alias `+p5test`, `+e09`, `+e10`) dans `CLAUDE.md`, `recette.md`, `scenarios-make.md` → retirée des versions actuelles le 03/12, voir §7 |
 | Identifiants techniques (base `app…`, lignes `rec…`, n° de scénarios et de connexions Make) | Docs et code | Présents, **sans risque** : ce sont des numéros d'adresse, inutilisables sans être connecté au compte Airtable ou Make de Nadine |
 
 **Pourquoi c'est sûr** : le site n'a besoin d'aucune clé, puisqu'il ne parle qu'à Make ; la clé Airtable a été créée **dans** Make (connexion « P5 – Airtable », limitée à la seule base Projet 5) et n'a jamais été copiée ailleurs.
@@ -56,9 +56,33 @@ Liens : droits par rôle → `dictionnaire-donnees.md` §3 · scénarios → `sc
 - *Si Make répond `TROP_ESSAIS`* : le site affiche « Trop d'essais – réessayez dans une heure » et bloque aussi son bouton 1 minute.
 - Fonctionne aussi en démo (`?demo=1`) pour le montrer au jury ; avec `?panne=1`, rien n'est compté.
 
-**Côté Make (à faire, prompt donné à Nadine le 03/12)** : un magasin de données « P5 – Essais suivi » compte les échecs par **N° de dossier** et par **e-mail** (l'e-mail est enregistré sous forme d'empreinte SHA-256, jamais en clair) ; à **5 échecs en moins d'une heure**, W3 et W4 répondent `{ok:false, code:"TROP_ESSAIS"}` sans même interroger Airtable ; un succès efface le compteur.
+**Côté Make (fait le 03/12, W3 et W4)** : un magasin de données **« P5 – Essais suivi »** (id 282631, structure 739830, 1 Mo) compte les échecs par **N° de dossier** et par **e-mail**. L'e-mail n'y est enregistré que sous forme d'empreinte SHA-256, jamais en clair. Clés : `N:DLP-0002:2026120309` et `E:<empreinte>:2026120309`, où la fin est l'**heure en cours** (heure de Paris).
+- Juste après la réception, Make lit les deux compteurs. Si l'un vaut **5 ou plus**, il répond `{ok:false, code:"TROP_ESSAIS"}` **sans interroger Airtable**.
+- Sur la route INTROUVABLE, Make ajoute 1 aux deux compteurs (après avoir répondu au site, donc sans le ralentir).
+- W3 et W4 utilisent **les mêmes clés** : les essais ratés se cumulent entre suivi et réservation.
+- Si le magasin de données ne répond pas, Make **laisse passer** la recherche, pour ne pas bloquer un vrai candidat à cause d'une panne du compteur.
 - *Pourquoi compter par N° ET par e-mail* : par N°, on bloque celui qui essaie des e-mails sur un dossier ; par e-mail, celui qui connaît une adresse et essaie DLP-0001, 0002… (les N° se suivent).
 - *Pourquoi une empreinte* : le compteur n'a pas besoin de connaître l'adresse, seulement de la reconnaître (minimisation).
+- *Pourquoi « l'heure en cours » dans la clé* : le compteur repart à zéro tout seul à chaque heure, sans calcul de date ni module de nettoyage. Limite assumée : 5 essais à 14 h 59 puis 5 à 15 h 00 restent possibles, soit 10 au maximum en une minute, ce qui reste très loin des milliers d'essais qu'il faudrait pour deviner un dossier.
+- *Pourquoi un succès n'efface pas le compteur* : c'est plus simple (pas de modules en plus) et le blocage tombe de lui-même à l'heure suivante ; le site, lui, remet son propre compteur à zéro dès que le dossier est trouvé.
+- Coût : +2 opérations par appel (lecture des compteurs), +2 en cas d'échec (écriture). Un appel bloqué coûte 4 opérations au lieu de 13.
+- Les anciennes clés restent dans le magasin (quelques octets chacune) : on peut le vider à la main dans Make (Data stores › P5 – Essais suivi), par exemple avant la démo.
+
+**Tests du 03/12 (vrais appels à Make, rien d'écrit dans Airtable)** :
+
+| Test | Résultat |
+|---|---|
+| W3, DLP-0002 + bon e-mail (compteur vide) | dossier trouvé (la clé absente ne bloque pas le scénario) |
+| W3, DLP-0002 + 5 e-mails faux, puis le bon e-mail | 5 × INTROUVABLE, puis **TROP_ESSAIS** |
+| W3, DLP-0005 + e-mail d'Inès pendant ce blocage | dossier trouvé (seul le dossier visé est bloqué) |
+| W3, un même e-mail sur DLP-9991 à 9996 | 5 × INTROUVABLE, puis **TROP_ESSAIS** (blocage par e-mail) |
+| W4, DLP-0002 bloqué par les essais W3 | **TROP_ESSAIS** (compteur commun) |
+| W4, DLP-0005 non invitée / créneau mal formé | NON_INVITE / INVALIDE (les contrôles d'origine marchent toujours) |
+| W4, 5 e-mails faux sur DLP-9997, puis un 6ᵉ | 5 × INTROUVABLE, puis **TROP_ESSAIS** |
+| Site en ligne, Mon suivi, DLP-0002 bloqué | « Trop d'essais… Réessayez dans une heure » + « Patientez 56 s » |
+| Remise en état | 18 clés de test supprimées, magasin vide, DLP-0002 de nouveau consultable (« Entretien proposé », créneaux libres) |
+
+Non rejoué le 03/12 : une **réservation réussie** de bout en bout (elle crée un entretien et envoie 2 e-mails). Cette partie de W4 a été recopiée telle quelle ; elle est à rejouer à la prochaine recette (E16) sur DLP-0002, puis à remettre en état comme en E10.
 
 **Démontrer au jury** : `?demo=1`, « Mon suivi », DLP-0002 + 5 e-mails faux → pause ; puis expliquer que Make fait la même chose côté serveur.
 
@@ -86,6 +110,8 @@ Liens : droits par rôle → `dictionnaire-donnees.md` §3 · scénarios → `sc
 | CV transmis en base64 dans le JSON, stocké dans Airtable | Choix documenté (dictionnaire §5, option A) ; HTTPS de bout en bout | Stockage de fichiers dédié avec liens à durée limitée |
 | Pas de vrais comptes recruteurs séparés (cas fictif, une seule personne) | Accès par rôle expliqué à l'oral (`espace-recruteur.md` §8.6) | Un compte par recruteur, partage par Interface |
 
-## 7. Point ouvert (décision de Nadine)
+## 7. Adresse Gmail de Nadine dans le dépôt public (décision du 03/12)
 
-- **Adresse Gmail personnelle dans un dépôt public** : elle apparaît dans `CLAUDE.md`, `README.md`, `docs/recette.md`, `docs/scenarios-make.md` (et dans l'historique). Ce n'est pas un secret (ce n'est pas un mot de passe), mais c'est une donnée personnelle visible de tous. Options : (a) la laisser, assumé ; (b) la remplacer dans les versions actuelles par « boîte de test de Nadine » (simple, mais l'historique la garde) ; (c) réécrire l'historique Git (irréversible, déconseillé avant la soutenance).
+- **Constat** : l'adresse Gmail personnelle apparaissait dans `CLAUDE.md`, `docs/recette.md` et `docs/scenarios-make.md`. Ce n'est pas un secret (ce n'est pas un mot de passe), mais c'est une donnée personnelle visible de tous.
+- **Décision de Nadine : option (b)**. Dans les versions actuelles, l'adresse est remplacée par « boîte Gmail de Nadine » ou « boîte de test de Nadine (alias « +p5test ») ». L'adresse exacte reste réglée dans Make (`boiteTest`, connexion Gmail 12778212), là où elle sert.
+- **Limite assumée** : l'historique Git garde les anciennes versions. Le réécrire serait irréversible et risqué avant la soutenance (option c écartée). *Phrase jury : « j'ai appliqué la minimisation à mes propres données ; effacer l'historique se ferait après la soutenance, en connaissance de cause. »*

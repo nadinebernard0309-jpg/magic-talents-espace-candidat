@@ -1,6 +1,6 @@
 # Scénarios Make – Magic Talents (Projet 5)
 
-Version 5 – 02/12/2026 (E10 : W4 Réservation). Version 4 – 02/12/2026 (E09 : S5 Statuts, e-mails après un clic recruteur). Version 3 – 02/12/2026 (E07 : S6 Purge RGPD). Version 2 – 02/12/2026 (E05 : W2 Candidature). Version 1 – 02/12/2026 (E04 : W1 Offres et W3 Suivi). Référence du contrat : `dictionnaire-donnees.md` §4 et §5.
+Version 6 – 03/12/2026 (E12 : compteur d'essais TROP_ESSAIS dans W3 et W4). Version 5 – 02/12/2026 (E10 : W4 Réservation). Version 4 – 02/12/2026 (E09 : S5 Statuts, e-mails après un clic recruteur). Version 3 – 02/12/2026 (E07 : S6 Purge RGPD). Version 2 – 02/12/2026 (E05 : W2 Candidature). Version 1 – 02/12/2026 (E04 : W1 Offres et W3 Suivi). Référence du contrat : `dictionnaire-donnees.md` §4 et §5.
 Le site ne parle **qu'à Make** ; Make est le seul à lire et écrire dans Airtable (`appCTd4S5kavBeZUu`). Aucune clé dans le site.
 
 ## 1. Où sont les choses dans Make
@@ -10,8 +10,9 @@ Le site ne parle **qu'à Make** ; Make est le seul à lire et écrire dans Airta
 | Compte | Organisation « My Organization », équipe « My Team », zone **eu1** | Données hébergées en Europe (RGPD). |
 | Dossier | **P5 – Magic Talents** (id 424219) | Le jury voit d'un coup d'œil les scénarios du projet, séparés des anciens exercices. |
 | Connexion Airtable | « P5 – Airtable (base Projet 5 seulement) » **13574773**, créée par Nadine le 02/12 | Elle ne voit **que** la base Projet 5 (vérifié : 1 seule base visible) et n'a que les droits utiles. *Phrase jury : « même détourné, Make n'aurait accès à aucune autre base ».* |
-| Connexion Gmail | « Nadine's Gmail connection » **12778212** (nadinebernard0309@gmail.com), réautorisée par Nadine le 02/12 avec **toutes** les autorisations Gmail | Celle des projets précédents ; une seule connexion d'envoi pour tout le projet (W2, puis E09). |
+| Connexion Gmail | « Nadine's Gmail connection » **12778212** (boîte Gmail de Nadine), réautorisée par Nadine le 02/12 avec **toutes** les autorisations Gmail | Celle des projets précédents ; une seule connexion d'envoi pour tout le projet (W2, puis E09). |
 | Structures de données | « P5 – W1 offre (une offre) » (736359) · « P5 – W3 réponse suivi » (736370) | Make fabrique le JSON lui-même : les guillemets et retours à la ligne des textes Airtable sont échappés sans risque. |
+| Magasin de données (E12) | « P5 – Essais suivi » **282631** (structure « P5 – Essais suivi (compteur d'échecs) » 739830, 1 Mo) | Compte les échecs de W3 et W4 par N° et par empreinte d'e-mail, à l'heure : 5 échecs → `TROP_ESSAIS`. À vider à la main avant la démo si on a fait des essais. |
 | Scénario à la demande | « P5 – S5 Statuts (e-mails après un clic recruteur) » (8939862), **actif, planification « à la demande »** : il ne tourne que par « Exécuter une fois » | Le clic du recruteur est montré en direct, sans attendre une minute ni payer des passages à vide. |
 | Scénarios planifiés | « P5 – S6 Purge RGPD » (8928908), chaque jour à 03 h 17, **désactivé jusqu'après la soutenance** | Pas de webhook : personne de l'extérieur ne peut déclencher une suppression. |
 | Webhooks | « P5 – W1 Offres » (4214157) · « P5 – W2 Candidature » (4217491) · « P5 – W3 Suivi » (4214158) · « P5 – W4 Réservation » (4221796) | Un webhook par service, comme dans le contrat : une panne sur l'un ne bloque pas l'autre. |
@@ -112,7 +113,7 @@ Pourquoi cet ordre (phrases pour le jury) :
 | Les deux | | « **Aucune étape d'entretien n'est programmée à ce stade.** » (cours du 01/12) · lien `https://magic-talents.vercel.app/#/suivi?n=DLP-XXXX` · bandeau « Projet pédagogique fictif – The Bridge, sans lien avec The Walt Disney Company. » |
 
 - **Adresses `@example.com`** : filtre « Adresse qui peut recevoir (pas @example.com) ». Ces adresses n'existent pas : Gmail recevrait un rejet. Les dossiers de démo (Karim, Inès…) ne déclenchent donc jamais d'envoi.
-- **Comment tester un vrai envoi** : postuler avec `nadinebernard0309+p5test@gmail.com` (ou `+demo1`, `+demo2`…). Gmail ignore ce qui suit le « + » : tout arrive dans la boîte de Nadine, et chaque alias compte comme un **candidat différent** pour Make (pas de doublon entre deux alias).
+- **Comment tester un vrai envoi** : postuler avec la boîte de test de Nadine, alias « +p5test » (ou `+demo1`, `+demo2`…). Gmail ignore ce qui suit le « + » : tout arrive dans la boîte de Nadine, et chaque alias compte comme un **candidat différent** pour Make (pas de doublon entre deux alias).
 - Pour la soutenance : utiliser un alias neuf (ex. `+jury1`) pour montrer l'e-mail en direct.
 
 ### 4.5 Réponses de W2
@@ -131,6 +132,7 @@ Pourquoi cet ordre (phrases pour le jury) :
 - **Déclencheur** : webhook « P5 – W3 Suivi », immédiat. Le site envoie `{"action":"suivi","numeroDossier":"DLP-0002","email":"karim.haddad@example.com"}`.
 - **Modules** :
   1. *Réception de la demande du site (W3)*.
+  - **Ajout E12 (03/12) – compteur d'essais** : 30 *Compteur d'essais : clés de l'heure en cours* (N° et empreinte SHA-256 de l'e-mail) → 31-32 *Compteur : échecs de ce N° / de cet e-mail dans l'heure* (Data store « P5 – Essais suivi », 282631 ; en cas d'erreur : on laisse passer) → 33 *Trop d'essais ?* : route 34 **TROP_ESSAIS** (5 échecs ou plus, Airtable n'est pas interrogé) ; sinon, filtre « Moins de 5 échecs » puis la suite ci-dessous. Après « Répondre INTROUVABLE » : 35-36 *Compteur : +1 échec* (N° et e-mail). Détail et tests : `securite.md` §4.
   2. *Chercher le dossier (N° dossier ET e-mail)* – formule `AND({N° dossier}='DLP-0002', LOWER(ARRAYJOIN({E-mail candidat}))='karim.haddad@example.com')`. Make met le N° en majuscules et l'e-mail en minuscules, enlève les espaces et les apostrophes.
   3. *Regrouper le résultat (0 ou 1 dossier)*.
   4. *Dossier trouvé ou non ?* – route **Introuvable** → `INTROUVABLE` (même réponse si N° ou e-mail faux) ; route **Dossier trouvé** → prénom (6), offre (7), entretien confirmé (8-9), créneau du rendez-vous (10-11), créneaux libres si Peut réserver = Oui (12-13), réponse « Create JSON » (14), réponse (15).
@@ -210,7 +212,7 @@ Nouveau champ **« Dernier statut notifié »** (table Candidatures, texte, `fld
 
 | N° | Module (nom affiché dans Make) | Ce qu'il fait | Pourquoi (phrase pour le jury) |
 |---|---|---|---|
-| 1 | Réglage : boîte de test | `boiteTest` = `nadinebernard0309+p5test@gmail.com` | Une seule ligne à changer pour la boîte de démo. |
+| 1 | Réglage : boîte de test | `boiteTest` = boîte de test de Nadine (alias « +p5test ») | Une seule ligne à changer pour la boîte de démo. |
 | 2 | Chercher les dossiers dont le statut a changé | Formule : `AND({Statut}!=BLANK(), {Statut}!={Dernier statut notifié}, NOT(AND({Statut}='Clôturé – Non retenu', {Motif de refus communiqué}=BLANK())))`, 20 maximum | Un **Non retenu sans motif** n'est pas pris : aucun refus ne part tant qu'un humain n'a pas choisi le motif (la fiche affiche « ⚠ Choisir le motif de refus communiqué »). Dès que le motif est choisi, l'e-mail part au passage suivant. |
 | 3 | Préparer le message | Variables : numéro, ancien, nouveau, `demo` (adresse en @example.com ?), destinataire, prénom, intitulé, événement, objet, phrase du motif | Tout est calculé une fois, puis réutilisé : l'objet du Journal est le même que celui de l'e-mail. |
 | 4 | Statut qui demande un e-mail ? (routeur) | Route 1 : CV en cours d'étude, Entretien proposé, Clôturé – Retenu, Clôturé – Non retenu. Route 2 : les autres. | |
@@ -249,7 +251,7 @@ Nouveau champ **« Dernier statut notifié »** (table Candidatures, texte, `fld
 | 3ᵉ exécution sans changement | 0 envoi, aucune ligne au Journal : pas de doublon |
 | Remise en état | DLP-0007 remis en « Dossier reçu » **avec** Dernier statut notifié = « Dossier reçu » (par Claude, connecteur), donc sans e-mail ni ligne Journal ; exécution de contrôle : 0 envoi. Action attendue : « → Lire le CV puis cliquer CV LU ». Lignes Journal 33 à 36 gardées (on n'efface jamais le Journal). |
 | Test de Nadine (vrai bouton CV LU + « Exécuter une fois ») | OK : Journal 37 « CV lu » et 38 « E-mail envoyé », e-mail reçu. Dossier remis en état par Claude (statut + Dernier statut notifié). |
-| **Retenu et Non retenu (accord de Nadine)** | Candidat de test « Test E09 » (`nadinebernard0309+e09@gmail.com`, adresse réelle donc **pas** de redirection), 2 dossiers créés par le connecteur au statut « Rendez-vous confirmé » : **DLP-0018** (Opérateur attractions) et **DLP-0019** (Serveur / Serveuse). |
+| **Retenu et Non retenu (accord de Nadine)** | Candidat de test « Test E09 » (boîte de test de Nadine, alias « +e09 » : adresse réelle donc **pas** de redirection), 2 dossiers créés par le connecteur au statut « Rendez-vous confirmé » : **DLP-0018** (Opérateur attractions) et **DLP-0019** (Serveur / Serveuse). |
 | Clôture Retenu (DLP-0018) + Non retenu **sans motif** (DLP-0019), puis « Exécuter » | DLP-0018 : Journal 39 « Clôture – Retenu » et 40 « E-mail envoyé » (« Bonne nouvelle pour votre candidature », envoyé au candidat). **DLP-0019 : rien envoyé**, statut laissé en attente, fiche « ⚠ Choisir le motif de refus communiqué ». |
 | Motif « Disponibilités » choisi sur DLP-0019, puis « Exécuter » | Journal 41 « Clôture – Non retenu » (Rendez-vous confirmé → Clôturé – Non retenu) et 42 « E-mail envoyé » (« Réponse à votre candidature – Serveur / Serveuse (F/H/NB) ») |
 | Nettoyage (accord de Nadine) | DLP-0018, DLP-0019 et le candidat « Test E09 » supprimés ; Journal 39 à 42 gardé. **Prochain dossier réel : DLP-0020.** |
@@ -263,6 +265,7 @@ Coût : 4 opérations par passage à vide, 7 par dossier traité.
 - **Déclencheur** : webhook « P5 – W4 Réservation » (4221796), immédiat. Le site envoie `{"action":"reservation","numeroDossier":"DLP-0002","email":"karim.haddad@example.com","creneauId":"rec41WdEvHrCFl1bs"}` (fonction `API.reservation` de `index.html`, déjà écrite).
 - **URL** : `https://hook.eu1.make.com/2acjg5x2i7vdujtjcfaa8qbls575eadl`
 - **Principe** : Make **ne croit pas le site**. Le site n'affiche que des créneaux libres, mais entre l'affichage et le clic, un autre candidat a pu réserver, ou le recruteur a pu changer le statut. Make relit donc le dossier **et** le créneau dans Airtable avant d'écrire quoi que ce soit.
+- **Ajout E12 (03/12) – compteur d'essais, comme W3 et avec les mêmes clés** : le module 2 calcule aussi `cleN` et `cleE` ; 31-32 lisent les compteurs ; 33 *Trop d'essais ?* → 34 **TROP_ESSAIS** (rien n'est lu ni écrit dans Airtable), sinon filtre « Moins de 5 échecs » sur le module 3 et toute la suite ci-dessous, inchangée. Sur la route INTROUVABLE (25) : 35-36 *Compteur : +1 échec*. Détail et tests : `securite.md` §4.
 
 ### 6 ter.1 Modules
 
@@ -285,7 +288,7 @@ Coût : 4 opérations par passage à vide, 7 par dossier traité.
 | 11 | **3) Répondre au site** | `{"ok":true,"rendezVous":"10/12/2026 à 11:00 – Visio"}` | Le candidat a sa réponse dès que la réservation est écrite ; Journal et e-mails viennent après. |
 | 12 | 4) Journal « Créneau réservé » | **Acteur = Candidat**, Ancien statut « Entretien proposé », Nouveau « Rendez-vous confirmé », Détail avec le libellé, lien au dossier. | C'est le candidat qui a agi, pas Make ni un recruteur. |
 | 19 | Deux e-mails indépendants (routeur) | Route 1 : candidat. Route 2 : recruteur. | Si l'e-mail du candidat échoue, le recruteur est quand même prévenu. |
-| 13-14 | 5) E-mail au candidat + Journal « E-mail envoyé » | Gmail 12778212. Objet « Entretien confirmé le 10/12/2026 à 11:00 » (préfixe « [Démo] » pour une adresse `example.com`, redirigée vers `nadinebernard0309+p5test@gmail.com`). | Matrice des statuts du dictionnaire §2. |
+| 13-14 | 5) E-mail au candidat + Journal « E-mail envoyé » | Gmail 12778212. Objet « Entretien confirmé le 10/12/2026 à 11:00 » (préfixe « [Démo] » pour une adresse `example.com`, redirigée vers boîte de test de Nadine (alias « +p5test »)). | Matrice des statuts du dictionnaire §2. |
 | 15-17 | 7) Lire le recruteur + 8) E-mail au recruteur + 9) Journal « E-mail envoyé » | Objet « Nouveau rendez-vous DLP-0002 – 10/12 à 11:00 ». Les adresses des recruteurs de démo (`@recrutement-demo.example.com`) partent aussi vers la boîte de test. | Le recruteur n'a rien à surveiller : il est prévenu. |
 
 ### 6 ter.2 Deux candidats cliquent sur le même créneau à la même seconde
@@ -342,7 +345,7 @@ Adresses fictives (`example.com`) → boîte de test, objet préfixé « [Démo]
 | Airtable ne répond pas, vue ou champ renommé | `{ok:false, code:"INDISPONIBLE"}` + ligne « Erreur » au Journal | « Service momentanément indisponible… » |
 | Scénario désactivé, invalide ou **connexion expirée** | HTTP 500 « Scenario failed to initialize » | Même message (le site traduit tout statut ≠ 200) |
 | N° ou e-mail faux (W3, W4) | `{ok:false, code:"INTROUVABLE"}` | « Dossier introuvable – vérifiez les deux informations » |
-| Trop d'essais ratés (W3, W4 – à brancher, E12) | `{ok:false, code:"TROP_ESSAIS"}` | « Trop d'essais… Réessayez dans une heure » + bouton bloqué 1 min |
+| Trop d'essais ratés (W3, W4 : 5 échecs dans l'heure, par N° ou par e-mail – E12) | `{ok:false, code:"TROP_ESSAIS"}` | « Trop d'essais… Réessayez dans une heure » + bouton bloqué 1 min |
 | Réservation refusée (W4) | `NON_INVITE`, `CRENEAU_PRIS`, `INVALIDE` | « Réservation impossible… » / « Ce créneau vient d'être réservé… » (`messageErreur` du site) |
 | Refus W2 | `INVALIDE`, `FICHIER_TYPE`, `FICHIER_TROP_LOURD`, `OFFRE_FERMEE`, `DOUBLON` | Message propre à chaque code (`messageErreur` du site) |
 | `?panne=1` / `?panne=w2` dans l'adresse du site | Make n'est pas appelé | Message de panne simulée (inchangé) |
@@ -390,7 +393,7 @@ Adresses fictives (`example.com`) → boîte de test, objet préfixé « [Démo]
 ## 10. Points ouverts
 
 - ~~Connexion limitée à la base~~ → **fait le 02/12** (connexion 13574773).
-- `TROP_ESSAIS` (5 essais par heure) : le site le gère déjà (E12 : pause d'1 min après 5 échecs, message « réessayez dans une heure ») ; côté Make, Data store « P5 – Essais suivi » à créer (prompt E12, `securite.md` §4).
+- `TROP_ESSAIS` (5 essais par heure) : le site le gère déjà (E12 : pause d'1 min après 5 échecs, message « réessayez dans une heure ») ; côté Make, **fait le 03/12** : Data store « P5 – Essais suivi » (282631), 5 échecs par heure, par N° et par e-mail (`securite.md` §4).
 - Si aucune offre n'est ouverte, W1 doit répondre `offres: []` ; non testé.
 - **W2 – panne du dépôt du CV non provoquée en vrai** : la route est en place (Journal + Commit + vue Panne W2) mais pas déclenchée. Test proposé (E12 ou répétition) : changer un instant le champ du module 15, envoyer une candidature, vérifier la vue Panne W2, remettre le champ.
 - **W2 – mode « confidentiel »** : désactivé pour les tests (on voit les données dans l'historique d'exécution, CV compris). À activer après la soutenance (réglages du scénario) pour ne plus garder les CV dans l'historique Make.
@@ -405,6 +408,6 @@ Adresses fictives (`example.com`) → boîte de test, objet préfixé « [Démo]
 - **S5 – le 08/12** : **décision de Nadine (02/12) : « Exécuter une fois »**, la planification reste « à la demande ».
 - ~~S5 – W4 (E10)~~ → **fait le 02/12** : W4 écrit Statut et « Dernier statut notifié » = « Rendez-vous confirmé » dans la même écriture.
 - **W4 – à coller dans le site (E10 partie 2)** : `reservation: "https://hook.eu1.make.com/2acjg5x2i7vdujtjcfaa8qbls575eadl"` dans `CONFIG.WEBHOOKS`, puis tester depuis « Mon suivi » (DLP-0002) et remettre l'état de départ.
-- **W4 – `TROP_ESSAIS`** (5 essais par heure, par N° et par e-mail) : même Data store que W3, à faire (prompt E12, `securite.md` §4).
+- **W4 – `TROP_ESSAIS`** (5 essais par heure, par N° et par e-mail) : **fait le 03/12**, même Data store et mêmes clés que W3. **Réservation réussie à rejouer en E16** (partie recopiée telle quelle, non rejouée le 03/12).
 - **W4 – mode « confidentiel »** désactivé : à activer après la soutenance.
 - **S5 – mode « confidentiel »** désactivé (l'historique Make montre e-mail et prénom 30 jours) : à activer après la soutenance.

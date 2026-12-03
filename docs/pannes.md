@@ -207,3 +207,15 @@ Chaque panne rencontrée : symptôme → diagnostic → correction. Sert pour la
 - **Diagnostic** : le volet d'aperçu affichait une **copie figée** de la page (adresse `data:`), sans paramètres d'URL ni `#/suivi` : ce n'était pas une panne du site.
 - **Correction** : test sur un petit serveur local (`http://localhost:8765/?demo=1#/suivi`) : tout fonctionne. Rien à changer dans `index.html`.
 - **Leçon** : `?demo=1`, `?panne=1` et le routeur `#/…` se testent toujours par une vraie adresse web (serveur local ou Vercel), jamais en ouvrant le fichier.
+
+## 03/12 (E12) – Console Chrome : deux lignes rouges sur le site en ligne
+- **Symptôme** : vérification de Nadine (F12 › Console sur magic-talents.vercel.app) : « Failed to load resource… 404 /favicon.ico » et « [Violation] Permissions policy violation: unload is not allowed in this document » (fichier `inspector.b9415ea5.js`).
+- **Diagnostic** : 1) le navigateur cherche toujours une icône d'onglet `/favicon.ico` ; le site n'en avait pas → 404. 2) `inspector…js` n'est **pas** dans notre code (aucun `unload` dans `index.html`) : c'est un script injecté par une **extension Chrome** ; la ligne ne vient pas du site.
+- **Correction** : icône d'onglet écrite directement dans la page (cercle violet « M », balise `<link rel="icon">` en data-URI) → plus de 404. Rien à faire pour la 2ᵉ ligne ; pour une console propre en démo, utiliser une fenêtre de navigation privée (extensions désactivées).
+- **Phrase jury** : « Une erreur dans la console n'est pas forcément la mienne : je regarde quel fichier la produit avant de corriger. »
+
+## 03/12 (E12) – Mise à jour de W4 refusée (JSON invalide)
+- **Symptôme** : l'envoi du nouveau blueprint de W4 (compteur d'essais) est refusé par l'outil avant d'arriver à Make : « could not be parsed as JSON ».
+- **Diagnostic** : blueprint de 60 modules recopié à la main : une parenthèse fermante manquait à la fin. Rien n'avait été envoyé : W4 était intact et actif.
+- **Correction** : blueprint écrit d'abord dans un fichier, contrôlé avec node (JSON valide, 60 modules sur 60, nouveaux modules au bon endroit), fermetures corrigées par programme, puis envoyé. Tests W4 : TROP_ESSAIS, NON_INVITE, INVALIDE, INTROUVABLE conformes.
+- **Leçon** : un gros changement se valide hors ligne avant d'être envoyé ; et une réservation réussie reste à rejouer à la recette (E16), car c'est la partie qu'on n'a pas testée en vrai.
