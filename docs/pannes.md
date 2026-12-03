@@ -173,3 +173,31 @@ Chaque panne rencontrée : symptôme → diagnostic → correction. Sert pour la
 - **Constat** : scénario A (W1, W2, W3) et scénario B (CV lu, invitation, S5, W4) réussis du premier coup après le branchement de W4 (détail et temps : `recette.md`).
 - **À savoir (pas une panne)** : un nom contenant un chiffre (« Recette E10 ») est refusé à l'étape 1 du formulaire : « Lettres, espaces, apostrophes et tirets uniquement. » C'est la règle voulue. Si un membre du jury teste avec un pseudo, lui dire de taper un vrai nom.
 - **Remise en état** : l'entretien de test a été passé en « Annulé » au lieu d'être supprimé : le créneau redevient « Libre » tout de suite (seuls les entretiens « Confirmé » bloquent un créneau), et rien d'irréversible n'est fait.
+
+## 03/12 (E11) – Le filtre d'une page refuse un champ repris (lookup)
+- **Symptôme** : création de la page « Claire – Accueil & exploitation » refusée : « opérateur ou valeur incompatible avec le type du champ » sur le filtre « Famille contient Accueil & exploitation ».
+- **Diagnostic** : « Famille » (Candidatures) est un champ **repris** de la table Offres (lookup d'une liste). Le filtre fixe d'une page d'Interface ne sait pas comparer ce type de champ.
+- **Correction** : formule technique « Famille (texte) » = `ARRAYJOIN({Famille}, ", ")`, et filtre « contient » sur ce texte. Vérifié : Claire 4 dossiers (Accueil & exploitation), Julien 3 (Restauration). Même méthode pour le manager (« Manager terrain » en cumul texte dans Entretiens).
+- **Leçon** : pour filtrer sur une information d'une autre table, la recopier en **texte simple** dans la table filtrée.
+
+## 03/12 (E11) – Le connecteur ne sait pas créer les boutons PUBLIER / FERMER
+- **Symptôme** : pas d'élément « bouton » dans l'outil de création de page (même limite qu'en E08, signalée de nouveau à Airtable).
+- **Correction** : la fiche offre (responsable) est modifiable (Statut offre) ; les 2 boutons sont à ajouter à la main (`espace-recruteur.md` §8.5).
+
+## Panne W1 (préparée pour la soutenance) – une offre publiée n'apparaît pas sur le site
+- **Symptôme** : le responsable a « publié » une offre, le site ne la montre pas.
+- **Diagnostic, dans l'ordre** : 1) Statut offre n'est pas exactement « Ouverte » (resté vide = brouillon, ou « Suspendue ») : regarder « Étape offre » ; 2) la page du site a été chargée avant la publication : recharger ; 3) W1 inactif ou en erreur (historique Make ; « Accepted » au lieu du JSON).
+- **Correction** : mettre Statut offre = Ouverte ; recharger ; réactiver W1. Test du 03/12 : publication → visible au rechargement, fermeture → disparue.
+- **Phrase pour le jury** : « Le site ne garde aucune offre en mémoire : il redemande la liste à Make à chaque visite, donc Airtable fait foi. »
+
+## 03/12 (E11) – Le chargé pouvait changer le statut d'une offre
+- **Symptôme** : vérification de Nadine : depuis la page de Claire, la fiche d'une offre laisse modifier Statut offre (donc publier).
+- **Diagnostic** : le connecteur avait accepté « lecture seule » sur ces deux champs, mais Airtable ne l'a pas appliqué (relecture de la page : « lecture seule non prise en charge »).
+- **Correction** : Statut offre et Exigences validées **retirés** de la Fiche offre (chargé) ; il garde « Étape offre » (formule, jamais modifiable). Interface republiée.
+- **Leçon** : un champ absent ne peut pas être modifié ; un réglage « lecture seule » se vérifie à l'écran. À distinguer : les boutons CV LU, INVITER… de la fiche dossier sont voulus pour le chargé (matrice : É Statut).
+
+## 03/12 (E11) – Une offre créée par le formulaire est arrivée directement en ligne
+- **Symptôme** : test de Nadine : l'offre « Cuisinier (H/F) » créée par le formulaire apparaît dans l'onglet « En ligne » (Statut Ouverte, « ⚠ En ligne : exigences à valider ») et donc sur le site.
+- **Diagnostic** : le formulaire ne contient pas Statut offre ; c'est la **valeur par défaut** du champ Statut offre, réglée sur « Ouverte », qui a publié l'offre dès sa création. « Étape offre » l'a signalé tout de suite.
+- **Correction** : valeur par défaut corrigée par Nadine ; offre de test supprimée avec son accord.
+- **Leçon** : une valeur par défaut s'applique à **toute** nouvelle ligne. Sur un champ qui publie, la seule valeur par défaut sûre est « rien » ou « Suspendue ».

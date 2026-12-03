@@ -9,6 +9,16 @@ Aucune ligne de code : l'espace recruteur est une Interface Airtable (décision 
 | Page **Accueil** (tableau de bord) | `pagWmf2Zi9geteI9z` | https://airtable.com/appCTd4S5kavBeZUu/pagWmf2Zi9geteI9z |
 | Page **Fiche dossier** (détail d'un dossier, plein écran) | `paggJVJy4h2PocqmA` | s'ouvre en cliquant une ligne d'une liste de l'Accueil |
 | Page **Tableau de bord** | `pagqn8SutxmXeu0AF` | https://airtable.com/appCTd4S5kavBeZUu/pagqn8SutxmXeu0AF |
+| Page **Offres** (responsable) — E11 | `paggy5brEGciJMnmk` | https://airtable.com/appCTd4S5kavBeZUu/paggy5brEGciJMnmk |
+| Page **Entretiens à venir** — E11 | `pagNd6AoJurO6LPRH` | https://airtable.com/appCTd4S5kavBeZUu/pagNd6AoJurO6LPRH |
+| Page **Claire – Accueil & exploitation** (chargée) — E11 | `pagbGgpqCjDrmYaoW` | https://airtable.com/appCTd4S5kavBeZUu/pagbGgpqCjDrmYaoW |
+| Page **Julien – Restauration** (chargé) — E11 | `pagI2g9XhWwqKUAfc` | https://airtable.com/appCTd4S5kavBeZUu/pagI2g9XhWwqKUAfc |
+| Fiche **offre (responsable)** — E11 | `pag4bdgozbNIOdFcK` | s'ouvre depuis la page Offres |
+| Fiche **offre (chargé)** — E11 | `paguXzlsvzaBIqON9` | s'ouvre depuis « Mes offres » d'un chargé |
+| Formulaire **Créer une offre** (autonome) — E11 | `pagdxKmsI9rlRSedG` | https://airtable.com/appCTd4S5kavBeZUu/pagdxKmsI9rlRSedG (**à publier par Nadine**) |
+| Interface **Magic Talents – Manager terrain** — E11 | `pbdYSAWODim2HfmCN` | — |
+| Page **Marc – Mes entretiens** — E11 | `pagOilDTKYXRQcnSU` | https://airtable.com/appCTd4S5kavBeZUu/pagOilDTKYXRQcnSU |
+| Fiche **entretien (manager terrain)** — E11 | `pag7GviYR6stm4YnD` | s'ouvre depuis « Mes entretiens » |
 
 ---
 
@@ -128,7 +138,7 @@ Aucun e-mail envoyé, aucune ligne au Journal : aucune automatisation n'écoute 
 
 - **E09 fait (02/12)** : après un clic, le scénario Make **S5** (« Exécuter une fois ») écrit « CV lu », « Invitation envoyée », « Clôture – … » au Journal (Acteur Recruteur, ancien → nouveau statut) et envoie l'e-mail au candidat (`scenarios-make.md` §6 bis). Ce n'est pas instantané : un clic dans Make, ou une minute si S5 est planifié.
 - Champ technique ajouté le 02/12 : « Dernier statut notifié » (écrit seulement par Make) ; ne pas le placer sur la fiche.
-- Pas de filtre par recruteur pour l'instant : un seul compte sur le plan gratuit. Les pages par rôle (« Familles suivies ») viendront en E11.
+- Pages par rôle faites en E11 (§8). Sur le plan gratuit, la démo se fait avec un seul compte qui passe d'une page de rôle à l'autre.
 - Un dossier Incomplet sort de la file « À traiter » : il est compté dans « Dossiers incomplets ». La relance est faite par l'e-mail automatique de W2, et la suppression au bout de 8 jours par S6.
 
 ## 7. Page « Tableau de bord » (construite le 02/12, validée par Nadine)
@@ -146,3 +156,91 @@ Rôle différent de l'Accueil : **l'Accueil dit quoi faire, le Tableau de bord d
 | Prochains entretiens (table Entretiens) | Statut entretien = Confirmé, du plus proche au plus lointain : créneau, N° dossier, candidat | DLP-0003 Emma Rousseau 09/12 16:00 · DLP-0008 Mehdi Benson 10/12 09:30 |
 
 *Pourquoi une page à part : le recruteur qui arrive voit en 5 secondes s'il est en retard, sans mélanger le pilotage et le traitement des dossiers.*
+
+## 8. E11 (03/12) : page Offres, Entretiens à venir et droits selon le rôle
+
+### 8.1 Ce qui a changé dans la base
+
+| Table | Champ ajouté | ID | Pourquoi (phrase pour le jury) |
+|---|---|---|---|
+| Recruteurs | **Rôle** (liste : Chargé(e) de recrutement · Responsable recrutement · Manager terrain · Administrateur) | `fld0w5czzkveJYhJM` | Les droits dépendent du poste, pas d'un texte libre : une liste fermée évite les fautes de frappe. |
+| Recruteurs | Marc Dubois, manager terrain fictif (Accueil & exploitation) | `rec2oEy6QE45fZ9wc` | Il fallait un manager pour montrer la page « ses entretiens ». |
+| Offres | **Exigences validées** (case, cochée par le responsable) | `fld8E5E5I6p0mzpjL` | Une exigence compte dans le score : seul le responsable confirme qu'elle est vraiment imposée par le poste. Les 3 offres en ligne ont été cochées (exigences fixées au cadrage). |
+| Offres | **Étape offre** (formule) | `fldxyZ9GAZ5sokyc8` | Dit en clair « Brouillon : exigences à valider », « Prête », « En ligne », « Fermée » : chacun sait qui doit agir. |
+| Créneaux | **Manager terrain** (lien vers Recruteurs) | `fld2bWnEB4EaniKYp` | Rattache le manager aux créneaux de son service ; Make ne le lit pas, l'e-mail part toujours au « Recruteur ». Marc est sur les 4 créneaux « Opérateur animateur attractions ». |
+| Entretiens | **Manager terrain** (cumul), **CV**, **Message de motivation**, **Poste**, **Format**, **Rendez-vous** (repris) | `fldHwFZXHEeAfP82e`, `fldq9HqhdOdif9wwJ`, `fldhdcV71IHV5TM8n`, `fldVG7obbxTSDvWax`, `fldn2nQluZk8CoBs2`, `fldgRaOmoRQJCNEvC` | Le manager lit le CV et le message **depuis l'entretien**, sans jamais ouvrir le dossier où sont le score et la présélection. |
+| Candidatures | **Famille (texte)** (formule technique) | `fldZ5FeuNQkM4wvIi` | Le filtre d'une page ne sait pas lire un champ repris : il lit cette copie en texte (voir `pannes.md`). |
+
+Rien n'a été supprimé. Aucun scénario Make n'a été modifié : W1 lit toujours la vue « Offres ouvertes » (Statut offre = Ouverte).
+
+### 8.2 Les pages et qui les utilise
+
+| Rôle | Où | Ce qu'il voit / fait | Pourquoi |
+|---|---|---|---|
+| **Responsable recrutement** (Sonia) | Interface « Espace recruteur » : Accueil, Tableau de bord, **Offres**, **Entretiens à venir** | Tous les dossiers, toutes les offres. Page Offres : onglets *En ligne*, *À valider / brouillons*, *Fermées* ; colonnes Statut, Étape, **Nb candidatures**, Exigences validées. Fiche offre (responsable) : tout est modifiable, y compris **Statut offre** (publier / fermer) et **Exigences validées**. | Il pilote toutes les familles et c'est lui qui engage l'entreprise en publiant. |
+| **Chargé(e) de recrutement** (Claire, Julien) | Même Interface, page **« Claire – Accueil & exploitation »** / **« Julien – Restauration »** | « Mes dossiers » : seulement les dossiers de ses familles (Claire : DLP-0001, 0002, 0003, 0010 ; Julien : DLP-0004, 0005, 0006), fiche dossier avec les 4 boutons. « Mes offres » : offres de sa famille, **Fiche offre (chargé)** sans Statut offre ni Exigences validées (seulement « Étape offre », une formule). Il crée une offre avec le formulaire : elle arrive sans statut = brouillon, jamais en ligne. | Besoin d'en connaître : il traite ses familles de bout en bout, mais ne publie pas seul. |
+| **Manager terrain** (Marc) | Interface **séparée** « Magic Talents – Manager terrain », page **« Marc – Mes entretiens »** | Seulement ses entretiens « Confirmé » (aujourd'hui : DLP-0003, Emma Rousseau, 09/12 16:00, Visio) : nom, poste, rendez-vous, format, **CV, message**. Fiche entretien en lecture seule. **Aucun** score, présélection, motif ni note interne : ces champs n'existent pas dans la table Entretiens. | Il juge la personne en entretien sans être influencé par un classement. Interface séparée = il n'a même pas de lien vers les pages des recruteurs. |
+| **Administrateur** (Nadine) | La base elle-même (éditrice ou propriétaire) | Tout ; paramétrage, Make, droits. Aucune décision sur les candidats. | Séparer celui qui règle l'outil de celui qui décide. |
+
+Filtres « dur » : chaque page utilise un **filtre de page** (*record scope*) posé par le constructeur ; d'après Airtable, les lignes exclues ne sont **jamais envoyées** au navigateur de l'utilisateur (ce n'est pas un simple filtre qu'on peut retirer).
+
+### 8.3 Formulaire « Créer une offre »
+
+Formulaire autonome (`pagdxKmsI9rlRSedG`), bouton « ENREGISTRER LE BROUILLON ». Partie 1 : tous les champs affichés sur le site (intitulé, famille, contrat, lieu, heures, horaires, logement, date de publication, accroche, missions, profil, étapes ; obligatoires). Partie 2 **« Exigences du premier filtre »** avec le rappel : *« Ne cochez une exigence que si le poste l'impose vraiment : elle compte dans l'ordre de lecture des dossiers. »* : disponibilités exigées, français minimum, anglais minimum, prérequis exigé + son libellé, fourchette de salaire (facultative).
+- **Lettre obligatoire : volontairement absente.** Le champ a été supprimé le 01/12 (E02c, v1.4 : la lettre n'est plus collectée). La remettre réintroduirait une exigence que ni le site ni Make ne gèrent.
+- **Statut offre n'est pas dans le formulaire** : l'offre arrive vide = brouillon. *Pourquoi : quelqu'un qui remplit le formulaire ne peut pas publier par erreur.*
+
+### 8.4 Publier, modifier, fermer (test du 03/12, 7 h 57–8 h 02)
+
+| Étape | Action | Site https://magic-talents.vercel.app/ |
+|---|---|---|
+| 1 | Offre de test « TEST E11 – Agent d'accueil billetterie » (`recaX5hSU4MvLodjK`, OFF-TEST-E11) créée sans statut → « Brouillon : exigences à valider par le responsable » | 3 offres, **pas** l'offre de test ✓ |
+| 2 | Exigences validées ✓ + Statut offre → **Ouverte** → « En ligne sur le site » | **4 offres, l'offre de test en tête** ✓ (W1 en direct) |
+| 3 | Statut offre → **Fermée** → « Fermée (retirée du site) » | **3 offres**, l'offre de test a disparu ✓ |
+| — | `?panne=1` → « Impossible d'afficher les offres » + RÉESSAYER ✓ ; `?demo=1` → 3 offres de démo ✓ | |
+
+Offres de test supprimées le 03/12 à 8 h 34 avec l'accord de Nadine : OFF-TEST-E11, « Cuisinier (H/F) » OFF-RES-010 (créée en ligne par la valeur par défaut « Ouverte ») et « Cuisinier (H/F) » OFF-RES-05 (test de la référence automatique). Aucune n'avait de candidature ni de créneau. Il reste les 3 offres de démo. Le compteur « N° offre » ne recule jamais : la prochaine offre aura le n° 6 (ex. OFF-RES-06).
+*Modifier* = ouvrir l'offre et changer un champ (fiche modifiable). *Publier* / *Fermer* = changer Statut offre dans la fiche responsable, ou avec les boutons ci-dessous.
+
+### 8.5 À faire soi-même dans Airtable (le connecteur ne sait pas)
+
+1. **Publier le formulaire** : ouvrir https://airtable.com/appCTd4S5kavBeZUu/pagdxKmsI9rlRSedG/edit → relire → **Publier** (*Publish*). Le lien du formulaire se partage ensuite aux chargés et au responsable.
+2. **Valeur par défaut « Suspendue »** (facultatif ; **jamais « Ouverte »**, voir `pannes.md`) : table Offres → Statut offre → Modifier le champ → valeur par défaut. Sinon, le brouillon reste sans statut, ce qui revient au même (W1 ne lit que « Ouverte »).
+3. **Boutons de la Fiche offre (responsable)** (même méthode qu'en E08, §4) : Interfaces → Espace recruteur → Modifier → page Offres → ouvrir une offre → **+ Ajouter un bouton d'action** → *Mettre à jour l'entrée* :
+   - **PUBLIER** : Statut offre → Ouverte, avec confirmation « Avez-vous validé les exigences ? L'offre sera visible sur le site. »
+   - **FERMER L'OFFRE** : Statut offre → Fermée, avec confirmation « Fermer cette offre ? Elle disparaîtra du site ; les dossiers reçus restent. »
+   Ne **pas** ajouter de bouton sur la Fiche offre (chargé). *Fait par Nadine le 03/12 : formulaire publié, boutons PUBLIER et FERMER ajoutés.* Correctif du 03/12 : Statut offre et Exigences validées **retirés** de la Fiche offre (chargé), car la lecture seule n'avait pas été appliquée (voir `pannes.md`).
+4. **Comptes et partage** (voir §8.6) : inviter chaque personne avec le bon niveau, puis Publier.
+
+### 8.6 Ce que permet le plan gratuit (à dire au jury, à vérifier dans *Partager*)
+
+- **Filtre de page fixe** (par famille, par manager) : fait, gratuit. C'est ce qui est en place.
+- **Filtre « utilisateur connecté »** (*Current user*) : existe, mais seulement sur un champ **Collaborateur**. Il faudrait un champ « Compte Airtable » dans Recruteurs et un lien dossier → chargé. Non retenu : sur le gratuit, peu de comptes et une démo à un seul compte ; les pages nominatives sont plus simples à expliquer.
+- **Interfaces séparées** : gratuites ; le partage se règle **par Interface, pas par page**. D'où l'Interface séparée pour le manager. Limite assumée : un chargé invité sur « Espace recruteur » peut ouvrir la page d'un autre chargé ou la page Offres (la fiche responsable laisse changer le statut). En production : une Interface par rôle, ou le forfait payant (permissions plus fines).
+- **Partage sans accès à la base** : inviter la personne **depuis l'Interface** (bouton *Partager* de l'Interface), pas depuis la base. Elle n'a alors accès qu'aux pages publiées de cette Interface. Le nombre de collaborateurs et l'existence exacte de cette option dépendent du forfait du moment : **à vérifier dans l'écran Partager avant la soutenance**.
+- **Visibilité des boutons selon une condition** : payante (déjà vu en E08).
+
+**Décision du 03/12 (Nadine) : aucun partage réel.** Le cas est fictif : Claire, Julien, Sonia et Marc n'ont pas de compte. La démo se fait avec le compte de Nadine, en passant d'une page de rôle à l'autre. À la soutenance, expliquer comment chaque rôle y accéderait en production :
+- **Chargé(e)** : invité depuis *Partager* de l'Interface « Espace recruteur » (accès Interface seulement, pas la base) ; il ouvre sa page « Prénom – Famille ».
+- **Responsable** : même Interface ; pages Accueil, Tableau de bord, Offres, Entretiens à venir.
+- **Manager terrain** : invité seulement sur l'Interface « Magic Talents – Manager terrain » ; il ne voit jamais l'autre Interface.
+- **Administrateur** : collaborateur de la base (propriétaire ou éditeur).
+- **Candidat** : aucun compte ; tout passe par le site et Make (N° de dossier + e-mail).
+
+### 8.7 Référence automatique (demande de Nadine, 03/12)
+
+Avant, la référence était tapée à la main (risque de doublon ou de faute). Maintenant :
+- **N° offre** (`fldpyGMmLTXiXXm6Q`) : compteur automatique d'Airtable (1 à 4 pour les offres existantes, la prochaine aura 5).
+- **Référence calculée** (`fld5GeF0u7CTXGtTP`) : formule `OFF-` + code famille (ACC, RES, HOT) + N° sur 2 chiffres → ex. **OFF-RES-05**.
+- **Automatisation « Référence automatique des offres »** (`wflqFAcVYjojyAn2v`) : quand une offre a une famille et pas encore de référence, elle recopie la référence calculée dans **Référence**, une seule fois.
+- Le champ **Référence** garde son nom et son contenu : W1 l'envoie au site (adresse `#/offre/OFF-RES-05`) et W2 le contrôle par son nom. **Aucun scénario Make ni le site n'ont été modifiés.** Les 3 offres d'origine gardent OFF-ACC-01, OFF-RES-01, OFF-HOT-01.
+- Référence retirée du formulaire et de la fiche offre (chargé).
+
+*Pourquoi une copie figée et pas une formule directe : la référence est l'adresse de l'offre sur le site et la clé contrôlée par Make ; si elle changeait quand on change la famille, les liens partagés et les dossiers en cours ne correspondraient plus.*
+*Pourquoi un numéro global et pas un numéro par famille : une formule Airtable ne sait pas compter les offres d'une famille ; le numéro global garantit qu'il n'y a jamais deux fois la même référence.*
+
+**À faire par Nadine** : ouvrir https://airtable.com/appCTd4S5kavBeZUu/wflqFAcVYjojyAn2v → vérifier → **activer** (interrupteur en haut). Republier le formulaire (la Référence en a été retirée).
+
+### 8.8 Démo (phrase pour le jury)
+
+« Je passe d'un rôle à l'autre : Claire ne voit que l'Accueil & exploitation, Julien la Restauration, Marc seulement son entretien avec le CV et le message, sans aucun score. Une offre créée par un chargé reste en brouillon ; le responsable valide les exigences et la publie : elle apparaît sur le site ; il la ferme : elle disparaît. »

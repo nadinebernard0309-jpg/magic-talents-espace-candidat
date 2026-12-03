@@ -1,6 +1,6 @@
 # Dictionnaire de données — Magic Talents (Projet 5)
 
-**Version 1.5 — 01/12/2026 (droits selon le poste occupé : 4 rôles, §3 ; E02c fait dans la base : champs lettre supprimés ou masqués, motif de refus, « Moins de 24 h », §9). Version 1.4 (après le cours du 01/12 : lettre de motivation retirée, refus personnalisé sans IA, vue « 24 h », phrases des e-mails, FAQ et tests du chatbot complétés, §9 ; version 1.3 : score de priorité et mobilité, §8).** Document de référence unique pour le site (`espace-candidat/index.html`), Make (W1 à W6, S5, S6) et Airtable (`appCTd4S5kavBeZUu`).
+**Version 1.6 — 03/12/2026 (E11 : droits mis en œuvre dans Airtable, §3). Version 1.5 — 01/12/2026 (droits selon le poste occupé : 4 rôles, §3 ; E02c fait dans la base : champs lettre supprimés ou masqués, motif de refus, « Moins de 24 h », §9). Version 1.4 (après le cours du 01/12 : lettre de motivation retirée, refus personnalisé sans IA, vue « 24 h », phrases des e-mails, FAQ et tests du chatbot complétés, §9 ; version 1.3 : score de priorité et mobilité, §8).** Document de référence unique pour le site (`espace-candidat/index.html`), Make (W1 à W6, S5, S6) et Airtable (`appCTd4S5kavBeZUu`).
 Règle : **Airtable fait foi pour les noms et les valeurs.** Si le site ou Make dit autre chose, c'est le site ou Make qu'on corrige.
 Relevé fait le 01/12 dans la base (schéma réel), dans `index.html` (version du 30/11) et dans le module Airtable de Make (v3).
 Ce document ne modifie rien : les écarts sont listés en section 6, ils seront corrigés en E02 (base) et E03 (site).
@@ -21,7 +21,7 @@ Le site n'envoie rien. Make renvoie seulement les offres au statut « Ouverte »
 | JSON (site) | Champ Airtable exact | Type | Valeurs autorisées | Rempli par | Utilisé par |
 |---|---|---|---|---|---|
 | `id` | (ID de ligne `rec…`) | texte | ex. `recdLjpUrH8POEafQ` | Airtable | W2, W3 (lien dossier ↔ offre) |
-| `ref` | Référence | texte | `OFF-ACC-01`, `OFF-RES-01`, `OFF-HOT-01`… | R | Adresse `#/offre/REF`, chatbot |
+| `ref` | Référence | texte | `OFF-ACC-01`, `OFF-RES-01`, `OFF-HOT-01`, puis `OFF-RES-05`… | F (automatisation, 03/12) | Adresse `#/offre/REF`, chatbot, contrôle W2. Remplie une seule fois à la création (OFF + famille + « N° offre »), jamais modifiée ensuite |
 | `intitule` | Intitulé | texte | — | R | Site, e-mails |
 | `famille` | Famille de métiers | liste | `Accueil & exploitation` · `Restauration` · `Hôtellerie` | R | Filtre du site, droits recruteur |
 | `contrat` | Type de contrat | liste | `CDI` · `CDD` · `CDD saisonnier` · `Alternance` | R | Site, chatbot |
@@ -196,8 +196,18 @@ Pourquoi ces choix (une phrase chacun) :
 - **Make** : un seul jeton Airtable limité à cette base, stocké dans Make et jamais dans le site, qui ne fait que ce que les scénarios prévoient.
 - **Journal** : écrit seulement par Make, en ajout ; une ligne fausse se corrige par une nouvelle ligne, jamais en effaçant. Personne ne le modifie.
 
-Mise en œuvre dans Airtable (E11) : une page d'Interface par rôle, partagée seulement avec les personnes de ce rôle ; pour le chargé, un filtre sur ses familles (ou sur l'utilisateur connecté si le plan le permet).
-Limite à dire au jury : sur le plan gratuit, la démo se fera probablement avec un seul compte, en passant d'une page de rôle à l'autre ; en production, un compte par personne.
+**Mise en œuvre dans Airtable (E11, fait le 03/12 — détail : `espace-recruteur.md` §8)**
+
+| Rôle | Où | Comment la règle est tenue |
+|---|---|---|
+| Chargé(e) de recrutement | Interface « Espace recruteur », pages « Claire – Accueil & exploitation » et « Julien – Restauration » | Filtre de page fixe sur la famille (« Famille (texte) » pour les dossiers, « Famille de métiers » pour les offres). Fiche offre (chargé) : Statut offre et Exigences validées en lecture seule. Création d'offre par formulaire, sans statut (= brouillon, jamais en ligne). |
+| Responsable recrutement | Interface « Espace recruteur » : Accueil, Tableau de bord, Offres, Entretiens à venir | Aucun filtre de famille. Fiche offre (responsable) : publie (Statut → Ouverte), ferme (→ Fermée), coche « Exigences validées ». |
+| Manager terrain | Interface **séparée** « Magic Talents – Manager terrain », page « Marc – Mes entretiens » | Source = table Entretiens, filtrée sur « Manager terrain » (repris du créneau) et Statut entretien = Confirmé. CV et message repris de la candidature ; score, présélection, motif, note interne **absents de la table** : il ne peut pas les voir. |
+| Administrateur | La base | Paramétrage seulement. |
+
+Champs ajoutés : Recruteurs « Rôle » ; Offres « Exigences validées », « Étape offre » ; Créneaux « Manager terrain » ; Entretiens « Manager terrain », « CV », « Message de motivation », « Poste », « Format », « Rendez-vous » ; Candidatures « Famille (texte) ». Rôles renseignés : Claire et Julien = chargés, Sonia = responsable, Marc Dubois (fictif) = manager terrain.
+Ce qui reste **non** couvert par l'outil (à dire) : « Recruteurs : L (lui-même) » et « Journal : L (ses dossiers) » ne sont pas filtrés par personne ; le compte rendu d'entretien par le manager reste pour une version suivante.
+Limite à dire au jury : le partage se fait **par Interface**, pas par page ; sur le plan gratuit, la démo se fait avec un seul compte qui passe d'une page de rôle à l'autre. En production : un compte par personne, une Interface par rôle (ou filtre « utilisateur connecté » sur un champ collaborateur), invitation **depuis l'Interface** pour ne pas donner accès à la base.
 
 ---
 
