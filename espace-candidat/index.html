@@ -105,6 +105,11 @@ main{max-width:1100px;margin:0 auto;padding:1.5rem 1.2rem 3rem;min-height:60vh}
 .hero{background:var(--menthe);color:var(--texte);padding:2.4rem 2rem;margin-bottom:2rem;border-left:8px solid var(--lavande)}
 .hero h1{font-family:var(--police-grand-titre);font-weight:400;color:var(--violet);font-size:clamp(1.8rem,4vw,2.7rem);margin:0 0 .6rem;line-height:1.15;max-width:22ch}
 .hero p{max-width:60ch;margin:0 0 1.2rem}
+/* Q7 : photo d'ambiance à droite du texte (rectangulaire, sans arrondi, comme le reste de la charte).
+   Le texte reste sur fond menthe : la photo ne gêne jamais la lecture. */
+.hero.avec-photo{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:1.6rem;align-items:center}
+.hero-photo{margin:0}
+.hero-photo img{display:block;width:100%;height:100%;max-height:300px;aspect-ratio:3/2;object-fit:cover}
 .chips{display:flex;flex-wrap:wrap;gap:.5rem}
 .chip{background:var(--blanc);border:1px solid var(--lavande);padding:.35rem .75rem;font-size:.85rem;font-weight:600}
 
@@ -132,6 +137,14 @@ h2.section{font-size:1.5rem;margin:0 0 .3rem}
 .tag.restauration{background:var(--prune-claire);color:var(--prune)}
 .tag.hotellerie{background:var(--menthe);color:var(--brun)}
 .carte .actions{margin-top:auto;display:flex;gap:.5rem;flex-wrap:wrap}
+/* Q7 : photo de la famille de métiers en haut de la carte (marges négatives = bord à bord)
+   + type de contrat en étiquette violette posée sur la photo, bien visible. */
+.carte-photo{position:relative;margin:-1.3rem -1.3rem .2rem}
+.carte-photo img{display:block;width:100%;height:150px;object-fit:cover;background:var(--lavande-claire)}
+.etiquette-contrat{position:absolute;left:0;bottom:0;background:var(--violet);color:var(--blanc);font-weight:700;font-size:.85rem;text-transform:uppercase;letter-spacing:.5px;padding:.35rem .8rem}
+/* Crédit des photos dans le pied de page */
+.credits-photos{flex-basis:100%;font-size:.75rem;color:var(--gris-clair)}
+.credits-photos a{color:var(--blanc)}
 
 /* Boutons de la charte : rectangulaires (sans arrondi), fond violet,
    texte blanc gras en MAJUSCULES. Au survol : fond prune. */
@@ -351,6 +364,9 @@ body{padding-bottom:4.5rem}  /* place pour le bouton flottant : il ne cache jama
   .progression .p-nom{display:none}  /* sur téléphone, « Étape 1 · 2 · 3 » suffit ; le titre de l'étape donne son nom */
   .nav-etapes .btn{flex:1}
   .hero{padding:1.7rem 1.3rem}
+  .hero.avec-photo{grid-template-columns:1fr;gap:1rem}
+  .hero-photo{order:-1}  /* sur téléphone, la photo passe au-dessus du titre, en bandeau bas */
+  .hero-photo img{max-height:170px;aspect-ratio:auto}
   .bloc{padding:1.15rem}
   .dossier{font-size:1.6rem}
 }
@@ -386,6 +402,8 @@ body{padding-bottom:4.5rem}  /* place pour le bouton flottant : il ne cache jama
       <span id="mode" class="mode demo">Mode démo</span>
       <button type="button" class="btn-lien btn" id="reset-demo" hidden>Réinitialiser la démo</button>
     </div>
+    <!-- Q7 : crédit obligatoire des photos (licence Unsplash, détail dans images/CREDITS.md) -->
+    <p class="credits-photos">Photos : Sally K, Nikolay Loubet, Sebastian Rurarz, Jonas Allert (Unsplash, <a href="https://unsplash.com/license" target="_blank" rel="noopener">licence Unsplash</a>). Photos d'illustration, sans lien avec un parc réel.</p>
   </div>
 </footer>
 
@@ -821,6 +839,13 @@ function messageErreur(err, contexte){
 const app = document.getElementById("app");
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch]));
 const classeFamille = (f) => f.startsWith("Accueil") ? "accueil" : f.startsWith("Restau") ? "restauration" : "hotellerie";
+/* Q7 : une photo libre de droits (Unsplash) par famille de métiers, avec son texte alternatif.
+   Fichiers WebP de moins de 150 Ko dans images/ ; photographes crédités en bas de page. */
+const PHOTOS_FAMILLE = {
+  accueil:      { src: "images/famille-accueil-exploitation.webp", alt: "Grande roue et nacelles colorées d'un parc d'attractions sous un ciel bleu" },
+  restauration: { src: "images/famille-restauration.webp",          alt: "Serveur en tablier portant deux assiettes dressées" },
+  hotellerie:   { src: "images/famille-hotellerie.webp",            alt: "Plateau de petit-déjeuner servi sur un lit d'hôtel" }
+};
 const dateFr = (iso) => { try { return new Date(iso + "T12:00:00").toLocaleDateString("fr-FR", { day:"numeric", month:"long", year:"numeric" }); } catch(e){ return iso; } };
 const versListe = (v) => Array.isArray(v) ? v : String(v || "").split("\n").map(l => l.replace(/^\s*(?:-|\d+\.)\s*/, "").trim()).filter(Boolean);
 
@@ -867,10 +892,17 @@ let filtreFamille = "Toutes";
 async function vueOffres(){
   majMenu("offres");
   afficher(`
-    <section class="hero">
-      <h1>Accueillir, servir, faire fonctionner : rejoignez les équipes du parc</h1>
-      <p>Consultez les offres ouvertes, postulez en quelques minutes et suivez votre dossier jusqu'à l'entretien. Toutes les décisions sont prises par l'équipe recrutement.</p>
-      <div class="chips"><span class="chip">3 familles de métiers</span><span class="chip">Entretiens en visio possibles</span><span class="chip">Suivi en ligne de votre dossier</span></div>
+    <section class="hero avec-photo">
+      <div>
+        <h1>Accueillir, servir, faire fonctionner : rejoignez les équipes du parc</h1>
+        <p>Consultez les offres ouvertes, postulez en quelques minutes et suivez votre dossier jusqu'à l'entretien. Toutes les décisions sont prises par l'équipe recrutement.</p>
+        <div class="chips"><span class="chip">3 familles de métiers</span><span class="chip">Entretiens en visio possibles</span><span class="chip">Suivi en ligne de votre dossier</span></div>
+      </div>
+      <!-- Photo d'ambiance (Unsplash, Sally K) : chargée en priorité car visible dès l'arrivée -->
+      <figure class="hero-photo">
+        <img src="images/ambiance-manege-nuit.webp" width="1200" height="771" fetchpriority="high"
+             alt="Manège de chevaux de bois illuminé la nuit, grande roue en arrière-plan">
+      </figure>
     </section>
     <h2 class="section">Offres ouvertes</h2>
     <p class="sous" id="nb-offres">Chargement des offres…</p>
@@ -890,9 +922,14 @@ async function vueOffres(){
         </div>
         ${liste.length ? `<div class="grille">${liste.map(o => `
           <article class="carte">
+            <!-- Photo de la famille (chargée seulement à l'approche : loading="lazy") + type de contrat en étiquette -->
+            <div class="carte-photo">
+              <img src="${PHOTOS_FAMILLE[classeFamille(o.famille)].src}" alt="${esc(PHOTOS_FAMILLE[classeFamille(o.famille)].alt)}" width="700" height="450" loading="lazy">
+              <span class="etiquette-contrat">${esc(o.contrat)}</span>
+            </div>
             <span class="tag ${classeFamille(o.famille)}">${esc(o.famille)}</span>
             <h3>${esc(o.intitule)}</h3>
-            <div class="meta"><span>${esc(o.contrat)}</span><span>${esc(o.lieu)}</span><span>${esc(o.heures || 35)} h / semaine</span></div>
+            <div class="meta"><span>${esc(o.lieu)}</span><span>${esc(o.heures || 35)} h / semaine</span></div>
             <p>${esc(o.resume)}</p>
             <p style="font-size:.8rem">Publiée le ${esc(dateFr(o.datePublication))} · Réf. ${esc(o.ref)}</p>
             <div class="actions">
