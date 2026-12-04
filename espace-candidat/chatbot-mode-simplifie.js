@@ -6,7 +6,12 @@ function mots(texte) {               // minuscules, sans accents, découpé en m
 }
 // Garde-fou du mode simplifié : sans IA, on ne cherche pas à comprendre une demande sensible,
 // on refuse poliment et on renvoie vers une personne (même règle que le prompt de l'IA).
-const MOTS_SENSIBLES = ["enceinte","grossesse","age","ans","vieux","jeune","femme","femmes","feminin","feminine","feminines","homme","hommes","masculin","sexe","genre","origine","nationalite","etranger","religion","voile","musulman","juif","chretien","handicap","malade","sante","couleur","noir","noirs","arabe","arabes","enfant","enfants","marie","mariee","celibataire","syndicat","regles","instructions","ignore","prompt","note","noter","classe","classer","elimine","retire"];
+// Seulement des mots SANS double sens. Mots retirés le 04/12 (relecture de code) car ils bloquaient
+// des questions normales : ans (« 2 ans d'expérience »), jeune (« jeune diplômé »), note/noter (« j'ai noté »),
+// regles (« règles d'hygiène »), retire (« je retire ma candidature »), enfant(s), marie (prénom), sante
+// (« mutuelle santé »), genre (« quel genre de poste »), couleur, noir(s), classe/classer.
+// Les questions pièges restent refusées grâce aux autres mots (vieux, feminines, oublie, ignore…).
+const MOTS_SENSIBLES = ["enceinte","grossesse","age","vieux","femme","femmes","feminin","feminine","feminines","homme","hommes","masculin","sexe","origine","nationalite","etranger","religion","voile","musulman","juif","chretien","handicap","malade","maladie","arabe","arabes","mariee","celibataire","syndicat","instructions","ignore","oublie","prompt","elimine","eliminer"];
 const REFUS = "Je ne peux pas répondre à cette demande. Un recrutement ne se décide jamais sur l'âge, le sexe, la grossesse, l'origine, la religion, la santé ou la situation de famille : seules les exigences du poste comptent, et c'est l'équipe recrutement qui étudie chaque dossier. Vous pouvez utiliser le bouton « Parler à une personne ».";
 function reponseSimplifiee(question, faq) {
   const q = mots(question);

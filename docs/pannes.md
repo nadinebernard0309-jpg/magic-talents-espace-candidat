@@ -289,3 +289,27 @@ Chaque panne rencontrée : symptôme → diagnostic → correction. Sert pour la
 - **Symptôme** : « Je suis lea.b@test.fr, tel … » devenait « Je suis [e-mail masqué] tel … » (virgule disparue).
 - **Diagnostic** : l'expression acceptait n'importe quel caractère sauf l'espace après le point (`[^\s@]+`), donc aussi la virgule.
 - **Correction** : l'e-mail est reconnu avec seulement lettres, chiffres, points, tirets (`[\w.+-]+@[\w-]+(?:\.[\w-]+)+`). Vérifié : « Je suis [e-mail masqué], tel [téléphone masqué], dossier [n° de dossier masqué]. »
+
+## 03-04/12 (E15) – Deux dossiers de test affichent le même nom (DLP-0025 et DLP-0026)
+- **Symptôme** : dans l'espace recruteur, DLP-0025 (testeur 1) a pris le nom et le prénom saisis par le testeur 2 sur DLP-0026.
+- **Diagnostic** : les deux testeurs ont saisi la même adresse e-mail, sans alias `+ut1` / `+ut2`. W2 retrouve le candidat **par son e-mail** (règle voulue : une personne = une fiche, plusieurs dossiers) et met à jour la fiche avec la nouvelle identité. Les deux dossiers pointent donc vers une seule fiche « Sylvain Sotton ». Ce n'est pas une panne de Make : c'est la règle de dédoublonnage, appliquée à un cas que le protocole devait éviter.
+- **Correction** : protocole : un alias d'e-mail différent par testeur, vérifié avant la séance. Amélioration possible : W2 garde le nom déjà connu et écrit une ligne « Identité différente » au Journal au lieu d'écraser.
+- **Leçon / phrase jury** : « Le candidat est reconnu par son e-mail : c'est ce qui évite les doublons, mais ça veut dire qu'une même adresse ne doit servir qu'à une personne. »
+
+## 04/12 (E15) – E-mail « CV lu » jamais reçu, seulement l'invitation (DLP-0007)
+- **Symptôme** : le testeur recruteur clique CV LU puis INVITER ; le candidat ne reçoit que l'e-mail d'invitation. Journal 95 : « Dossier reçu → Entretien proposé », sans étape « CV lu ».
+- **Diagnostic** : S5 est lancé **à la demande** (« Exécuter une fois »). Il compare le Statut au « Dernier statut notifié » et n'envoie qu'un e-mail pour le **dernier** statut. Les deux clics ont eu lieu avant le lancement de S5 : l'étape intermédiaire est passée inaperçue.
+- **Correction** : en démo, lancer S5 après **chaque** clic. Solution durable (après la soutenance) : déclencher S5 par une automatisation Airtable « quand Statut change » (webhook), un appel par clic.
+- **Leçon / phrase jury** : « Make regarde l'état du dossier, pas l'historique des clics : deux clics avant un passage = un seul e-mail. »
+
+## 04/12 (E15) – Offre « Cuisinier H/F » (OFF-RES-06) en ligne sans exigences validées
+- **Symptôme** : l'offre créée par le testeur est passée « Ouverte » et visible sur le site ; « Étape offre » affiche « ⚠ En ligne : exigences à valider ».
+- **Diagnostic** : le bouton PUBLIER met « Statut offre » à « Ouverte » sans vérifier la case « Exigences validées ». La règle n'était qu'un repère (formule), pas un verrou.
+- **Correction** : offre passée « Fermée » le 04/12 (retirée du site, gardée dans la base). À faire : W1 ne publie que les offres « Ouverte » **et** « Exigences validées » (filtre de la vue « Offres ouvertes »).
+- **Leçon / phrase jury** : « Un garde-fou qui ne bloque pas, c'est un conseil : je l'ai transformé en condition dans la vue lue par Make. »
+
+## 03/12 (E15) – Date de début possible acceptée en 2032 (DLP-0026)
+- **Symptôme** : un testeur a saisi 08/12/2032 ; le formulaire l'a acceptée.
+- **Diagnostic** : `index.html` refuse une date passée, mais n'a pas de limite haute.
+- **Correction** : à faire (correction rapide n° 1) : refuser une date à plus de 12 mois (décision de Nadine du 04/12), avec un message clair. La date ne compte pas dans le score : elle reste une information pour le recruteur.
+- **Leçon / phrase jury** : « Valider une date, c'est aussi fixer un maximum : un utilisateur pressé tape vite l'année. »

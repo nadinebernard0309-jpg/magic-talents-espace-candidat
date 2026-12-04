@@ -1582,7 +1582,14 @@ async function chargerDossier(numero, email, messageEnTete){
     const noteDemo = err.code === "INTROUVABLE" && !estLive("suivi")
       ? `<p style="margin-top:.5rem"><em>Mode démonstration : une candidature n'est visible que sur l'appareil où elle a été envoyée. Pour essayer depuis un autre appareil : DLP-0002 et karim.haddad@example.com.</em></p>`
       : "";
-    zone.innerHTML = alerteHtml("erreur", m.titre, m.texte, noteDemo);
+    // Après une réservation (W4) ou un envoi de CV (W6), on relit le dossier (W3) avec un message en tête
+    // (« C'est réservé ! », « CV bien reçu »…). Si cette relecture échoue, on GARDE ce message :
+    // l'action a bien eu lieu dans Airtable, seul l'affichage du dossier n'a pas pu être rafraîchi.
+    if (messageEnTete) {
+      m.titre = "Le dossier n'a pas pu être réaffiché";
+      m.texte = "Le message ci-dessus reste valable. Seul l'affichage de votre dossier n'a pas pu être mis à jour : cliquez sur « Voir mon dossier » dans quelques instants.";
+    }
+    zone.innerHTML = (messageEnTete || "") + alerteHtml("erreur", m.titre, m.texte, noteDemo);
   } finally {
     btn.disabled = false; btn.textContent = "Voir mon dossier";
     if (secondesRestantes() > 0) afficherBlocage(); // garde le message d'erreur, bloque le bouton
