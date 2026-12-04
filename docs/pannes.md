@@ -337,3 +337,25 @@ Chaque panne rencontrée : symptôme → diagnostic → correction. Sert pour la
 - **Correction** : module 15, nouvelle variable `sources` = `remove(ifempty(9.jsonResponse.sources; emptyarray); null)` ; les modules 16 utilisent cette liste nettoyée. Rejoué juste après : même question → réponse en 9,9 s, `sources: []`, aucune erreur. Attention : W5 se désactive après **3 erreurs d'affilée** (`maxErrors` = 3) ; il est resté actif.
 - **Leçon / phrase jury** : « Une réponse structurée n'est pas forcément propre : Make nettoie ce que l'IA renvoie avant de s'en servir. »
 
+
+## 04/12 (E16) – S6 Purge RGPD trouvé actif avant la soutenance
+- **Symptôme** : pendant la recette n° 2, la liste des scénarios Make montre « P5 – S6 Purge RGPD » **actif**, avec une prochaine exécution le 05/12 à 03 h 17. La décision du 02/12 était : désactivé jusqu'après la soutenance (démo avec « Exécuter une fois »).
+- **Diagnostic** : très probablement rallumé avec les autres le 03/12, quand tous les scénarios avaient été trouvés désactivés (panne E12b) puis réactivés d'un coup. Risque : cette nuit, S6 aurait supprimé la fiche « Test Purge RGPD » préparée pour la démo (À purger = Oui), et un dossier Incomplet de test laissé trop longtemps.
+- **Correction** : S6 désactivé le 04/12 vers 18 h 46 (rien n'avait encore été purgé : prochaine exécution non atteinte). Ajouté à la liste « avant de monter sur scène » : W1-W6 et S5 actifs, **S6 désactivé**.
+- **Leçon / phrase jury** : « Rallumer tout d'un coup, c'est rallumer aussi ce qui devait rester éteint : je vérifie l'état de chaque scénario un par un. »
+
+## Pannes choisies pour la soutenance (E16, 04/12)
+
+*Pourquoi ces deux-là : la première a vraiment eu lieu cette semaine et touche toute la chaîne (site → Make) ; la seconde montre la cohérence entre Airtable et le site, avec un message dans la console. Les deux se montrent en moins de 2 minutes, sans e-mail et sans rien supprimer.*
+
+### Panne n° 1 – « Service momentanément indisponible » : un scénario Make est éteint (vécue le 03/12, rejouée en E16)
+- **Symptôme** : dans « Mon suivi », le candidat tape son N° et son e-mail et lit « Service momentanément indisponible – Nous n'arrivons pas à joindre le service de recrutement ». Le site ne plante pas.
+- **Diagnostic** : 1) badge du site : « Connecté à Make · 6/6 », donc l'URL est bien là ; 2) Make → dossier « P5 – Magic Talents » : W3 Suivi est **désactivé** ; 3) un webhook éteint ne fait pas tourner le scénario : Make garde la demande en file d'attente et répond seulement « Accepted » au lieu du JSON attendu, que le site traite comme une panne.
+- **Correction** : réactiver W3 (interrupteur ON), puis regarder la file d'attente du webhook (la vider si elle contient des demandes vides de robots). Relancer « Voir mon dossier » : la frise s'affiche.
+- **Comment je la montre en direct** (≈ 1 min 30) : Make → W3 → OFF ; site → Mon suivi → DLP-0007 + chloe.garcia@example.com → message d'indisponibilité ; Make → montrer W3 éteint ; ON ; relancer → frise étape 1. *Plan B si le réseau est lent : `?panne=1` montre le même message sans toucher à Make.*
+
+### Panne n° 2 – A1 « statut inconnu » : Airtable et le site ne parlent plus la même langue
+- **Symptôme** : le candidat voit « Nous n'arrivons pas à afficher l'avancement de votre dossier » au lieu de la frise.
+- **Diagnostic** : F12 → Console : `[Panne A1] Statut inconnu reçu pour DLP-0006 : « Clôturé - Non retenu »`. Le site ne connaît que les 7 libellés exacts d'Airtable (liste `STATUTS` d'`index.html`) ; ici, un tiret court « - » au lieu du tiret long « – ». Déjà vécu le 01/12 sous une autre forme : l'ancien statut « Dossier clôturé » resté dans la mémoire de la démo (boîte `magicTalents.demo.v1`, passée en v2).
+- **Correction** : remettre le libellé exact dans Airtable (« Clôturé – Non retenu », tiret long). Si un statut est vraiment ajouté un jour, l'ajouter aussi à `STATUTS` dans `index.html`.
+- **Comment je la montre en direct** (≈ 1 min 30) : Airtable → Candidatures → DLP-0006 → Statut : taper « Clôturé - Non retenu » (tiret court, Airtable crée l'option) ; site → Mon suivi → DLP-0006 + lucas.petit@example.com → message ; F12 → ligne `[Panne A1]` ; Airtable → remettre « Clôturé – Non retenu » (tiret long) ; relancer → frise étape 5. **Ne pas lancer S5 entre les deux** (Statut et Dernier statut notifié redeviennent identiques : aucun e-mail ne part). Après la soutenance, supprimer l'option en tiret court de la liste du champ Statut.

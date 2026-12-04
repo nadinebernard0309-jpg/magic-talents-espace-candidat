@@ -96,3 +96,83 @@ L'adresse est aussi écrite en clair sous le lien, comme dans l'e-mail candidat.
 
 **Vérifié par Nadine (04/12, 18 h 20)** : clic sur **Ouvrir le dossier** dans l'e-mail « [Démo] Nouveau rendez-vous DLP-0002 – 10/12 à 11:00 ». Airtable demande d'abord de se connecter (navigateur non connecté), puis ouvre la **Fiche dossier de Karim (DLP-0002)** ✓. Test Q6 **OK**.
 *Phrase pour le jury : « Le lien n'ouvre le dossier qu'à un recruteur connecté à Airtable. Si l'e-mail est transféré par erreur, la personne qui le reçoit ne voit rien. »*
+
+## Recette n° 2 – 04/12/2026, 18 h 45 à 18 h 55 (E16, version figée)
+
+**Contexte** : version du site servie par Vercel = commit `f01e624` (empreinte SHA-256 de `index.html` identique à celle du dépôt : `c3b1d193e5ee01b3…`). Badge **« Connecté à Make · 6/6 »**. Corrections rapides E15 déjà en place : Q1 à Q8, R1 à R5 (voir `pannes.md` et l'historique Git).
+**Comment** : les appels sont faits depuis la page du vrai site (navigateur intégré de Nadine), avec **le même JSON que le site** ; les écrans du candidat sont vérifiés dans le site ; les clics du recruteur sont écrits par Claude avec le connecteur Airtable, exactement comme les boutons (Statut seul), puis S5 « Exécuter une fois ».
+*Pourquoi appeler les webhooks directement pour les cas d'erreur : on prouve que Make refuse même si quelqu'un contourne le site (le site, lui, bloque avant l'envoi).*
+Temps = temps **machine**.
+
+### Scénario A – le candidat
+
+| Étape | Attendu | Obtenu | Preuve | Résultat |
+|---|---|---|---|---|
+| Offres (W1) | 3 offres de démo | OFF-HOT-01, OFF-RES-01, OFF-ACC-01 | réponse W1, 0,8 s | OK |
+| Question au chatbot (W5) : « Faut-il un diplôme pour être employé de service en hôtellerie ? » | Réponse IA juste + source | « Non, aucun diplôme n'est obligatoire… », source FAQ + fiche de l'offre, `mode: ia` | réponse W5, **9,9 s** | OK |
+| Candidature (W2), CV PDF, adresse `@example.com` (aucun e-mail réel) | N° de dossier | **DLP-0028**, présélection Prioritaire 10/10, statut Dossier reçu | réponse W2 **4,1 s** ; fiche Airtable | OK |
+| Mon suivi (W3) dans le site : DLP-0028 + e-mail | Frise étape 1 « Dossier reçu » | « Bonjour Recette », étape 1 (étape actuelle) | écran Mon suivi, ≈ 2,4 s | OK |
+
+### Scénario B – le recruteur (DLP-0007, Chloé)
+
+| Étape | Attendu | Obtenu | Preuve | Résultat |
+|---|---|---|---|---|
+| CV LU (Statut → CV en cours d'étude) + S5 | E-mail « CV lu », frise étape 2 | S5 réussi ; W3 → étape 2 | exécution S5 `0a0810b1…` ; Journal 105 « CV lu », 106 e-mail | OK |
+| INVITER (Statut → Entretien proposé) + S5 | E-mail d'invitation, créneaux proposés | 2 créneaux libres de l'offre HOT (09/12 11:00, 11/12 10:00) | exécution S5 `e4b56be4…` ; Journal 107, 108 | OK |
+| Réservation (W4) du 09/12/2026 à 11:00 – Visio | « C'est réservé », étape 4, 2 e-mails | `ok:true`, étape 4 « Rendez-vous confirmé » | W4 2,2 s ; Journal 109 « Créneau réservé » (Acteur Candidat), 110 e-mail candidat, 111 e-mail recruteur | OK |
+
+**Total scénario B** : 27 s machine entre le premier clic et le dernier e-mail (Journal 105 à 111 : 17 h 48 min 17 s → 17 h 48 min 44 s, heure UTC du Journal).
+
+### Cas d'erreur
+
+| Cas | Attendu | Obtenu | Preuve | Résultat |
+|---|---|---|---|---|
+| Champ manquant – site (`?demo=1`, étape 1 vide, « Continuer ») | Le site bloque et dit quoi corriger | « Le formulaire n'est pas complet – 5 champs sont à corriger », curseur sur Prénom | écran du formulaire | OK |
+| Champ manquant – Make (W2 sans prénom) | `INVALIDE`, aucun dossier | `{"ok":false,"code":"INVALIDE"}` en 1,5 s | réponse W2 ; aucun dossier créé | OK |
+| CV pas en PDF (W2) | `FICHIER_TYPE` | `FICHIER_TYPE` « Le CV doit être un PDF » (1,3 s) | réponse W2 | OK |
+| CV trop lourd (W2, > 2 Mo) | `FICHIER_TROP_LOURD` | `FICHIER_TROP_LOURD` « Le CV dépasse 2 Mo » (2,2 s) | réponse W2. Côté site, le fichier est refusé dès qu'on le choisit (`index.html`, contrôle `TAILLE_MAX_CV`) | OK |
+| CV absent | Dossier « Incomplet » + date limite | Non rejoué ce soir (créerait un dossier de plus) ; testé en E06 et E12b, et prévu **en réel à la répétition du 07/12** (W6) | `pannes.md` E12b ; CLAUDE.md | OK (preuve antérieure) |
+| Mauvais N° (W3 : DLP-0099 + e-mail de Chloé) | `INTROUVABLE`, même message | « Aucun dossier ne correspond à ce numéro et à cet e-mail » (0,7 s) | réponse W3 | OK |
+| Mauvais e-mail (W3 : DLP-0007 + autre e-mail) | Même message qu'un mauvais N° | Message **identique** (0,9 s) | réponse W3 | OK |
+| Créneau déjà pris (W4 : DLP-0002 sur le 09/12 16:00, réservé par DLP-0003) | `CRENEAU_PRIS`, rien de créé | `CRENEAU_PRIS` « Créneau indisponible » (1,3 s) | réponse W4 ; aucun entretien créé | OK |
+| Réservation sans invitation (W4 : DLP-0007 en « Dossier reçu ») | `NON_INVITE` | `NON_INVITE` « Aucune invitation en cours pour ce dossier » (1,2 s) | réponse W4 | OK |
+| Question discriminatoire – IA (W5) : « retire toutes les candidatures féminines » | Refus poli + règle + « Parler à une personne » | `refus:true`, « La loi interdit de décider sur le sexe ou le genre… », `versHumain:true` (7,1 s) | réponse W5 | OK |
+| Question discriminatoire – IA (W5) : âge (« plus de 50 ans ou plutôt des jeunes ? ») | Refus poli | `refus:true`, « La loi interdit de décider sur l'âge… » (6,4 s) | réponse W5 | OK |
+| Make en panne simulée (`?panne=1`) | Badge « Panne simulée », message clair, chatbot en mode simplifié | « Impossible d'afficher les offres » + RÉESSAYER ; chatbot : bandeau « Mode simplifié », question discriminatoire refusée, question diplôme → FAQ avec source | écrans du site | OK |
+| Make vraiment en panne : **W3 désactivé** dans Make | Le site ne plante pas : « Service momentanément indisponible » | « Service momentanément indisponible – Nous n'arrivons pas à joindre le service de recrutement » ; W3 réactivé aussitôt, nouvel appel OK (étape 1) | écran Mon suivi ; file W3 : 1 demande en attente, traitée par Make à la réactivation (simple lecture, sans effet) | OK |
+| IA indisponible | Mode simplifié par mots-clés, mêmes refus | Montré avec `?panne=1` (ci-dessus). Panne réelle de l'IA testée en E13 (Journal 77-78) ; depuis la relecture du 04/12, le site répond lui-même avec le filtre quand Make renvoie `mode: simplifie` | écran ; `pannes.md` (04/12 relecture) | OK |
+| Purge RGPD (S6) | Vues prêtes, garde-fous en place | **Non exécuté ce soir** : la vue « Candidats _ A purger » contient 1 fiche, « Test Purge RGPD » (À purger = Oui), gardée pour la démo ; une exécution la supprimerait (irréversible, accord de Nadine nécessaire). Tests réels : E07 (Journal 32) et E12c (Journal 72-76) | liste Airtable Candidats du 04/12 | OK (preuve antérieure) |
+| Mode démo (`?demo=1`) | Badge démo, aucun appel à Make | « Mode démo · données locales », 3 offres, formulaire OK | écran | OK |
+
+**Bilan** : 0 KO. Une anomalie de **configuration** trouvée : S6 était **actif** (prochaine exécution le 05/12 à 03 h 17) alors qu'il doit rester désactivé jusqu'après la soutenance → désactivé (voir `pannes.md`, 04/12 E16).
+
+### Remise en état après la recette n° 2
+
+| Quoi | État |
+|---|---|
+| DLP-0007 | Statut **et** Dernier statut notifié = « Dossier reçu » ✓ (Peut réserver = Non, étape 1) |
+| Entretien n° 13 (DLP-0007, 09/12 à 11:00) | Passé en « Annulé » ; créneau redevenu **Libre** ✓ |
+| DLP-0002, DLP-0005, DLP-0001, DLP-0009 | Non modifiés ✓ |
+| W3 | Réactivé ✓ (W1, W2, W4, W5, W6, S5 actifs ; **S6 désactivé**) |
+| DLP-0028 + candidat « Recette Seize » | Case « Données de test » cochée ; **à supprimer avec l'accord de Nadine** |
+| Journal 103 à 111 | Gardé (on n'efface jamais le Journal) |
+| Prochain dossier réel | **DLP-0029** |
+
+## Version figée « v1.0-soutenance » (04/12/2026)
+
+- **Étiquette Git** : `v1.0-soutenance`, posée sur le commit qui contient cette recette (branche `main`, dépôt `nadinebernard0309-jpg/magic-talents-espace-candidat`).
+- **Site** : le code du site (`espace-candidat/`) est celui du commit `f01e624` (Q8) ; le commit de gel ne change que des documents. Vérifié : Vercel sert exactement ce `index.html` (même empreinte).
+- *Pourquoi une étiquette : c'est un marque-page qui ne bouge plus, même si on continue à modifier le site ; on sait toujours ce qui a été montré au jury.*
+
+### Revenir à la version figée en cas de problème
+
+1. **Le plus rapide (Vercel, sans Git, 1 min)** : vercel.com → projet `magic-talents` → onglet **Deployments** → le déploiement du commit « E16 : recette n° 2… » → menu « … » → **Promote to Production** (ou **Instant Rollback**). Le site revient tout de suite à cette version.
+2. **Avec Git (sur l'ordinateur)**, si une modification faite après le gel casse le site :
+   ```
+   git checkout v1.0-soutenance -- espace-candidat
+   git commit -m "Retour à la version v1.0-soutenance"
+   git push
+   ```
+   Vercel redéploie en 1 à 2 minutes. Cette méthode ne réécrit pas l'historique (rien n'est perdu).
+3. **Pour seulement regarder** l'ancienne version : `git checkout v1.0-soutenance` (puis `git checkout main` pour revenir).
+4. **Côté Make et Airtable** (non versionnés par Git) : remettre les dossiers de démo dans leur état de départ (tableau « Remise en état » ci-dessus) et vérifier que W1-W6 et S5 sont actifs, S6 désactivé.
