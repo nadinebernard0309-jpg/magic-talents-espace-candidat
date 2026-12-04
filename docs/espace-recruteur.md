@@ -244,3 +244,47 @@ Avant, la référence était tapée à la main (risque de doublon ou de faute). 
 ### 8.8 Démo (phrase pour le jury)
 
 « Je passe d'un rôle à l'autre : Claire ne voit que l'Accueil & exploitation, Julien la Restauration, Marc seulement son entretien avec le CV et le message, sans aucun score. Une offre créée par un chargé reste en brouillon ; le responsable valide les exigences et la publie : elle apparaît sur le site ; il la ferme : elle disparaît. »
+
+## 9. Corrections après tests E15 (04/12)
+
+Tests utilisateurs E15 : espace recruteur noté **1,5/5** (dossiers introuvables, dossier qui « disparaît » après INVITER, bouton INVITER peu visible, publication d'offre introuvable, nouveaux dossiers assignés à personne). Cinq corrections, sans changer d'outil, sans toucher au site ni aux scénarios Make. Statut, Dernier statut notifié, Score, Présélection et Motif de présélection n'ont pas été modifiés.
+
+### 9.1 R1 – « Ma file du jour »
+- Pages « Claire – Accueil, exploitation & hôtellerie » (`pagbGgpqCjDrmYaoW`) et « Julien – Restauration » (`pagI2g9XhWwqKUAfc`) : filtre par « Famille (texte) » conservé sur chaque section.
+- Section 1 **« Ma file du jour »** : Statut = Dossier reçu ou CV en cours d'étude. Colonnes : Action attendue, N° dossier, Nom candidat, Intitulé offre, Présélection, Score, Jours sans changement. Tri : Présélection, puis Score décroissant, puis Date de candidature (plus ancien d'abord).
+- Section 2 **« En cours »** (Entretien proposé, Rendez-vous confirmé) et section 3 **« Clôturés »** (Retenu, Non retenu, le plus récent d'abord, avec le motif communiqué) : un dossier change de section, il ne disparaît jamais.
+- Accueil (`pagWmf2Zi9geteI9z`) : grille **« En cours »**, toutes familles, avec le recruteur assigné.
+- Vérifié après publication : Claire = DLP-0007, DLP-0001 (file) et DLP-0002, 0008, 0003 (en cours) ; Julien = DLP-0005, DLP-0004 (file).
+
+### 9.2 R2 – Fiche dossier (`paggJVJy4h2PocqmA`) et boutons
+- Constat : sur le plan gratuit, l'en-tête de la fiche n'affiche **qu'un bouton** (CV LU) ; les autres sont rangés dans le menu **« ··· »** à côté. C'est la vraie cause de « INVITER peu visible ». Les boutons ne se déplacent pas dans la fiche.
+- Correction : libellés numérotés par Nadine dans l'ordre d'usage : **« 1 · CV LU »**, **« 2 · INVITER À UN ENTRETIEN »**, **« 3 · CLÔTURER – RETENU »**, **« 3 · CLÔTURER – NON RETENU »**. Action, confirmation et Make inchangés (S5 lit le Statut, pas le libellé).
+- Description en tête du groupe « Dossier » : « Lisez d'abord Action attendue », puis l'ordre des boutons et l'endroit où ils sont (1 visible, 2 et 3 dans le menu ···), puis le rappel S5.
+- Formule **« Action attendue »** : cite le numéro du bouton et sa place, par exemple « → 2 · INVITER À UN ENTRETIEN (menu ··· en haut à droite), ou choisir un motif puis 3 · CLÔTURER – NON RETENU ». Elle n'est lue ni par Make ni par le site.
+
+### 9.3 R3 – Publication des offres
+- Vue « Offres ouvertes » (`viwxoLMdSEbWxhwGm`, lue par W1) : Statut offre = Ouverte **ET** Exigences validées coché. Une offre non validée n'arrive plus sur le site, même passée en « Ouverte ». Les 3 offres de démo restent en ligne (vérifié).
+- Formule « Étape offre » : une offre Ouverte non validée affiche « ⛔ Bloquée : la responsable doit valider les exigences (disponibilités, langues, prérequis) avant la mise en ligne ». Autres libellés : « Brouillon : exigences à valider par la responsable », « Prête : la responsable peut publier ».
+- Page Offres (`paggy5brEGciJMnmk`) : « Étape offre » en première colonne ; onglet **« À valider »** = brouillons + offres bloquées ; onglet « En ligne » = ouvertes ET validées.
+- Accueil : compteur **« Offres à valider »** ; le compteur « Offres ouvertes » ne compte plus que les offres validées (comme le site).
+- Formulaire « Créer une offre » (`pagdxKmsI9rlRSedG`) : message après envoi « Votre offre est enregistrée en brouillon. La responsable recrutement la valide dans Offres > À valider avant sa mise en ligne. » (réglé à la main : Paramètres > Après l'envoi).
+
+### 9.4 R4 – Automatisation Airtable « Assigner un recruteur » (`wflkXXaGsI1SgdbSB`)
+- Déclencheur : création d'une candidature. Une branche par famille : si « Recruteur assigné » est vide, recherche dans Recruteurs du Rôle « Chargé(e) de recrutement » dont « Familles suivies » contient la famille, puis écriture dans « Recruteur assigné ». Accueil & exploitation ou Hôtellerie → Claire Martin ; Restauration → Julien Lefèvre. Aucun nom écrit en dur : c'est la table Recruteurs qui décide.
+- Ne touche ni Statut, ni Score, ni Présélection ; ne modifie pas les dossiers existants. Famille vide = rien ne se passe.
+- Test intégré par Nadine le 04/12 sur **DLP-0027** (dossier vide créé pour le test, « Données de test » coché) : « Recruteur assigné » = **Julien Lefèvre** ✓. Relancer ensuite le test des conditions ne fait plus rien : le recruteur n'est plus vide (c'est le garde-fou : un dossier déjà assigné n'est jamais réassigné).
+- **Automatisation activée** par Nadine le 04/12 (état « déployée »). DLP-0027 supprimé avec l'accord de Nadine (04/12, 12 h 03 ; aucun Journal, entretien ni candidat rattaché). Prochain dossier réel : **DLP-0028**.
+- Preuve en démo : le dossier Incomplet créé le 07/12 au soir (W6) doit avoir son recruteur assigné tout seul.
+
+### 9.5 R5 – Page « Comment ça marche » (`pagNnAZxFwY73MGik`, première page)
+5 étapes : 1 ouvrir sa page (Claire ou Julien) ; 2 traiter « Ma file du jour » du haut vers le bas ; 3 ouvrir un dossier et suivre « Action attendue » ; 4 après un clic, lancer S5 dans Make (« Exécuter une fois ») pour l'e-mail au candidat ; 5 offre : formulaire « Créer une offre », puis validation par la responsable dans Offres > À valider. Un compteur « Dossiers à traiter ».
+Rappel en bas : « Le tri signale, il ne refuse jamais : toute décision est prise par un humain. »
+Page créée comme tableau de bord (l'API ne crée pas de page de texte seul), placée en tête du menu à la main.
+
+### 9.6 Limites (plan gratuit / API) – à dire au jury
+- Visibilité conditionnelle des boutons, couleurs foncées et codes hex : payants. Remplacés par les numéros sur les boutons, « Action attendue » et l'ordre des sections.
+- Un seul bouton visible dans l'en-tête de la fiche, les autres dans « ··· » : compensé par la numérotation et par « Action attendue », qui dit lequel utiliser et où il se trouve.
+- L'API ne permet ni de déplacer les éléments d'une fiche, ni de régler le message après envoi d'un formulaire, ni de changer l'ordre des pages, ni de lancer le test d'une automatisation : faits à la main par Nadine.
+
+### 9.7 Phrase pour le jury
+« Les tests ont montré que les recruteurs se perdaient. J'ai réorganisé l'espace autour d'une file du jour qui ne perd jamais un dossier, d'un repère "Action attendue" qui dit quel bouton utiliser et où il est, d'une validation obligatoire avant la mise en ligne d'une offre, et d'une assignation automatique selon la famille. Le tri signale, il ne refuse jamais : toute décision est prise par un humain. »
