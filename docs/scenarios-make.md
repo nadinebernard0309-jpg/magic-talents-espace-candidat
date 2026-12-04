@@ -1,6 +1,6 @@
 # Scénarios Make – Magic Talents (Projet 5)
 
-Version 10 – 04/12/2026 (Q4 : W5 lit la vue « Offres ouvertes » et donne une liste courte à l'IA, modules 18-19 ; sources vides retirées au module 15). Version 9 – 03/12/2026 (E13 : W5 Chatbot, agent IA + mode simplifié, §6 quinquies). Version 8 – 03/12/2026 (E12c : règle des 8 jours dans S6 + correction « vue vide »). Version 7 – 03/12/2026 (E12b : W6 Complément). Version 6 – 03/12/2026 (E12 : compteur d'essais TROP_ESSAIS dans W3 et W4). Version 5 – 02/12/2026 (E10 : W4 Réservation). Version 4 – 02/12/2026 (E09 : S5 Statuts, e-mails après un clic recruteur). Version 3 – 02/12/2026 (E07 : S6 Purge RGPD). Version 2 – 02/12/2026 (E05 : W2 Candidature). Version 1 – 02/12/2026 (E04 : W1 Offres et W3 Suivi). Référence du contrat : `dictionnaire-donnees.md` §4 et §5.
+Version 11 – 04/12/2026 (Q6 : lien « Ouvrir le dossier » dans l'e-mail recruteur de W4, module 16). Version 10 – 04/12/2026 (Q4 : W5 lit la vue « Offres ouvertes » et donne une liste courte à l'IA, modules 18-19 ; sources vides retirées au module 15). Version 9 – 03/12/2026 (E13 : W5 Chatbot, agent IA + mode simplifié, §6 quinquies). Version 8 – 03/12/2026 (E12c : règle des 8 jours dans S6 + correction « vue vide »). Version 7 – 03/12/2026 (E12b : W6 Complément). Version 6 – 03/12/2026 (E12 : compteur d'essais TROP_ESSAIS dans W3 et W4). Version 5 – 02/12/2026 (E10 : W4 Réservation). Version 4 – 02/12/2026 (E09 : S5 Statuts, e-mails après un clic recruteur). Version 3 – 02/12/2026 (E07 : S6 Purge RGPD). Version 2 – 02/12/2026 (E05 : W2 Candidature). Version 1 – 02/12/2026 (E04 : W1 Offres et W3 Suivi). Référence du contrat : `dictionnaire-donnees.md` §4 et §5.
 Le site ne parle **qu'à Make** ; Make est le seul à lire et écrire dans Airtable (`appCTd4S5kavBeZUu`). Aucune clé dans le site.
 
 ## 1. Où sont les choses dans Make
@@ -345,7 +345,7 @@ Solution : après avoir créé l'entretien, Make **relit le créneau** (module 2
 | À qui | Objet | Contenu |
 |---|---|---|
 | Candidat | Entretien confirmé le {date à heure} | « Bonjour {prénom}, votre entretien ({format}, {durée} min) pour le poste {intitulé} est confirmé le {date}. » · « Un empêchement ? Répondez à cet e-mail pour prévenir l'équipe. » · N° de dossier · lien « Voir mon rendez-vous dans Mon suivi » · bandeau « Projet pédagogique fictif… » |
-| Recruteur (assigné au dossier, sinon celui du créneau) | Nouveau rendez-vous DLP-XXXX – {JJ/MM à HH:mm} | Dossier, candidat (nom), poste, rendez-vous et durée ; « Le dossier est passé au statut Rendez-vous confirmé. » · bandeau |
+| Recruteur (assigné au dossier, sinon celui du créneau) | Nouveau rendez-vous DLP-XXXX – {JJ/MM à HH:mm} | Dossier, candidat (nom), poste, rendez-vous et durée ; « Le dossier est passé au statut Rendez-vous confirmé. » · lien **« Ouvrir le dossier »** vers la Fiche dossier de l'Interface (`https://airtable.com/appCTd4S5kavBeZUu/paggJVJy4h2PocqmA/` + ID de la candidature ; ajouté le 04/12, Q6 ; il faut être connecté à Airtable) · bandeau |
 
 Adresses fictives (`example.com`) → boîte de test, objet préfixé « [Démo] » et phrase d'avertissement en tête, comme S5. Aucune adresse e-mail n'est écrite au Journal.
 

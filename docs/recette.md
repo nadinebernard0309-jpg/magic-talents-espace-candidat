@@ -77,3 +77,22 @@ On note ce qui a marché, les temps mesurés et ce qui a coincé. Les pannes von
 - Puis, après une remise en état à 7 h 40 : vrai clic **INVITER** sur DLP-0007 (7 h 41, Journal 60 + e-mail 61), réservation du 11/12/2026 à 10:00 – Visio dans Mon suivi (7 h 42, Journal 62 « Créneau réservé », Acteur Candidat), e-mails candidat et recruteur (63, 64). **Reçus et conformes** d'après Nadine ✓. Invitation → réservation : environ **1 min** à vitesse humaine.
 - À savoir : l'invitation est partie de « Dossier reçu » (sans passer par « CV LU »), car les 4 boutons sont toujours visibles (méthode B, la visibilité est payante). La confirmation et la colonne « Action attendue » guident le recruteur, mais ne bloquent pas.
 - Remise en état : DLP-0007 « Dossier reçu » (Statut + Dernier statut notifié), entretien n° 6 passé en « Annulé » (créneau du 11/12 à 10:00 redevenu Libre).
+
+## Test Q6 – Lien « Ouvrir le dossier » dans l'e-mail recruteur (04/12/2026, 18 h 00)
+
+**Changement** : dans « P5 – W4 Réservation » (8940571), module 16 « 8) E-mail au recruteur », un lien a été ajouté sous la phrase « Ouvrez la fiche dans l'espace recruteur… ». Il pointe vers la **Fiche dossier** de l'Interface (`pbdXI05OITDL5xI97`, page `paggJVJy4h2PocqmA`) et se termine par l'ID de la candidature (`{{4.array[1].id}}`) :
+`https://airtable.com/appCTd4S5kavBeZUu/paggJVJy4h2PocqmA/<ID de la candidature>`
+L'adresse est aussi écrite en clair sous le lien, comme dans l'e-mail candidat. **Rien d'autre n'a changé** : mêmes contrôles, même objet, même destinataire, et le scénario est toujours actif.
+*Pourquoi : le recruteur arrive directement sur le bon dossier au lieu de le chercher dans les listes.*
+
+| Étape | Résultat | Temps |
+|---|---|---|
+| Appel W4 (même JSON que le site) : DLP-0002 + karim.haddad@example.com, créneau « 10/12/2026 à 11:00 – Visio » (`rec41WdEvHrCFl1bs`) | `{"ok":true,"rendezVous":"10/12/2026 à 11:00 – Visio"}` | **3,2 s** |
+| Exécution Make `650a9f33…` | Réussie | – |
+| Journal | 100 « Créneau réservé » (Acteur Candidat), 101 e-mail candidat « [Démo] Entretien confirmé le 10/12/2026 à 11:00 », 102 e-mail recruteur « [Démo] Nouveau rendez-vous DLP-0002 – 10/12 à 11:00 » (boîte de test) | 17 h 00 min 15 s → 19 s (heure UTC du Journal) |
+| Lien de DLP-0002 | `https://airtable.com/appCTd4S5kavBeZUu/paggJVJy4h2PocqmA/recEAfLnpXa6eDKoE` | – |
+
+**Remise en état** : entretien n° 12 (`recFuz1RArYS8dqv1`) passé en « Annulé » ; le créneau du 10/12 à 11:00 est redevenu **Libre** ✓ ; DLP-0002 Statut **et** Dernier statut notifié = « Entretien proposé » ; Peut réserver = Oui ✓. Le Journal 100 à 102 est conservé.
+
+**Vérifié par Nadine (04/12, 18 h 20)** : clic sur **Ouvrir le dossier** dans l'e-mail « [Démo] Nouveau rendez-vous DLP-0002 – 10/12 à 11:00 ». Airtable demande d'abord de se connecter (navigateur non connecté), puis ouvre la **Fiche dossier de Karim (DLP-0002)** ✓. Test Q6 **OK**.
+*Phrase pour le jury : « Le lien n'ouvre le dossier qu'à un recruteur connecté à Airtable. Si l'e-mail est transféré par erreur, la personne qui le reçoit ne voit rien. »*
