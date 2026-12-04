@@ -305,7 +305,12 @@ Chaque panne rencontrée : symptôme → diagnostic → correction. Sert pour la
 ## 04/12 (E15) – Offre « Cuisinier H/F » (OFF-RES-06) en ligne sans exigences validées
 - **Symptôme** : l'offre créée par le testeur est passée « Ouverte » et visible sur le site ; « Étape offre » affiche « ⚠ En ligne : exigences à valider ».
 - **Diagnostic** : le bouton PUBLIER met « Statut offre » à « Ouverte » sans vérifier la case « Exigences validées ». La règle n'était qu'un repère (formule), pas un verrou.
-- **Correction** : offre passée « Fermée » le 04/12 (retirée du site, gardée dans la base). À faire : W1 ne publie que les offres « Ouverte » **et** « Exigences validées » (filtre de la vue « Offres ouvertes »).
+- **Correction** : offre passée « Fermée » le 04/12 (retirée du site, gardée dans la base), puis verrou posé (Q5, 04/12) :
+  1. Vue « Offres ouvertes » (`viwxoLMdSEbWxhwGm`, la seule lue par W1) : Statut offre = Ouverte **ET** Exigences validées coché. Make et le site ne changent pas.
+  2. Formule « Étape offre » : une offre Ouverte non validée affiche « ⛔ Bloquée : la responsable doit valider les exigences (disponibilités, langues, prérequis) avant la mise en ligne ».
+  3. Interface « Espace recruteur » : page Offres, onglet « À valider » (brouillons + offres bloquées, « Étape offre » en 1re colonne) ; Accueil, compteur « Offres à valider ».
+- **Test réel (04/12, 17 h 55)** : offre « TEST Q5 – Cuisinier (H/F) » (OFF-RES-07) créée Ouverte, non validée → « ⛔ Bloquée… » ; W1 appelé en direct : **3 offres, pas l'offre de test** ✓ ; onglet « À valider » et compteur « Offres à valider » = 1, avec la raison ✓. Case « Exigences validées » cochée → « En ligne sur le site » ; W1 : **4 offres, l'offre de test incluse** ✓. Puis offre passée « Fermée », et supprimée avec l'accord de Nadine (04/12, 17 h 56) : il reste les 3 offres de démo. Prochaine offre = n° 8.
+- **Limite** : le connecteur Airtable ne sait pas rendre un compteur cliquable vers un onglet. Le compteur « Offres à valider » l'indique dans son sous-titre (« à traiter dans Offres > À valider ») ; un lien se règle à la main dans l'éditeur d'Interface si le plan le permet.
 - **Leçon / phrase jury** : « Un garde-fou qui ne bloque pas, c'est un conseil : je l'ai transformé en condition dans la vue lue par Make. »
 
 ## 03/12 (E15) – Date de début possible acceptée en 2032 (DLP-0026)

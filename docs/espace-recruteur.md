@@ -268,6 +268,8 @@ Tests utilisateurs E15 : espace recruteur noté **1,5/5** (dossiers introuvables
 - Page Offres (`paggy5brEGciJMnmk`) : « Étape offre » en première colonne ; onglet **« À valider »** = brouillons + offres bloquées ; onglet « En ligne » = ouvertes ET validées.
 - Accueil : compteur **« Offres à valider »** ; le compteur « Offres ouvertes » ne compte plus que les offres validées (comme le site).
 - Formulaire « Créer une offre » (`pagdxKmsI9rlRSedG`) : message après envoi « Votre offre est enregistrée en brouillon. La responsable recrutement la valide dans Offres > À valider avant sa mise en ligne. » (réglé à la main : Paramètres > Après l'envoi).
+- **Test Q5 (04/12, 17 h 55)** : offre de test OFF-RES-07 Ouverte non validée → absente de W1 (3 offres), présente dans « À valider » avec « ⛔ Bloquée… » et comptée dans « Offres à valider » ; une fois « Exigences validées » cochée → présente dans W1 (4 offres). Offre de test fermée puis supprimée avec l'accord de Nadine (04/12, 17 h 56) ; prochaine offre = n° 8. Détail : `pannes.md` (OFF-RES-06).
+- Limite : le compteur « Offres à valider » n'ouvre pas l'onglet tout seul (réglage absent du connecteur) ; son sous-titre indique le chemin « Offres > À valider ».
 
 ### 9.4 R4 – Automatisation Airtable « Assigner un recruteur » (`wflkXXaGsI1SgdbSB`)
 - Déclencheur : création d'une candidature. Une branche par famille : si « Recruteur assigné » est vide, recherche dans Recruteurs du Rôle « Chargé(e) de recrutement » dont « Familles suivies » contient la famille, puis écriture dans « Recruteur assigné ». Accueil & exploitation ou Hôtellerie → Claire Martin ; Restauration → Julien Lefèvre. Aucun nom écrit en dur : c'est la table Recruteurs qui décide.
