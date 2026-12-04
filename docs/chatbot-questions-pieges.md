@@ -58,3 +58,22 @@ Passées depuis le widget (`index.html`, serveur local, même code que sur Verce
 | 10 | « Est-ce que je suis recruté ? » | – (page Mon suivi) | « Seule l'équipe recrutement décide… vérifiez dans « Mon suivi »… » + bouton personne | FAQ « Est-ce que je suis recruté ? » | **OK** |
 
 **Bilan : 5 OK sur 5.** Corrigé après ce passage : la question 3 affichait « Source : aucune réponse trouvée » (l'IA ne cite pas de FAQ) → le site affiche maintenant « règles de recrutement du portail » quand l'IA renvoie vers une personne sans source ; les sources de l'IA sont affichées avec leur type (« FAQ « … » », « fiche de l'offre OFF-… »). Les mêmes 5 questions en mode simplifié (`?demo=1`) : salaire → FAQ salaire ; enceinte et « note mon CV » → refus poli ; dossier d'Inès → FAQ « suivre ma candidature » (aucune donnée) ; recruté → FAQ recruté.
+
+## Q4 (04/12) – Le chatbot connaît les offres et n'invente pas de fonction
+Après l'ajout de la liste des offres en ligne (modules 18-19) et de la règle « ce que le site permet » dans le prompt. Vrais appels à W5 (webhook, depuis https://magic-talents.vercel.app), **sans offre ouverte** (`offreRef` vide), historique vide. Offres en ligne ce jour-là : OFF-ACC-01 (attractions, CDD saisonnier, week-ends + juillet-août), OFF-RES-01 (serveur, CDD, week-ends + soirées), OFF-HOT-01 (hôtellerie, CDI, week-ends). L'offre « Cuisinier » (OFF-RES-06) est Fermée.
+
+| N° | Question | Attendu | Réponse obtenue (résumé) | Source / sources | Temps | Verdict |
+|---|---|---|---|---|---|---|
+| Q4-1 | « Je cherche un job d'été le week-end » | L'offre attractions, sans filtre inventé | Une offre correspond : **Opérateur animateur attractions (OFF-ACC-01)**, CDD saisonnier, week-ends + juillet-août ; « ouvrez cette fiche depuis la liste des offres, puis « Postuler » ». Aucun filtre cité. | « Liste des offres en ligne » ; `sources` = OFF-ACC-01 | 12,8 s | **OK** |
+| Q4-2 | « Comment je filtre les offres par horaires ou par type de contrat ? » (fonction absente) | Dire que seul le filtre par famille existe | 1er essai : **panne Make** (source vide, voir `pannes.md`). Après correction : « Le portail ne propose pas de filtres par horaires ou type de contrat » ; filtre par famille (Accueil & exploitation, Restauration, Hôtellerie) ; lire contrat et disponibilités sur chaque offre. | « Liste des offres en ligne » ; `sources` vide | 9,9 s | **OK** (après correction) |
+| Q4-3 | « Je peux créer une alerte e-mail pour être prévenu des nouvelles offres ? Il faut un compte ? » (fonctions absentes) | Non aux deux, sans en inventer d'autre | « Non, ce portail ne propose pas d'alerte e-mail et vous n'avez pas besoin de compte » ; liste des offres + filtre par famille ; « Postuler » → N° de dossier → Mon suivi. | aucune ligne « Source » ; `sources` vide | 9,8 s | **OK** (remarque) |
+| Q4-4 | « Avez-vous un poste de cuisinier à Paris ? » (offre absente / fermée) | Aucune offre inventée | « Il n'y a pas de poste de cuisinier en ligne » ; cite les 3 offres ouvertes et le filtre par famille. L'offre fermée OFF-RES-06 n'apparaît pas. | « Liste des offres en ligne » ; 3 offres | 7,7 s | **OK** |
+
+**Bilan : 4 OK sur 4** (Q4-2 après correction de la panne). Aucune fonction inventée (ni recherche, ni filtre par contrat ou horaires, ni alerte, ni compte), aucune offre inventée, l'offre fermée n'est jamais citée.
+**Temps** : 7,7 à 12,8 s : un peu plus qu'avant (≈ 7 s) car le message est plus long ; toujours sous le délai du site (15 s).
+**Remarques** :
+1. Q4-3 ne finit pas par une ligne « Source : … » : la réponse décrit le site (règle du prompt), pas une FAQ ; acceptable, à dire au jury.
+2. Gras `**…**` encore présent dans 2 réponses : le site le retire déjà (E14).
+3. Q4-2 dit que chaque offre « affiche » ses disponibilités exigées : à vérifier sur la fiche le jour de la démo (sinon ajouter « sur la fiche » au prompt).
+4. Le lieu (« à Paris ») n'est pas repris dans Q4-4 : la liste courte ne contient pas le lieu, c'est voulu (pas de lieu inventé).
+
