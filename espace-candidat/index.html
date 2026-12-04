@@ -314,8 +314,27 @@ body{padding-bottom:4.5rem}  /* place pour le bouton flottant : il ne cache jama
 .chat-saisie .btn,.chat-humain{padding:.55rem .8rem}
 .chat-humain{width:100%}
 .chat-aide{font-size:.72rem;color:var(--titre);margin:0}
+/* Q3 : boutons-liens sous une réponse (charte : rectangle violet, MAJUSCULES) */
+.chat-liens{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.5rem;white-space:normal}
+.chat-liens .btn{padding:.4rem .7rem;font-size:.75rem}
+.chat-entete .boutons{display:flex;gap:.4rem}
+.chat-reduire{display:none}           /* « Réduire » : seulement sur téléphone */
 @media (max-width:600px){
-  .chat-panneau{right:0;bottom:0;width:100vw;max-width:100vw;height:85vh}
+  /* Q3 : 60 % de la hauteur (et non l'écran entier) : la page reste visible au-dessus.
+     dvh = hauteur réellement visible sur téléphone (barre d'adresse comprise) ; vh en secours. */
+  .chat-panneau{right:0;bottom:0;width:100vw;max-width:100vw;height:60vh;height:60dvh}
+  .chat-reduire{display:inline-flex}
+  /* Panneau plus bas : on compacte l'en-tête, les bandeaux et le pied pour laisser de la place au fil */
+  .chat-entete{padding:.45rem .7rem}
+  .chat-entete h2{font-size:.85rem}
+  .chat-entete .btn{padding:.25rem .5rem;font-size:.75rem}
+  .chat-mention,.chat-mode{padding:.3rem .7rem;font-size:.7rem}
+  .chat-fil{padding:.6rem .7rem}
+  .chat-pied{padding:.45rem .7rem;gap:.3rem}
+  .chat-aide{font-size:.66rem}
+  .chat-saisie .btn,.chat-humain{padding:.45rem .7rem}
+  .chat-panneau.reduit{height:auto}
+  .chat-panneau.reduit > :not(.chat-entete){display:none}   /* replié : seule la barre violette reste */
 }
 
 /* Responsive */
@@ -379,7 +398,10 @@ body{padding-bottom:4.5rem}  /* place pour le bouton flottant : il ne cache jama
   <section class="chat-panneau" id="chat-panneau" role="dialog" aria-labelledby="chat-titre" hidden>
     <div class="chat-entete">
       <h2 id="chat-titre">Assistant Magic Talents</h2>
-      <button type="button" class="btn btn-ligne" id="chat-fermer" aria-label="Fermer l'assistant (touche Échap)">Fermer</button>
+      <span class="boutons">
+        <button type="button" class="btn btn-ligne chat-reduire" id="chat-reduire" aria-expanded="true" aria-controls="chat-panneau" aria-label="Réduire l'assistant">Réduire</button>
+        <button type="button" class="btn btn-ligne" id="chat-fermer" aria-label="Fermer l'assistant (touche Échap)">Fermer</button>
+      </span>
     </div>
     <p class="chat-mention"><strong>Assistant d'information : il ne prend aucune décision sur votre candidature.</strong> Il répond avec notre FAQ et la fiche de l'offre affichée.</p>
     <p class="chat-mode" id="chat-mode" role="status" hidden></p>
@@ -1936,10 +1958,35 @@ async function repondreSimplifie(question){
     const r = reponseSimplifiee(question, await chargerFaq());
     const s = separerSource(r.reponse, r.source);
     // La source est la question de FAQ recopiée : on précise « FAQ » pour que le candidat sache d'où vient la réponse.
-    return { texte: s.texte, source: s.source ? "FAQ « " + s.source + " »" : "", refus: r.refus, versHumain: r.versHumain, mode: "simplifie" };
+    return { texte: s.texte, source: s.source ? "FAQ « " + s.source + " »" : "", refus: r.refus, versHumain: r.versHumain, mode: "simplifie",
+             liens: r.source ? liensDepuisSources([{ type: "FAQ", titre: r.source }]) : [] };
   } catch (e) {
     return { texte: "Je ne peux pas répondre pour le moment. L'équipe recrutement peut vous aider : utilisez le bouton « Parler à une personne ».", source: "", refus: false, versHumain: true, mode: "simplifie" };
   }
+}
+
+/* Q3 (04/12) — Bouton-lien sous la réponse, choisi d'après sa SOURCE (jamais d'après le texte de l'IA) :
+   - fiche d'une offre                 → « Voir l'offre »      (#/offre/REF)
+   - FAQ « Suivi de dossier » ou « Entretien » → « Ouvrir Mon suivi » (#/suivi)
+   - FAQ « Données personnelles »      → « Vos données »       (#/donnees)
+   La catégorie d'une question de FAQ est lue dans la FAQ embarquée (faq-chatbot.json, copie d'Airtable).
+   sources = [{ type: "Offre", ref } ou { type: "FAQ", titre }]  →  liens = [{ texte, href }] sans doublon. */
+const LIENS_PAR_CATEGORIE = {
+  "Suivi de dossier":     { texte: "Ouvrir Mon suivi", href: "#/suivi" },
+  "Entretien":            { texte: "Ouvrir Mon suivi", href: "#/suivi" },
+  "Données personnelles": { texte: "Vos données",      href: "#/donnees" }
+};
+function liensDepuisSources(sources){
+  const liens = [];
+  const ajouter = (l) => { if (l && !liens.some(x => x.href === l.href)) liens.push(l); };
+  (sources || []).forEach(src => {
+    if (src.type === "Offre" && src.ref) ajouter({ texte: "Voir l'offre", href: "#/offre/" + encodeURIComponent(src.ref) });
+    if (src.type !== "Offre") {
+      const ligne = (chat.faq || []).find(f => f.question === src.titre);
+      ajouter(LIENS_PAR_CATEGORIE[src.categorie || (ligne && ligne.categorie)]);
+    }
+  });
+  return liens;
 }
 
 /* Passe en mode simplifié et le dit clairement au candidat (bandeau ambre en haut du panneau). */
@@ -1974,11 +2021,14 @@ async function demanderAuChatbot(question){
     if (rep.mode === "simplifie") { passerEnSimplifie("panne"); return repondreSimplifie(question); }
     const s = separerSource(rep.reponse, rep.source);
     // sources[] dit d'où vient chaque information : FAQ (question exacte) ou fiche de l'offre (référence)
-    const detail = (Array.isArray(rep.sources) ? rep.sources : []).map(x =>
+    const sources = Array.isArray(rep.sources) ? rep.sources : [];
+    try { await chargerFaq(); } catch (e) { /* sans FAQ embarquée : seul le lien vers l'offre reste possible */ }
+    const detail = sources.map(x =>
       x.type === "Offre" ? "fiche de l'offre " + (x.ref || "") + (x.titre ? " (" + x.titre + ")" : "")
                          : "FAQ « " + x.titre + " »").filter(Boolean);
     if (detail.length) s.source = detail.join(" ; ");
-    return { texte: s.texte, source: s.source, refus: !!rep.refus, versHumain: !!rep.versHumain, mode: rep.mode || "ia" };
+    return { texte: s.texte, source: s.source, refus: !!rep.refus, versHumain: !!rep.versHumain, mode: rep.mode || "ia",
+             liens: liensDepuisSources(sources) };
   } catch (err) {
     // Question refusée par le contrôle de Make : ce n'est pas une panne, on explique.
     if (err.code === "QUESTION_TROP_LONGUE") return { texte: "Votre question est trop longue (500 caractères au maximum). Pouvez-vous la raccourcir ?", source: "", versHumain: false, mode: "controle" };
@@ -2007,6 +2057,19 @@ function ajouterMessage(role, texte, options = {}){
       : (options.refus || (options.mode === "ia" && options.versHumain)) ? "Source : règles de recrutement du portail (page « Vos données »)"
       : "Source : aucune réponse trouvée dans la FAQ ni dans la fiche de l'offre";
     div.appendChild(s);
+  }
+  // Q3 : boutons-liens (vrais liens <a> : Tab puis Entrée au clavier). Un clic ferme le panneau,
+  // sans rendre le focus au bouton « Une question ? » : la page ouverte prend le focus (afficher()).
+  if (options.liens && options.liens.length) {
+    const zone = document.createElement("span");
+    zone.className = "chat-liens";
+    options.liens.forEach(l => {
+      const a = document.createElement("a");
+      a.className = "btn btn-primaire"; a.href = l.href; a.textContent = l.texte;
+      a.addEventListener("click", () => fermerChat(false));
+      zone.appendChild(a);
+    });
+    div.appendChild(zone);
   }
   if (options.versHumain) {
     const b = document.createElement("button");
@@ -2052,7 +2115,7 @@ async function envoyerQuestion(texte){
   attente.innerHTML = `<span class="spinner" aria-hidden="true"></span><span>${chat.modeSimplifie ? "Recherche dans la FAQ…" : "L'assistant cherche dans la FAQ et la fiche de l'offre…"}</span>`;
   const r = await demanderAuChatbot(question);
   attente.remove();
-  ajouterMessage("assistant", r.texte, { source: r.mode === "controle" ? undefined : r.source, refus: r.refus, versHumain: r.versHumain, mode: r.mode });
+  ajouterMessage("assistant", r.texte, { source: r.mode === "controle" ? undefined : r.source, refus: r.refus, versHumain: r.versHumain, mode: r.mode, liens: r.liens });
   // Historique pour W5 : textes masqués, 500 caractères maximum chacun (comme le contrôle de Make)
   chat.historique.push({ role: "candidat", texte: masquerDonnees(question).slice(0, 500) }, { role: "assistant", texte: r.texte.slice(0, 500) });
   chat.historique = chat.historique.slice(-4);
@@ -2074,15 +2137,31 @@ function ouvrirChat(){
   majBandeauChat();
   elChat("chat-question").focus();
 }
-function fermerChat(){
+function fermerChat(rendreFocus = true){
   chat.ouvert = false;
+  reduireChat(false);              // à la prochaine ouverture, le panneau est de nouveau déplié
   elChat("chat-panneau").hidden = true;
   elChat("chat-ouvrir").hidden = false;
   elChat("chat-ouvrir").setAttribute("aria-expanded", "false");
-  elChat("chat-ouvrir").focus();   // le clavier revient sur le bouton qui a ouvert le panneau
+  if (rendreFocus) elChat("chat-ouvrir").focus();   // le clavier revient sur le bouton qui a ouvert le panneau
+}
+/* Q3 — Sur téléphone (< 600 px), le panneau prend 60 % de la hauteur ; « Réduire » le replie
+   sur sa barre violette (la conversation est gardée), « Agrandir » le rouvre.
+   Le bouton n'est visible que sous 600 px (CSS) ; au-dessus, la classe « reduit » n'a aucun effet. */
+function reduireChat(reduire){
+  const b = elChat("chat-reduire");
+  elChat("chat-panneau").classList.toggle("reduit", reduire);
+  b.textContent = reduire ? "Agrandir" : "Réduire";
+  b.setAttribute("aria-expanded", String(!reduire));
+  b.setAttribute("aria-label", reduire ? "Agrandir l'assistant" : "Réduire l'assistant");
 }
 elChat("chat-ouvrir").addEventListener("click", ouvrirChat);
-elChat("chat-fermer").addEventListener("click", fermerChat);
+elChat("chat-fermer").addEventListener("click", () => fermerChat());
+elChat("chat-reduire").addEventListener("click", () => {
+  const reduire = !elChat("chat-panneau").classList.contains("reduit");
+  reduireChat(reduire);
+  if (!reduire) elChat("chat-question").focus();
+});
 elChat("chat-humain").addEventListener("click", parlerAUnePersonne);
 elChat("chat-form").addEventListener("submit", (e) => { e.preventDefault(); envoyerQuestion(elChat("chat-question").value); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && chat.ouvert) fermerChat(); });
