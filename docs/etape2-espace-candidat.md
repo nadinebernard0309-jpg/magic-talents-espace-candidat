@@ -1,7 +1,7 @@
 # Étape 2 — Espace candidat (30/11, v2 le 01/12 en E03, mobilité en E03b, formulaire en 3 étapes en E03c, complément du CV en E12b le 03/12)
 
 Fichier unique : `espace-candidat/index.html`. HTML + CSS + JS, sans dépendance → GitHub puis Vercel (https://magic-talents.vercel.app/).
-Portail **Magic Talents**, bandeau « Projet pédagogique fictif – The Bridge, sans lien avec The Walt Disney Company » permanent (dans l'en-tête collant), aucun logo ni image Disney. Charte graphique : voir CLAUDE.md (variables CSS en haut du `<style>` de `index.html`).
+Portail **Magic Talents**, bandeau « Projet pédagogique fictif – The Bridge, sans lien avec Disneyland Paris » (04/12) permanent (dans l'en-tête collant), aucun logo ni image Disney. Charte graphique : voir CLAUDE.md (variables CSS en haut du `<style>` de `index.html`).
 Référence des noms et des valeurs : `docs/dictionnaire-donnees.md`. **Airtable fait foi.**
 
 ## Écrans

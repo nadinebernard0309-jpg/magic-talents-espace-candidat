@@ -1,7 +1,7 @@
 # Projet 5 — Portail de recrutement « Magic Talents » (cas Disneyland Paris)
 
 Projet individuel de Nadine Bernard, formation The Bridge. **Soutenance : mardi 8 décembre 2026, l'après-midi** (20 min de présentation et démo, puis questions).
-Cas pédagogique **fictif et sans affiliation** : nom du portail « Magic Talents », bandeau « Projet pédagogique fictif – The Bridge, sans lien avec The Walt Disney Company » toujours visible, **aucun logo Disney** (ni image officielle).
+Cas pédagogique **fictif et sans affiliation** : nom du portail « Magic Talents », bandeau « Projet pédagogique fictif – The Bridge, sans lien avec Disneyland Paris » toujours visible (formulation choisie par Nadine le 04/12), **aucun logo Disney** (ni image officielle).
 
 ## Charte graphique (espace candidat ET espace recruteur)
 Inspirée de la page emplois.disneycareers.com (Disneyland Paris), relevée le 30/11. Détail et CSS complet : `claude/charte-graphique-disneyland-careers.md` dans le Projet claude.ai.
