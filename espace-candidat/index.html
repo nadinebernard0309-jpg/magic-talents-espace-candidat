@@ -1044,7 +1044,7 @@ async function vuePostuler(ref){
             <span class="erreur-champ" id="err-mobilite"></span>
           </fieldset>
           <div class="champ"><label for="dateDebut">Date de début possible <span class="obligatoire">*</span></label>
-            <span class="aide" id="aide-dateDebut">Format jour/mois/année, par exemple 15/12/2026. Tapez seulement les chiffres : les « / » s'ajoutent tout seuls.</span>
+            <span class="aide" id="aide-dateDebut">Format jour/mois/année, par exemple 15/12/2026, dans les 12 prochains mois. Tapez seulement les chiffres : les « / » s'ajoutent tout seuls.</span>
             <!-- Champ texte et non type="date" : le calendrier du navigateur suit la langue de l'ordinateur
                  (mois/jour/année sur un Chrome en anglais). Ici, le format français est garanti. -->
             <input id="dateDebut" name="dateDebut" type="text" inputmode="numeric" maxlength="10" placeholder="JJ/MM/AAAA" autocomplete="off" required value="${val("dateDebut")}" aria-describedby="aide-dateDebut"><span class="erreur-champ" id="err-dateDebut"></span></div>
@@ -1383,7 +1383,12 @@ function validerChamp(form, nom){
       const iso = dateFrVersIso(v);
       if (!iso) { msg = "Date invalide : écrivez-la au format JJ/MM/AAAA (exemple : 15/12/2026)."; break; }
       const aujourdHui = new Date(); aujourdHui.setHours(0,0,0,0);
-      if (new Date(iso + "T00:00:00") < aujourdHui) msg = "La date ne peut pas être passée.";
+      const dateChoisie = new Date(iso + "T00:00:00");
+      // Limite haute : aujourd'hui + 12 mois (panne E15 : 08/12/2032 acceptée, année tapée trop vite).
+      // La date de début ne compte pas dans le score : c'est seulement une information pour le recruteur.
+      const limite = new Date(aujourdHui); limite.setFullYear(limite.getFullYear() + 1);
+      if (dateChoisie < aujourdHui) msg = "La date ne peut pas être passée.";
+      else if (dateChoisie > limite) msg = "Choisissez une date dans les 12 prochains mois.";
       break;
     }
     case "francais": case "anglais": if (!v) msg = "Choisissez votre niveau."; break;
@@ -1963,14 +1968,16 @@ async function demanderAuChatbot(question){
       offreRef: offre ? offre.ref : null,
       historique: chat.historique.slice(-4)
     });
+    // L'IA est en panne chez Make : Make répond quand même avec sa FAQ (mode « simplifie »), mais SANS filtre
+    // des mots sensibles (une question piège n'y est jamais refusée). On prend donc la réponse du site :
+    // même FAQ, avec le filtre. Ainsi les deux modes simplifiés répondent exactement pareil (04/12).
+    if (rep.mode === "simplifie") { passerEnSimplifie("panne"); return repondreSimplifie(question); }
     const s = separerSource(rep.reponse, rep.source);
     // sources[] dit d'où vient chaque information : FAQ (question exacte) ou fiche de l'offre (référence)
     const detail = (Array.isArray(rep.sources) ? rep.sources : []).map(x =>
       x.type === "Offre" ? "fiche de l'offre " + (x.ref || "") + (x.titre ? " (" + x.titre + ")" : "")
                          : "FAQ « " + x.titre + " »").filter(Boolean);
     if (detail.length) s.source = detail.join(" ; ");
-    // L'IA est en panne chez Make : Make répond quand même avec sa FAQ (mode « simplifie »).
-    if (rep.mode === "simplifie") passerEnSimplifie("panne");
     return { texte: s.texte, source: s.source, refus: !!rep.refus, versHumain: !!rep.versHumain, mode: rep.mode || "ia" };
   } catch (err) {
     // Question refusée par le contrôle de Make : ce n'est pas une panne, on explique.
