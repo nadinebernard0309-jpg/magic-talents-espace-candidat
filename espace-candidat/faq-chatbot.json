@@ -285,7 +285,7 @@
       "id": "recwAR2nwGwpMf5mp",
       "categorie": "Données personnelles",
       "question": "Que deviennent mes données personnelles ?",
-      "reponse": "Seules les données utiles au recrutement sont collectées (identité, contact, ville, message). Elles sont réservées à l'équipe recrutement. Vous pouvez demander leur suppression à tout moment.",
+      "reponse": "Seules les données utiles au recrutement sont collectées (identité, contact, ville, message, CV). Elles sont réservées à l'équipe recrutement et supprimées 12 mois après votre dernière candidature. Tout est expliqué dans la page « Vos données » du site, et vous pouvez demander leur suppression à tout moment.",
       "source": "Fictive – projet pédagogique (RGPD)",
       "motsCles": [
         "données",
