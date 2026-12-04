@@ -98,18 +98,25 @@ nav.menu{display:flex;gap:.3rem}
 nav.menu a{color:var(--blanc);text-decoration:none;padding:.5rem .9rem;font-size:.85rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
 nav.menu a:hover{background:var(--titre);color:var(--blanc)}
 nav.menu a[aria-current="page"]{background:var(--blanc);color:var(--texte)}
+/* Q8 : menu + loupe « Rechercher des offres » à droite du logo */
+.navigation{display:flex;align-items:center;gap:1.2rem}
+.recherche{display:flex;align-items:center;gap:.45rem;color:var(--blanc);text-decoration:none;font-size:.68rem;font-weight:700;text-transform:uppercase;line-height:1.15;letter-spacing:.3px}
+.recherche:hover{color:var(--lavande)}
 
 main{max-width:1100px;margin:0 auto;padding:1.5rem 1.2rem 3rem;min-height:60vh}
 
-/* Section d'accueil sur fond menthe : grand titre Lilita One en violet (7:1), texte #333 (11,6:1) */
-.hero{background:var(--menthe);color:var(--texte);padding:2.4rem 2rem;margin-bottom:2rem;border-left:8px solid var(--lavande)}
-.hero h1{font-family:var(--police-grand-titre);font-weight:400;color:var(--violet);font-size:clamp(1.8rem,4vw,2.7rem);margin:0 0 .6rem;line-height:1.15;max-width:22ch}
-.hero p{max-width:60ch;margin:0 0 1.2rem}
-/* Q7 : photo d'ambiance à droite du texte (rectangulaire, sans arrondi, comme le reste de la charte).
-   Le texte reste sur fond menthe : la photo ne gêne jamais la lecture. */
-.hero.avec-photo{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:1.6rem;align-items:center}
-.hero-photo{margin:0}
-.hero-photo img{display:block;width:100%;height:100%;max-height:300px;aspect-ratio:3/2;object-fit:cover}
+/* Q8 : grand visuel d'accueil sur toute la largeur de l'écran (comme un site carrières).
+   La photo est une vraie <img> (texte alternatif), placée derrière le texte ;
+   un voile sombre par-dessus garantit un titre blanc lisible (contraste > 7:1 sur le voile). */
+html,body{overflow-x:clip}  /* le visuel déborde de <main> pour aller d'un bord à l'autre, sans barre de défilement horizontale */
+.hero{position:relative;margin:-1.5rem calc(50% - 50vw) 2rem;min-height:400px;display:grid;place-items:center;text-align:center;color:var(--blanc);overflow:hidden}
+.hero-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 40%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(25,15,35,.55),rgba(25,15,35,.75))}
+.hero-texte{position:relative;z-index:1;max-width:780px;padding:3rem 1.5rem}
+.hero h1{font-family:var(--police-grand-titre);font-weight:400;color:var(--blanc);font-size:clamp(2rem,5vw,3.4rem);margin:0 0 .8rem;line-height:1.1;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+.hero p{max-width:60ch;margin:0 auto 1.4rem;font-size:1.05rem}
+.hero .chips{justify-content:center}
+.hero .chip{color:var(--texte)}
 .chips{display:flex;flex-wrap:wrap;gap:.5rem}
 .chip{background:var(--blanc);border:1px solid var(--lavande);padding:.35rem .75rem;font-size:.85rem;font-weight:600}
 
@@ -143,7 +150,7 @@ h2.section{font-size:1.5rem;margin:0 0 .3rem}
 .carte-photo img{display:block;width:100%;height:150px;object-fit:cover;background:var(--lavande-claire)}
 .etiquette-contrat{position:absolute;left:0;bottom:0;background:var(--violet);color:var(--blanc);font-weight:700;font-size:.85rem;text-transform:uppercase;letter-spacing:.5px;padding:.35rem .8rem}
 /* Crédit des photos dans le pied de page */
-.credits-photos{flex-basis:100%;font-size:.75rem;color:var(--gris-clair)}
+.credits-photos{font-size:.75rem;color:var(--gris-clair);margin:0}
 .credits-photos a{color:var(--blanc)}
 
 /* Boutons de la charte : rectangulaires (sans arrondi), fond violet,
@@ -286,7 +293,17 @@ footer.site .lien-pied{color:var(--blanc);font-weight:700}  /* lien « Vos donn�
 .page-texte{max-width:780px;display:flex;flex-direction:column;gap:1rem}
 .page-texte .bloc h2{margin-top:0}
 .page-texte p{margin:.4rem 0}
-footer .int{max-width:1100px;margin:0 auto;padding:1.4rem 1.2rem;display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;align-items:center}
+/* Q8 : pied de page centré, sur le modèle d'un site carrières : titre, rangées de liens séparés
+   par un trait vertical, puis le badge du mode, les crédits photos et la mention du projet fictif. */
+footer .int{max-width:1100px;margin:0 auto;padding:2rem 1.2rem 1.6rem;display:flex;flex-direction:column;align-items:center;gap:1rem;text-align:center}
+.pied-titre{font-size:1.15rem;font-weight:400;text-transform:uppercase;letter-spacing:1px;margin:0}
+.liens-pied{display:flex;flex-wrap:wrap;justify-content:center;row-gap:.5rem;margin:0;padding:0;list-style:none}
+.liens-pied li{padding:0 .8rem;line-height:1.1}
+.liens-pied li + li{border-left:1px solid var(--blanc)}  /* trait vertical entre deux liens */
+.liens-pied a{color:var(--blanc);text-decoration:none;font-weight:600}
+.liens-pied a:hover{text-decoration:underline}
+.pied-mode{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;justify-content:center}
+.pied-copyright{font-size:.78rem;font-weight:700;margin:0;max-width:70ch}
 /* Badge du mode (démo / Make / panne) : chaque badge a son propre fond clair */
 .mode{display:inline-flex;align-items:center;gap:.4rem;padding:.25rem .65rem;font-weight:700;font-size:.8rem}
 .mode.demo{background:var(--ambre-clair);color:var(--ambre)}
@@ -298,7 +315,7 @@ footer .int{max-width:1100px;margin:0 auto;padding:1.4rem 1.2rem;display:flex;fl
    CHATBOT (E14) — bouton flottant + panneau
    Bouton rectangulaire violet comme tous les boutons ; seule l'icône est ronde (règle de la charte).
    ===================================================================== */
-body{padding-bottom:4.5rem}  /* place pour le bouton flottant : il ne cache jamais le bas de la page */
+footer.site{padding-bottom:4.5rem}  /* place pour le bouton flottant : il ne cache jamais le bas de la page (Q8 : dans le pied foncé, plus de bande blanche) */
 .chat-ouvrir{position:fixed;right:1rem;bottom:1rem;z-index:30;box-shadow:var(--ombre)}
 .chat-ouvrir .chat-icone{width:22px;height:22px;border-radius:50%;background:var(--blanc);color:var(--violet);display:grid;place-items:center;font-size:.8rem;font-weight:700}
 .chat-panneau{position:fixed;right:1rem;bottom:1rem;z-index:31;width:380px;max-width:calc(100vw - 2rem);height:min(600px,calc(100vh - 2rem));background:var(--blanc);border:1px solid var(--gris-clair);box-shadow:0 8px 30px rgba(51,51,51,.25);display:flex;flex-direction:column}
@@ -357,16 +374,18 @@ body{padding-bottom:4.5rem}  /* place pour le bouton flottant : il ne cache jama
 }
 @media (max-width:600px){
   .barre{flex-wrap:wrap;padding:.6rem 1rem}
+  .navigation{width:100%}
   nav.menu{width:100%;justify-content:space-between}
-  nav.menu a{flex:1;text-align:center;font-size:.8rem;padding:.45rem .4rem}
+  nav.menu a{flex:1;text-align:center;font-size:.76rem;padding:.45rem .25rem;letter-spacing:0;white-space:nowrap}  /* Q8 : 3 entrées sur une seule ligne à 360-390 px */
   form .rangee{grid-template-columns:1fr}
   .progression{scroll-margin-top:200px}  /* en-tête plus haut sur téléphone (bandeau sur 3 lignes + menu) */
   .progression .p-nom{display:none}  /* sur téléphone, « Étape 1 · 2 · 3 » suffit ; le titre de l'étape donne son nom */
   .nav-etapes .btn{flex:1}
-  .hero{padding:1.7rem 1.3rem}
-  .hero.avec-photo{grid-template-columns:1fr;gap:1rem}
-  .hero-photo{order:-1}  /* sur téléphone, la photo passe au-dessus du titre, en bandeau bas */
-  .hero-photo img{max-height:170px;aspect-ratio:auto}
+  .hero{min-height:0;margin-top:-1.5rem}
+  .hero-texte{padding:2rem 1.1rem}
+  .hero p{font-size:.95rem}
+  .recherche{display:none}  /* sur téléphone, le menu « Offres » suffit : on garde l'en-tête compact */
+  .liens-pied li{padding:0 .45rem;font-size:.78rem}  /* les 3 familles tiennent sur une ligne à 390 px */
   .bloc{padding:1.15rem}
   .dossier{font-size:1.6rem}
 }
@@ -385,10 +404,18 @@ body{padding-bottom:4.5rem}  /* place pour le bouton flottant : il ne cache jama
       <span class="logo-mark" aria-hidden="true">M</span>
       <span><b>Magic Talents</b><small>Espace candidat</small></span>
     </a>
-    <nav class="menu" aria-label="Navigation principale">
-      <a href="#/" data-nav="offres">Offres</a>
-      <a href="#/suivi" data-nav="suivi">Mon suivi</a>
-    </nav>
+    <!-- Q8 : menu en MAJUSCULES + raccourci « Rechercher des offres » (loupe) qui descend à la liste filtrable -->
+    <div class="navigation">
+      <nav class="menu" aria-label="Navigation principale">
+        <a href="#/" data-nav="offres">Offres</a>
+        <a href="#/suivi" data-nav="suivi">Mon suivi</a>
+        <a href="#/donnees" data-nav="donnees">Vos données</a>
+      </nav>
+      <a class="recherche" href="#/?liste=1" aria-label="Rechercher des offres">
+        <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="10" cy="10" r="7"/><path d="M15.5 15.5 22 22"/></svg>
+        <span>Rechercher<br>des offres</span>
+      </a>
+    </div>
   </div>
 </header>
 
@@ -396,14 +423,25 @@ body{padding-bottom:4.5rem}  /* place pour le bouton flottant : il ne cache jama
 
 <footer class="site">
   <div class="int">
-    <div>Magic Talents · portail fictif réalisé dans le cadre du Projet 5 (The Bridge), sans lien avec Disneyland Paris. Aucune offre réelle, aucun engagement de recrutement.</div>
-    <div style="display:flex;gap:.8rem;align-items:center;flex-wrap:wrap">
-      <a href="#/donnees" class="lien-pied">Vos données</a>
+    <!-- Q8 : liens utiles uniquement vers des pages qui existent (aucun lien mort, aucun réseau social fictif) -->
+    <p class="pied-titre">Offres par famille de métiers</p>
+    <ul class="liens-pied" aria-label="Offres par famille de métiers">
+      <li><a href="#/?famille=Accueil%20%26%20exploitation">Accueil &amp; exploitation</a></li>
+      <li><a href="#/?famille=Restauration">Restauration</a></li>
+      <li><a href="#/?famille=H%C3%B4tellerie">Hôtellerie</a></li>
+    </ul>
+    <ul class="liens-pied" aria-label="Liens utiles">
+      <li><a href="#/?liste=1">Toutes les offres</a></li>
+      <li><a href="#/suivi">Mon suivi</a></li>
+      <li><a href="#/donnees" class="lien-pied">Vos données</a></li>
+    </ul>
+    <div class="pied-mode">
       <span id="mode" class="mode demo">Mode démo</span>
       <button type="button" class="btn-lien btn" id="reset-demo" hidden>Réinitialiser la démo</button>
     </div>
     <!-- Q7 : crédit obligatoire des photos (licence Unsplash, détail dans images/CREDITS.md) -->
     <p class="credits-photos">Photos : Sally K, Nikolay Loubet, Sebastian Rurarz, Jonas Allert (Unsplash, <a href="https://unsplash.com/license" target="_blank" rel="noopener">licence Unsplash</a>). Photos d'illustration, sans lien avec un parc réel.</p>
+    <p class="pied-copyright">© 2026 Magic Talents · portail fictif réalisé dans le cadre du Projet 5 (The Bridge), sans lien avec Disneyland Paris. Aucune offre réelle, aucun engagement de recrutement.</p>
   </div>
 </footer>
 
@@ -889,22 +927,22 @@ async function obtenirOffres(){
    VUE 1 — Liste des offres
    ===================================================================== */
 let filtreFamille = "Toutes";
-async function vueOffres(){
+/* Q8 : options venues de l'adresse (liens du pied de page et loupe de l'en-tête) :
+   « famille » = filtre déjà choisi ; « liste » = descendre directement à la liste des offres. */
+async function vueOffres(options = {}){
   majMenu("offres");
   afficher(`
-    <section class="hero avec-photo">
-      <div>
+    <section class="hero">
+      <!-- Photo d'ambiance (Unsplash, Sally K) sur toute la largeur, chargée en priorité car visible dès l'arrivée -->
+      <img class="hero-photo" src="images/ambiance-manege-nuit.webp" width="1200" height="771" fetchpriority="high"
+           alt="Manège de chevaux de bois illuminé la nuit, grande roue en arrière-plan">
+      <div class="hero-texte">
         <h1>Accueillir, servir, faire fonctionner : rejoignez les équipes du parc</h1>
         <p>Consultez les offres ouvertes, postulez en quelques minutes et suivez votre dossier jusqu'à l'entretien. Toutes les décisions sont prises par l'équipe recrutement.</p>
         <div class="chips"><span class="chip">3 familles de métiers</span><span class="chip">Entretiens en visio possibles</span><span class="chip">Suivi en ligne de votre dossier</span></div>
       </div>
-      <!-- Photo d'ambiance (Unsplash, Sally K) : chargée en priorité car visible dès l'arrivée -->
-      <figure class="hero-photo">
-        <img src="images/ambiance-manege-nuit.webp" width="1200" height="771" fetchpriority="high"
-             alt="Manège de chevaux de bois illuminé la nuit, grande roue en arrière-plan">
-      </figure>
     </section>
-    <h2 class="section">Offres ouvertes</h2>
+    <h2 class="section" id="titre-offres">Offres ouvertes</h2>
     <p class="sous" id="nb-offres">Chargement des offres…</p>
     <div id="zone-offres"><div class="grille" aria-hidden="true"><div class="squelette"></div><div class="squelette"></div><div class="squelette"></div></div></div>
   `, "Offres");
@@ -946,12 +984,19 @@ async function vueOffres(){
       zone.innerHTML = alerteHtml("info", "Aucune offre ouverte pour le moment", "Revenez bientôt : de nouvelles offres sont publiées régulièrement.");
       return;
     }
+    if (options.famille && familles.includes(options.famille)) filtreFamille = options.famille;
     dessiner();
   } catch (err) {
     const m = messageErreur(err);
     document.getElementById("nb-offres").textContent = "";
     zone.innerHTML = alerteHtml("erreur", "Impossible d'afficher les offres", m.texte, `<p style="margin-top:.6rem"><button class="btn btn-primaire" id="reessayer">Réessayer</button></p>`);
-    document.getElementById("reessayer").addEventListener("click", vueOffres);
+    document.getElementById("reessayer").addEventListener("click", () => vueOffres());
+  }
+  // Lien du pied de page ou loupe : on descend à la liste, juste sous l'en-tête collant
+  if (options.famille || options.liste) {
+    const titre = document.getElementById("titre-offres");
+    const hauteurEntete = document.querySelector("header.site").offsetHeight;
+    window.scrollTo(0, titre.getBoundingClientRect().top + window.scrollY - hauteurEntete - 12);
   }
 }
 
@@ -1862,7 +1907,7 @@ function brancherComplement(form){
    Sources : dictionnaire-donnees.md §1 (champs), §7 (Incomplet 8 jours), §8 (score, mobilité).
    ===================================================================== */
 function vueDonnees(){
-  majMenu("");
+  majMenu("donnees");  // Q8 : « Vos données » est maintenant dans le menu
   afficher(`
     <h2 class="section">Vos données</h2>
     <p class="sous">Ce que nous collectons quand vous postulez, pourquoi, combien de temps, et comment votre dossier est lu.</p>
@@ -2215,7 +2260,7 @@ function router(){
   if (p[0] === "postuler" && p[1]) return vuePostuler(p[1]);
   if (p[0] === "suivi") return vueSuivi(q.get("n") || "");
   if (p[0] === "donnees") return vueDonnees();
-  return vueOffres();
+  return vueOffres({ famille: q.get("famille"), liste: q.has("liste") });
 }
 window.addEventListener("hashchange", router);
 document.getElementById("reset-demo").addEventListener("click", () => {
