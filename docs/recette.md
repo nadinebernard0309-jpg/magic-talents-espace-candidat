@@ -154,13 +154,13 @@ Temps = temps **machine**.
 | Entretien n° 13 (DLP-0007, 09/12 à 11:00) | Passé en « Annulé » ; créneau redevenu **Libre** ✓ |
 | DLP-0002, DLP-0005, DLP-0001, DLP-0009 | Non modifiés ✓ |
 | W3 | Réactivé ✓ (W1, W2, W4, W5, W6, S5 actifs ; **S6 désactivé**) |
-| DLP-0028 + candidat « Recette Seize » | Case « Données de test » cochée ; **à supprimer avec l'accord de Nadine** |
+| DLP-0028 + candidat « Recette Seize » | **Supprimés** le 04/12 à 18 h 58 avec l'accord de Nadine ✓ |
 | Journal 103 à 111 | Gardé (on n'efface jamais le Journal) |
 | Prochain dossier réel | **DLP-0029** |
 
 ## Version figée « v1.0-soutenance » (04/12/2026)
 
-- **Étiquette Git** : `v1.0-soutenance`, posée sur le commit qui contient cette recette (branche `main`, dépôt `nadinebernard0309-jpg/magic-talents-espace-candidat`).
+- **Étiquette Git** : `v1.0-soutenance`, posée par Nadine sur le commit `e7baee9` (celui qui contient cette recette) (branche `main`, dépôt `nadinebernard0309-jpg/magic-talents-espace-candidat`).
 - **Site** : le code du site (`espace-candidat/`) est celui du commit `f01e624` (Q8) ; le commit de gel ne change que des documents. Vérifié : Vercel sert exactement ce `index.html` (même empreinte).
 - *Pourquoi une étiquette : c'est un marque-page qui ne bouge plus, même si on continue à modifier le site ; on sait toujours ce qui a été montré au jury.*
 
