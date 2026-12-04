@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Magic Talents – Schéma d'architecture (une page)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  /* Charte Magic Talents : violet #634198, prune #842869, lavande #B89CDC, menthe #E6F9F7, brun #312523 */
+  @page { size: A4 landscape; margin: 8mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Montserrat, Arial, sans-serif; color: #333; background: #fff; font-size: 11px; }
+  .page { max-width: 1400px; margin: 0 auto; padding: 14px 18px; }
+  h1 { font-family: "Lilita One", Arial, sans-serif; font-weight: 400; color: #634198; font-size: 24px; margin: 0; text-transform: uppercase; letter-spacing: .5px; }
+  .sous-titre { color: #555; margin: 2px 0 10px; font-size: 11px; }
+  .bandeau { background: #312523; color: #fff; padding: 4px 10px; font-size: 10px; margin-bottom: 10px; }
+  .grille { display: grid; grid-template-columns: 1.05fr 32px 2.35fr 32px 1.6fr 32px 1fr; align-items: stretch; }
+  .col h2 { font-family: Nunito, Arial, sans-serif; font-weight: 800; font-size: 12px; text-transform: uppercase; color: #fff; background: #634198; margin: 0 0 6px; padding: 5px 8px; }
+  .col.airtable h2 { background: #842869; }
+  .col.mail h2 { background: #312523; }
+  .fleche { display: flex; align-items: center; justify-content: center; color: #634198; font-size: 22px; font-weight: 700; }
+  .boite { border: 1.5px solid #B89CDC; padding: 6px 8px; margin-bottom: 6px; background: #fff; }
+  .boite.menthe { background: #E6F9F7; border-color: #9fd9d0; }
+  .boite.gris { background: #f4f4f4; border-color: #D3D3D3; }
+  .boite b.nom { color: #634198; }
+  .col.airtable .boite b.nom { color: #842869; }
+  .ligne { display: grid; grid-template-columns: 42px 1fr; gap: 6px; border: 1.5px solid #B89CDC; margin-bottom: 5px; background: #fff; }
+  .ligne .code { background: #634198; color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 12px; }
+  .ligne.planifie .code { background: #842869; }
+  .ligne.r0 .code { background: #312523; }
+  .ligne .txt { padding: 4px 6px 4px 0; line-height: 1.35; }
+  .ligne .txt .titre { font-weight: 700; color: #312523; }
+  .ligne .txt .id { color: #777; font-size: 9.5px; }
+  .tag { display: inline-block; font-size: 9px; padding: 0 4px; border: 1px solid #B89CDC; margin-right: 3px; white-space: nowrap; }
+  .tag.lit { background: #E6F9F7; border-color: #9fd9d0; }
+  .tag.ecrit { background: #f3ecfb; }
+  .tag.mail { background: #312523; color: #fff; border-color: #312523; }
+  .sep { font-family: Nunito, Arial, sans-serif; font-weight: 800; text-transform: uppercase; font-size: 10px; color: #842869; margin: 8px 0 4px; }
+  ul { margin: 2px 0 0 14px; padding: 0; }
+  li { margin: 0 0 1px; }
+  .pied { margin-top: 8px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; font-size: 10px; }
+  .pied div { border-top: 3px solid #634198; padding-top: 4px; }
+  .pied b { color: #634198; text-transform: uppercase; font-size: 10px; }
+  @media (max-width: 900px) {
+    .grille { grid-template-columns: 1fr; }
+    .fleche { transform: rotate(90deg); height: 26px; }
+    .pied { grid-template-columns: 1fr 1fr; }
+  }
+  @media print { .page { padding: 0; max-width: none; } body { zoom: 0.75; } .grille { grid-template-columns: 1.05fr 32px 2.35fr 32px 1.6fr 32px 1fr !important; } .fleche { transform: none !important; height: auto !important; } .pied { grid-template-columns: repeat(4, 1fr) !important; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="bandeau">Projet pédagogique fictif – The Bridge, sans lien avec Disneyland Paris</div>
+  <h1>Magic Talents – Architecture</h1>
+  <p class="sous-titre">Le site ne parle qu'à Make. Make est le seul à lire et écrire dans Airtable. Aucune clé dans le site. État au 04/12/2026 (version figée <b>v1.0-soutenance</b>).</p>
+
+  <div class="grille">
+    <!-- Colonne 1 : le site -->
+    <div class="col">
+      <h2>1. Espace candidat</h2>
+      <div class="boite">
+        <b class="nom">magic-talents.vercel.app</b><br>
+        Un seul fichier <code>espace-candidat/index.html</code> (HTML + CSS + JS, sans dépendance). GitHub → Vercel à chaque <code>git push</code>.
+      </div>
+      <div class="boite menthe">
+        <b>Écrans</b>
+        <ul>
+          <li>Offres + fiche offre → W1</li>
+          <li>Formulaire en 3 étapes → W2</li>
+          <li>Mon suivi (frise 5 étapes) → W3</li>
+          <li>Réserver un créneau → W4</li>
+          <li>Chatbot (<code>#chatbot-root</code>) → W5</li>
+          <li>Ajouter mon CV → W6</li>
+          <li>Vos données (RGPD), sans appel</li>
+        </ul>
+      </div>
+      <div class="boite gris">
+        <b>Modes de secours</b>
+        <ul>
+          <li><code>?demo=1</code> données locales</li>
+          <li><code>?panne=1</code> Make « en panne »</li>
+          <li>Chatbot : mode simplifié par mots-clés (FAQ embarquée)</li>
+        </ul>
+        Badge du pied de page : « Connecté à Make · 6/6 »
+      </div>
+      <div class="sep">Espace recruteur</div>
+      <div class="boite">
+        <b class="nom">Interface Airtable</b> « Magic Talents – Espace recruteur » : Accueil, Fiche dossier, Tableau de bord, Offres, Entretiens. Boutons CV LU · INVITER · RETENU · NON RETENU (changent le Statut).
+        <br>« Magic Talents – Manager terrain » : ses entretiens seulement.
+      </div>
+    </div>
+
+    <div class="fleche">→</div>
+
+    <!-- Colonne 2 : Make -->
+    <div class="col">
+      <h2>2. Make – dossier « P5 – Magic Talents »</h2>
+      <div class="ligne"><div class="code">W1</div><div class="txt"><span class="titre">P5 – W1 Offres</span> <span class="id">8917069 · webhook immédiat</span><br><span class="tag lit">lit Offres (vue Offres ouvertes)</span></div></div>
+      <div class="ligne"><div class="code">W2</div><div class="txt"><span class="titre">P5 – W2 Candidature</span> <span class="id">8927751 · webhook immédiat</span><br><span class="tag ecrit">écrit Candidats, Candidatures (+ CV), Journal</span> <span class="tag mail">e-mail candidat</span><br>contrôles INVALIDE, FICHIER_TYPE, FICHIER_TROP_LOURD, OFFRE_FERMEE, DOUBLON ; présélection et score figés</div></div>
+      <div class="ligne"><div class="code">W3</div><div class="txt"><span class="titre">P5 – W3 Suivi</span> <span class="id">8917216 · webhook immédiat</span><br><span class="tag lit">lit Candidatures, Créneaux, Entretiens</span> <span class="tag lit">compteur « P5 – Essais suivi »</span><br>N° + e-mail obligatoires ; TROP_ESSAIS après 5 échecs/heure</div></div>
+      <div class="ligne"><div class="code">W4</div><div class="txt"><span class="titre">P5 – W4 Réservation</span> <span class="id">8940571 · webhook immédiat</span><br><span class="tag ecrit">écrit Entretiens, Candidatures (Statut), Journal</span> <span class="tag mail">e-mail candidat + recruteur</span><br>NON_INVITE, CRENEAU_PRIS (anti-double réservation)</div></div>
+      <div class="ligne"><div class="code">W5</div><div class="txt"><span class="titre">P5 – W5 Chatbot</span> <span class="id">8959013 · webhook immédiat</span><br><span class="tag lit">lit FAQ (actives), Offres ouvertes</span> agent IA Claude Haiku 4.5 ; panne IA → mode simplifié ; aucune conversation enregistrée</div></div>
+      <div class="ligne"><div class="code">W6</div><div class="txt"><span class="titre">P5 – W6 Complément</span> <span class="id">8952309 · webhook immédiat</span><br><span class="tag ecrit">écrit Candidatures (CV, score une fois), Journal</span> <span class="tag mail">e-mail candidat</span><br>DELAI_DEPASSE après 8 jours</div></div>
+      <div class="sep">Lancés sans le site</div>
+      <div class="ligne planifie"><div class="code">S5</div><div class="txt"><span class="titre">P5 – S5 Statuts (e-mails après un clic recruteur)</span> <span class="id">8939862 · à la demande (« Exécuter une fois »)</span><br><span class="tag lit">lit Candidatures où Statut ≠ Dernier statut notifié</span> <span class="tag ecrit">écrit Journal, Dernier statut notifié</span> <span class="tag mail">e-mail CV lu / invitation / décision</span></div></div>
+      <div class="ligne planifie"><div class="code">S6</div><div class="txt"><span class="titre">P5 – S6 Purge RGPD</span> <span class="id">8928908 · chaque jour 03 h 17 · DÉSACTIVÉ jusqu'après la soutenance</span><br><span class="tag ecrit">supprime Entretiens → Candidatures → Candidats</span> <span class="tag ecrit">Journal « Purge RGPD »</span><br>12 mois sans contact (vue Candidats _ A purger) + Incomplet 8 jours (vue Complément expiré) ; 3 garde-fous revérifiés par Make</div></div>
+      <div class="ligne r0"><div class="code">R0</div><div class="txt"><span class="titre">P5 – R0 Remise à zéro de la démo</span> <span class="id">8987348 · à la main, avant chaque répétition</span><br><span class="tag ecrit">remet les statuts de départ, supprime entretiens / dossiers / candidats de test, vide le compteur d'essais, retire les lignes de répétition du Journal</span> jamais un dossier « protégé » ; aucun e-mail</div></div>
+    </div>
+
+    <div class="fleche">→</div>
+
+    <!-- Colonne 3 : Airtable -->
+    <div class="col airtable">
+      <h2>3. Airtable – base <span style="text-transform:none">appCTd4S5kavBeZUu</span></h2>
+      <div class="boite"><b class="nom">Offres</b> · 3 offres de démo (OFF-ACC-01, OFF-RES-01, OFF-HOT-01) ; référence automatique (automatisation Airtable)</div>
+      <div class="boite"><b class="nom">Candidats</b> · identité, contact, ville, consentement ; dernier contact → purge 12 mois</div>
+      <div class="boite"><b class="nom">Candidatures</b> · N° DLP-…, Statut (7 libellés), Présélection, Score figé, CV, Dernier statut notifié, <i>Dossier de démo (protégé)</i></div>
+      <div class="boite"><b class="nom">Créneaux</b> · Disponibilité = Libre tant qu'aucun entretien « Confirmé »</div>
+      <div class="boite"><b class="nom">Entretiens</b> · créés par W4</div>
+      <div class="boite"><b class="nom">Journal</b> · une ligne par événement (qui, quoi, quand) ; « Remise à zéro (démo) » = repère de R0</div>
+      <div class="boite"><b class="nom">FAQ</b> · source unique du chatbot</div>
+      <div class="boite"><b class="nom">Recruteurs</b> · rôles et familles suivies</div>
+      <div class="boite gris">Connexion Make « P5 – Airtable (base Projet 5 seulement) » 13574773 : ne voit que cette base.</div>
+    </div>
+
+    <div class="fleche">→</div>
+
+    <!-- Colonne 4 : e-mails -->
+    <div class="col mail">
+      <h2>4. E-mails</h2>
+      <div class="boite">Gmail de Nadine, connexion Make <b>12778212</b>.</div>
+      <div class="boite menthe">
+        <b>Qui envoie quoi</b>
+        <ul>
+          <li>W2 : candidature reçue / dossier incomplet</li>
+          <li>W6 : dossier complet</li>
+          <li>S5 : CV lu, invitation, retenu, non retenu (avec motif)</li>
+          <li>W4 : rendez-vous confirmé (candidat) + nouveau rendez-vous (recruteur)</li>
+        </ul>
+      </div>
+      <div class="boite gris">Adresses <code>@example.com</code> → boîte de test de Nadine, objet « [Démo] ». Jamais d'e-mail réel à un candidat fictif.</div>
+      <div class="boite">Chaque e-mail envoyé = une ligne « E-mail envoyé » au Journal.</div>
+    </div>
+  </div>
+
+  <div class="pied">
+    <div><b>Contrat</b><br>POST JSON <code>{action, …}</code> → <code>{ok:true, …}</code> ou <code>{ok:false, code, message}</code>. Panne : <code>INDISPONIBLE</code>.</div>
+    <div><b>Humain d'abord</b><br>Le filtre trie et signale, il ne refuse jamais. Invitation et décision = un clic recruteur.</div>
+    <div><b>RGPD</b><br>Minimisation, consentement, page « Vos données », purge 12 mois et 8 jours (S6).</div>
+    <div><b>Démo</b><br>DLP-0007 → CV LU · DLP-0005 → INVITER · DLP-0002 réserve · DLP-0001 délai dépassé (08/12 14 h 35).</div>
+  </div>
+</div>
+</body>
+</html>

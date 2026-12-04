@@ -12,7 +12,8 @@ Des règles visibles signalent ce qui manque ; une personne de l'équipe recrute
 
 ## Architecture
 
-Portail web (ce dépôt) → **Make** (webhooks) → **Airtable** → e-mails.
+Portail web (ce dépôt) → **Make** (webhooks W1 à W6, plus S5, S6 et R0) → **Airtable** → e-mails.
+Schéma d'une page : [`docs/kit-demo/architecture.md`](docs/kit-demo/architecture.md) (version imprimable : `architecture.html` / `architecture.pdf`).
 Le site ne parle qu'à Make : **aucune clé API dans le code**.
 
 - `espace-candidat/index.html` : l'espace candidat complet, en un seul fichier (HTML + CSS + JavaScript), sans build ni bibliothèque.
@@ -24,7 +25,7 @@ Le site ne parle qu'à Make : **aucune clé API dans le code**.
 Le plus fiable : passer par un petit serveur web local (les liens `#/…` et le stockage de démo ne marchent pas toujours en ouvrant le fichier directement, voir `docs/pannes.md`).
 Avec `?demo=1` (ou si une URL de webhook est vide), le site tourne en **mode démo** avec des données locales, sans appeler Make.
 
-Dossiers de démo (état de départ d'Airtable, 01/12) :
+Dossiers de démo (état de départ d'Airtable ; remis en place par le scénario Make **R0**, voir « Relancer la démo ») :
 
 | Dossier | E-mail | Ce qu'on voit dans « Mon suivi » |
 |---|---|---|
@@ -59,11 +60,12 @@ WEBHOOKS: {
   candidature: "https://hook.eu1.make.com/…",  // W2 – nouvelle candidature
   suivi:       "https://hook.eu1.make.com/…",  // W3 – suivi (n° de dossier + e-mail)
   reservation: "https://hook.eu1.make.com/…",  // W4 – réservation d'un créneau
-  complement:  "https://hook.eu1.make.com/…"   // W6 – ajout du CV d'un dossier incomplet
+  complement:  "https://hook.eu1.make.com/…",  // W6 – ajout du CV d'un dossier incomplet
+  chatbot:     "https://hook.eu1.make.com/…"   // W5 – chatbot (IA + FAQ, mode simplifié si panne)
 }
 ```
 
-Une URL vide = ce service reste en mode démo. Le badge du pied de page indique « Connecté à Make · 5/5 » (le chatbot W5 viendra ensuite).
+Une URL vide = ce service reste en mode démo. Le badge du pied de page indique « Connecté à Make · 6/6 » (W1 à W6, chatbot compris).
 Ces adresses ne sont pas des clés secrètes : Make revérifie tout ce qu'il reçoit, et seul Make parle à Airtable.
 
 ## Mise en ligne
@@ -76,3 +78,24 @@ git add .
 git commit -m "Message en français"
 git push
 ```
+
+## État final (04/12/2026)
+
+- Version figée : étiquette Git **`v1.0-soutenance`** (site = commit `f01e624`, servi par Vercel). Retour arrière : `docs/recette.md`, fin.
+- Recette n° 2 : 0 KO (`docs/recette.md`). Tâches E01 à E17 : toutes faites.
+- Make (dossier « P5 – Magic Talents ») : W1 Offres, W2 Candidature, W3 Suivi, W4 Réservation, W5 Chatbot, W6 Complément **actifs** ; S5 Statuts actif « à la demande » ; **S6 Purge RGPD désactivé jusqu'après la soutenance** ; R0 Remise à zéro « à la demande ». Détail : `docs/scenarios-make.md`.
+- Airtable : base `appCTd4S5kavBeZUu` ; espace recruteur = Interface « Magic Talents – Espace recruteur ».
+
+## Relancer la démo
+
+1. Make → **« P5 – R0 Remise à zéro de la démo »** → **Exécuter une fois** (≈ 4 s, aucun e-mail). Le Journal reçoit une ligne « Remise à zéro (démo) » qui dit ce qui a été remis.
+2. R0 ne supprime jamais un dossier dont la case **« Dossier de démo (protégé) »** est cochée, ni un dossier dont l'adresse n'est pas en `@example.com`.
+3. Vérifier la liste « avant de monter sur scène » : [`docs/kit-demo/avant-scene.md`](docs/kit-demo/avant-scene.md).
+
+## Kit démo et passation (`docs/kit-demo/`)
+
+| Fichier | À quoi il sert |
+|---|---|
+| `architecture.md` / `.html` / `.pdf` | Le schéma d'une page : site → webhooks → scénarios → tables → e-mails, avec les noms exacts |
+| `ou-chercher.md` | Par symptôme (la frise ne bouge pas, pas d'e-mail, chatbot muet, aucun créneau…) : où regarder, dans l'ordre |
+| `avant-scene.md` | La liste à cocher : comptes connectés, onglets, état des scénarios, R0, vidéo de secours |

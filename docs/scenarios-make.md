@@ -1,6 +1,6 @@
 # Scénarios Make – Magic Talents (Projet 5)
 
-Version 11 – 04/12/2026 (Q6 : lien « Ouvrir le dossier » dans l'e-mail recruteur de W4, module 16). Version 10 – 04/12/2026 (Q4 : W5 lit la vue « Offres ouvertes » et donne une liste courte à l'IA, modules 18-19 ; sources vides retirées au module 15). Version 9 – 03/12/2026 (E13 : W5 Chatbot, agent IA + mode simplifié, §6 quinquies). Version 8 – 03/12/2026 (E12c : règle des 8 jours dans S6 + correction « vue vide »). Version 7 – 03/12/2026 (E12b : W6 Complément). Version 6 – 03/12/2026 (E12 : compteur d'essais TROP_ESSAIS dans W3 et W4). Version 5 – 02/12/2026 (E10 : W4 Réservation). Version 4 – 02/12/2026 (E09 : S5 Statuts, e-mails après un clic recruteur). Version 3 – 02/12/2026 (E07 : S6 Purge RGPD). Version 2 – 02/12/2026 (E05 : W2 Candidature). Version 1 – 02/12/2026 (E04 : W1 Offres et W3 Suivi). Référence du contrat : `dictionnaire-donnees.md` §4 et §5.
+Version 12 – 04/12/2026 (E17 : R0 « Remise à zéro de la démo », §6 sexies). Version 11 – 04/12/2026 (Q6 : lien « Ouvrir le dossier » dans l'e-mail recruteur de W4, module 16). Version 10 – 04/12/2026 (Q4 : W5 lit la vue « Offres ouvertes » et donne une liste courte à l'IA, modules 18-19 ; sources vides retirées au module 15). Version 9 – 03/12/2026 (E13 : W5 Chatbot, agent IA + mode simplifié, §6 quinquies). Version 8 – 03/12/2026 (E12c : règle des 8 jours dans S6 + correction « vue vide »). Version 7 – 03/12/2026 (E12b : W6 Complément). Version 6 – 03/12/2026 (E12 : compteur d'essais TROP_ESSAIS dans W3 et W4). Version 5 – 02/12/2026 (E10 : W4 Réservation). Version 4 – 02/12/2026 (E09 : S5 Statuts, e-mails après un clic recruteur). Version 3 – 02/12/2026 (E07 : S6 Purge RGPD). Version 2 – 02/12/2026 (E05 : W2 Candidature). Version 1 – 02/12/2026 (E04 : W1 Offres et W3 Suivi). Référence du contrat : `dictionnaire-donnees.md` §4 et §5.
 Le site ne parle **qu'à Make** ; Make est le seul à lire et écrire dans Airtable (`appCTd4S5kavBeZUu`). Aucune clé dans le site.
 
 ## 1. Où sont les choses dans Make
@@ -15,6 +15,7 @@ Le site ne parle **qu'à Make** ; Make est le seul à lire et écrire dans Airta
 | Structures de données | « P5 – W1 offre (une offre) » (736359) · « P5 – W3 réponse suivi » (736370) · « P5 – W5 réponse chatbot » (740524, E13) | Make fabrique le JSON lui-même : les guillemets et retours à la ligne des textes Airtable sont échappés sans risque. |
 | Magasin de données (E12) | « P5 – Essais suivi » **282631** (structure « P5 – Essais suivi (compteur d'échecs) » 739830, 1 Mo) | Compte les échecs de W3, W4 et W6 par N° et par empreinte d'e-mail, à l'heure : 5 échecs → `TROP_ESSAIS`. À vider à la main avant la démo si on a fait des essais. |
 | Scénario à la demande | « P5 – S5 Statuts (e-mails après un clic recruteur) » (8939862), **actif, planification « à la demande »** : il ne tourne que par « Exécuter une fois » | Le clic du recruteur est montré en direct, sans attendre une minute ni payer des passages à vide. |
+| Scénario de répétition (E17) | « P5 – R0 Remise à zéro de la démo » (**8987348**), actif, planification « à la demande » : seulement « Exécuter une fois » | Remet la démo dans son état de départ avant chaque répétition, en 4 s, sans e-mail (§6 sexies). |
 | Scénarios planifiés | « P5 – S6 Purge RGPD » (8928908), chaque jour à 03 h 17, **désactivé jusqu'après la soutenance** ; 2 parties depuis E12c : 12 mois sans contact, puis dossiers Incomplets 8 jours après la date limite | Pas de webhook : personne de l'extérieur ne peut déclencher une suppression. |
 | Webhooks | « P5 – W1 Offres » (4214157) · « P5 – W2 Candidature » (4217491) · « P5 – W3 Suivi » (4214158) · « P5 – W4 Réservation » (4221796) · « P5 – W6 Complément » (4225592) · « P5 – W5 Chatbot » (4227655, E13) | Un webhook par service, comme dans le contrat : une panne sur l'un ne bloque pas l'autre. |
 
@@ -516,6 +517,37 @@ Coût : ≈ 11 opérations par question (≈ 13 crédits avec l'appel IA). Temps
 - **Le plus simple** : `?panne=1` dans l'adresse du site → le site n'appelle pas Make et répond avec sa copie de la FAQ (E14).
 - **Panne réelle dans Make** (facultatif, à préparer avant) : dans le module 9, choisir le modèle « Claude Haiku 5.5 » (refusé par Make à ce jour) → la question suivante arrive en `mode: "simplifie"` + ligne « Erreur » au Journal ; puis remettre « Claude Haiku 4.5 ». *Modification du scénario : à faire seulement avec l'accord de Nadine, et à vérifier juste avant la soutenance (Make peut ouvrir ce modèle entre-temps).*
 
+## 6 sexies. R0 « P5 – R0 Remise à zéro de la démo » (scénario 8987348) — E17
+
+- **Déclencheur** : aucun webhook, aucune planification : **« Exécuter une fois »** dans Make, avant chaque répétition et une heure avant la soutenance. *Pourquoi : une remise à zéro supprime des données de test ; seule Nadine décide quand.*
+- **Durée et coût** : ≈ 4 s, 35 opérations quand il n'y a presque rien à faire.
+- **Principe** : une **liste blanche** visible dans Airtable. Nouveau champ **« Dossier de démo (protégé) »** (case à cocher, Candidatures, `fldeAXSoCFhRappEa`), cochée sur DLP-0001 à DLP-0010 (et à cocher sur le dossier Incomplet créé le 07/12 pour W6). *Phrase jury : « R0 ne supprime jamais un dossier coché ; il ne supprime que ce qui est à la fois non protégé et en adresse @example.com. Deux verrous valent mieux qu'un. »*
+- **Structure** : module 1 (date) → aiguillage en **7 étapes dans l'ordre** (Make fait chaque route jusqu'au bout avant la suivante).
+
+| Étape | Modules | Ce qu'elle fait | Pourquoi (phrase pour le jury) |
+|---|---|---|---|
+| A. Statuts | 10-14 | Lit les dossiers protégés ; une **liste de référence** (`switch`) donne le statut de départ de DLP-0001 à DLP-0010 ; écrit Statut **et** Dernier statut notifié **seulement s'ils ont bougé**. | Écrire les deux champs ensemble = S5 ne voit aucun changement : aucun e-mail ne part. N'écrire que ce qui a bougé garde intact le compteur « Jours sans changement » des autres dossiers (vue Relances). |
+| B. Entretiens | 20-23 | Supprime tous les entretiens **sauf** ceux de DLP-0003 et DLP-0008 (les 2 de l'état de départ), 30 au maximum. | Supprimer l'entretien suffit : le créneau redevient « Libre » tout seul (formule Disponibilité). |
+| C. Dossiers de test | 30-33 | Supprime les dossiers **non protégés ET** en `@example.com` (10 au maximum), CV compris. | Un dossier avec une vraie adresse n'est jamais supprimé par R0 : c'est à faire à la main, avec l'accord de Nadine. |
+| D. Fiches candidat | 40-43 | Supprime les fiches `@example.com` restées **sans aucun dossier** (sauf test.purge@example.com), 10 au maximum. | Toujours du plus petit au plus grand, comme S6 : entretien → dossier → candidat. |
+| E. Test Purge RGPD | 50-56 | Recrée le candidat « Test Purge RGPD » s'il a été purgé par la démo de S6, ou remet son dernier contact au 15/10/2025. | La démo de S6 peut être rejouée à chaque répétition. |
+| F. Compteur d'essais | 60-61 | Vide le Data store « P5 – Essais suivi » (282631). | Les essais ratés de la répétition ne déclenchent pas `TROP_ESSAIS` devant le jury. |
+| G. Journal | 70-77 | Cherche la dernière ligne « **Remise à zéro (démo)** » (le repère) ; retire les lignes écrites **depuis** ce repère (100 au maximum) ; écrit une nouvelle ligne « Remise à zéro (démo) » qui résume tout ce qui a été fait. Sans repère (toute première fois) : ne retire rien. | Le Journal n'est jamais effacé en production. R0 ne retire que ce que la répétition a écrit, et laisse une trace de ce qu'il a retiré. Les lignes d'avant le 04/12 (preuves des recettes) ne sont jamais touchées. |
+
+- **Garde-fous** : chaque recherche a une route d'erreur (ligne « Erreur » « R0 Remise à zéro – … » + arrêt de tout) ; chaque suppression ne part que si une fiche a vraiment été trouvée (voir `pannes.md`, 04/12 E17) ; plafonds 10 / 30 / 100 par passage.
+- **Ce que R0 ne fait pas** : il n'envoie aucun e-mail, ne touche ni aux offres, ni aux créneaux, ni à la FAQ, ni aux scénarios (il ne rallume rien), ni aux dossiers protégés autrement que pour leur statut.
+- **Ordre du 07/12** : répétition → R0 → **ensuite** création du dossier Incomplet pour W6, puis case « Dossier de démo (protégé) » cochée (`kit-demo/avant-scene.md`).
+
+### 6 sexies.1 Tests du 04/12 (accord de Nadine : « test complet »)
+
+| Passage | Préparation | Constat |
+|---|---|---|
+| 0 (19 h 05) | DLP-0007 mis en « CV en cours d'étude » (Statut + Dernier statut notifié, sans S5) | A et B OK (DLP-0007 remis ; entretiens de test n° 6, 7, 11, 12, 13 supprimés), puis **arrêt en C** : erreur 422 (Journal **112**). Panne → `pannes.md`. Corrigé. |
+| 1 (19 h 07) | DLP-0007 de nouveau en « CV en cours d'étude » | **Succès**, 3,9 s, 35 opérations, exécution `268c08a7d5c34473a275e47e1502408f`. Journal **113** : « Statuts remis : 1 (DLP-0007) … Compteur d'essais : vidé … Lignes retirées : 0 (première remise à zéro) ». |
+| 2 (19 h 08) | Ligne factice **114** « TEST R0 » ajoutée au Journal | **Succès**, 3,5 s, 35 opérations, exécution `096f9303933e4f848a4e118a85e32cf9`. Journal **115** : « Statuts remis : aucun (déjà en état) … Lignes de répétition retirées : 1 ». Ligne 114 disparue. |
+
+État après les tests : 10 dossiers de démo dans leur état de départ, entretiens n° 1 et 2 seuls, « Test Purge RGPD » présent, compteur d'essais vide. Journal : 112 (erreur du passage 0, gardée comme trace), 113 et 115 (repères). Petit défaut de texte connu : à la toute première remise à zéro, la ligne dit « depuis la remise à zéro du aucune (…) » (sans effet, ne se reproduit plus).
+
 ## 7. Erreurs : ce que reçoit le site
 
 | Cas | Réponse de Make | Ce que voit le candidat |
@@ -604,3 +636,4 @@ Coût : ≈ 11 opérations par question (≈ 13 crédits avec l'appel IA). Temps
 - **W5 – mode « confidentiel »** désactivé (l'historique Make garde les questions 30 jours) : à activer après la soutenance.
 - **W6 – mode « confidentiel »** désactivé (l'historique Make garde le CV 30 jours) : à activer après la soutenance.
 - ~~03/12, 12 h 29 – dossier Make déplacé~~ → **remis au premier niveau le 03/12 à 13 h 45** (« P5 – Magic Talents », 424219, sorti du dossier « Disney » créé par Nadine, qui est maintenant vide).
+- **R0 (E17)** : à **désactiver** après la soutenance (inutile hors démo). Le champ « Dossier de démo (protégé) » pourra être supprimé avec les données de test.

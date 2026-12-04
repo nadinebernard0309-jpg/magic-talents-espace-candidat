@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "espace-candidat",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["C:/Users/nadin/AppData/Local/Temp/claude/s/298833479101/scratchpad/serveur.js", "C:/Users/nadin/OneDrive/Desktop/Formation/Projet/DisneyLand _ Projet 5/espace-candidat"],
+      "port": 8765
+    }
+  ]
+}

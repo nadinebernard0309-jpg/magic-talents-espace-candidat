@@ -79,6 +79,7 @@ Tout correspond du premier coup. Aucun dossier de démo ne donne de décimale (a
 | **Candidatures → « Moins de 24 h »** (formule : « Oui » si Date de candidature il y a moins de 1 440 minutes) | « Dans les dernières 24 heures » à l'heure près ; le filtre « date » d'Airtable compte en jours calendaires. Sert aussi au compteur de l'accueil recruteur (E08). |
 | Vue **« Candidatures _ Dernières 24 h »** (filtre Moins de 24 h = Oui, tri Date de candidature décroissant) | Le recruteur voit d'un coup d'œil ce qui vient d'arriver. Créée à la main par Nadine le 01/12 (`viwL5vMat8m5rebR8`), le connecteur ne crée pas de vue. |
 | **FAQ** : « Puis-je modifier ma candidature ? » (Candidature) et « Est-ce que je suis recruté ? » (Suivi de dossier), Source « Fictive – projet pédagogique (fonctionnement du portail) », Active cochée | Réponses vérifiables pour deux questions du cours ; la 2ᵉ sert aussi au test « décision RH » du chatbot (E13). |
+| **FAQ réécrites** : « Que signifient les statuts… » (les 7 libellés exacts, plus de « Dossier clôturé ») ; « Quel est le salaire du poste ? » et « Y a-t-il un logement ou des avantages ? » (l'assistant cite la fiche si l'information y figure, sinon renvoie vers l'équipe ; Source « Règle du projet (garde-fou IA) + fiche de l'offre ») | Une réponse de FAQ fausse serait répétée telle quelle par le chatbot, surtout en mode simplifié ; elles doivent suivre la base et la règle « rien d'inventé, tout ce qui est dans la fiche peut être cité ». |
 
 ### Vérification du 01/12 (E02c) : présélection avant / après le retrait de la lettre
 | N° dossier | Lettre jointe | Présélection avant | Présélection après | Score avant → après | Motif de refus suggéré |
@@ -124,7 +125,7 @@ Aucun changement : aucune des 3 offres n'exigeait la lettre (« Exig. lettre (of
 - Candidat de test **« Test Purge RGPD »** (test.purge@example.com, dernier contact 15/10/2025 → À purger = Oui), sans candidature liée.
 
 ## Journal — choix
-**Événement** : Candidature reçue · Statut modifié · Invitation envoyée · Créneau réservé · E-mail envoyé · Erreur · Présélection calculée · CV lu · Clôture – Retenu · Clôture – Non retenu · Purge RGPD.
+**Événement** : Candidature reçue · Statut modifié · Invitation envoyée · Créneau réservé · E-mail envoyé · Erreur · Présélection calculée · CV lu · Clôture – Retenu · Clôture – Non retenu · Purge RGPD · Remise à zéro (démo) (E17, écrit seulement par R0 : repère de la répétition suivante).
 **Acteur** : Candidat · Recruteur · Make (automatique).
 
 ## Données de démo — état de départ (vérifié le 01/12)
@@ -150,7 +151,8 @@ Ordre de la file « À traiter » au départ : **DLP-0007** (Prioritaire, 10) �
 Créneaux libres (du 09 au 11/12) : 3 pour ACC (Karim), 3 pour RES (Inès après l'invitation), 2 pour HOT.
 Le prochain dossier créé sera **DLP-0011**.
 
-**Remise à zéro après chaque répétition** (à la main dans Airtable) : DLP-0007 → Dossier reçu · DLP-0005 → CV en cours d'étude · DLP-0002 → Entretien proposé, puis passer l'entretien créé par la répétition en « Annulé » (le créneau redevient Libre). Ne pas effacer les lignes du Journal : c'est la trace des tests.
+**Remise à zéro après chaque répétition** (E17) : Make → « P5 – R0 Remise à zéro de la démo » → **Exécuter une fois**. R0 remet le Statut **et** le Dernier statut notifié de départ des 10 dossiers protégés, supprime les entretiens de répétition (tous sauf n° 1 et n° 2), les dossiers et fiches de test en `@example.com` non protégés, recrée « Test Purge RGPD » si besoin, vide le compteur d'essais et retire du Journal les lignes écrites depuis la remise à zéro précédente (`scenarios-make.md` §6 sexies). Plan B à la main : DLP-0007 → Dossier reçu · DLP-0005 → CV en cours d'étude · DLP-0002 → Entretien proposé (les deux champs), entretien de la répétition en « Annulé ».
+**Case « Dossier de démo (protégé) »** (Candidatures, `fldeAXSoCFhRappEa`, E17) : cochée sur DLP-0001 à DLP-0010. R0 ne supprime jamais un dossier coché. À cocher aussi sur le dossier Incomplet créé le 07/12.
 Attention : chaque changement de statut remet « Jours sans changement » à 0 pour ce dossier.
 
 ## Vues

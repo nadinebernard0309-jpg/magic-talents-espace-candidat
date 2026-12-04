@@ -176,3 +176,15 @@ Temps = temps **machine**.
    Vercel redéploie en 1 à 2 minutes. Cette méthode ne réécrit pas l'historique (rien n'est perdu).
 3. **Pour seulement regarder** l'ancienne version : `git checkout v1.0-soutenance` (puis `git checkout main` pour revenir).
 4. **Côté Make et Airtable** (non versionnés par Git) : remettre les dossiers de démo dans leur état de départ (tableau « Remise en état » ci-dessus) et vérifier que W1-W6 et S5 sont actifs, S6 désactivé.
+
+## Remise à zéro R0 (E17, 04/12/2026, 19 h 05 à 19 h 08)
+
+Scénario Make « P5 – R0 Remise à zéro de la démo » (8987348), testé **2 fois de suite** avec l'accord de Nadine (« test complet »). Détail : `scenarios-make.md` §6 sexies.1.
+
+| Test | Attendu | Obtenu | Résultat |
+|---|---|---|---|
+| Passage 1 : DLP-0007 « sali » (CV en cours d'étude) + 5 entretiens de test « Annulé » présents | DLP-0007 remis en Dossier reçu (2 champs), entretiens de test supprimés, aucun dossier protégé touché, aucun e-mail | Entretiens n° 6, 7, 11, 12, 13 supprimés (passage 0, avant correction) ; DLP-0007 remis ; Journal 113 ; 3,9 s, 35 opérations | OK (après correction de la panne du passage 0) |
+| Passage 2 : une ligne factice « TEST R0 » (n° 114) ajoutée au Journal | Ligne 114 retirée, rien d'autre à faire | « Statuts remis : aucun », « Lignes retirées : 1 » ; Journal 115 ; 3,5 s | OK |
+| Dossiers protégés | Les 10 intacts | DLP-0001 à DLP-0010 dans leur état de départ, case cochée | OK |
+
+**Remise à zéro avant chaque répétition** : Make → R0 → « Exécuter une fois ». La remise à la main (tableau « Remise en état » plus haut) reste le plan B (`kit-demo/avant-scene.md`).

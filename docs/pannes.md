@@ -344,6 +344,12 @@ Chaque panne rencontrée : symptôme → diagnostic → correction. Sert pour la
 - **Correction** : S6 désactivé le 04/12 vers 18 h 46 (rien n'avait encore été purgé : prochaine exécution non atteinte). Ajouté à la liste « avant de monter sur scène » : W1-W6 et S5 actifs, **S6 désactivé**.
 - **Leçon / phrase jury** : « Rallumer tout d'un coup, c'est rallumer aussi ce qui devait rester éteint : je vérifie l'état de chaque scénario un par un. »
 
+## 04/12 (E17) – R0 s'arrête sur « "records" must be a non-empty array of record IDs »
+- **Symptôme** : premier essai du scénario R0 (remise à zéro). Les étapes A (statut de DLP-0007) et B (5 entretiens de test supprimés) marchent, puis R0 s'arrête : ligne Journal **112** « R0 Remise à zéro – suppression d'un dossier de test impossible : [422] "records" must be a non-empty array of record IDs ».
+- **Diagnostic** : il n'y avait **aucun** dossier de test à supprimer. Quand la recherche Airtable de Make ne trouve rien, elle laisse quand même passer un paquet **vide** au module suivant ; le module « Supprimer » a donc reçu un identifiant vide. C'est la même cause que la fausse alerte de S6 du 03/12 (« vue vide »). La route d'erreur a bien fait son travail : arrêt immédiat, rien d'autre modifié.
+- **Correction** : un filtre « Une fiche a vraiment été trouvée » (l'identifiant existe) devant **chaque** suppression de R0 (modules 21, 31, 41, 74) et devant les deux regroupements qui comptent (51, 71). Rejoué deux fois de suite : succès (exécutions `268c08a7…` et `096f9303…`, Journal 113 et 115).
+- **Leçon / phrase jury** : « Dans Make, "rien trouvé" n'arrête pas forcément la suite : avant de supprimer, je vérifie qu'il y a bien quelque chose à supprimer. »
+
 ## Pannes choisies pour la soutenance (E16, 04/12)
 
 *Pourquoi ces deux-là : la première a vraiment eu lieu cette semaine et touche toute la chaîne (site → Make) ; la seconde montre la cohérence entre Airtable et le site, avec un message dans la console. Les deux se montrent en moins de 2 minutes, sans e-mail et sans rien supprimer.*
